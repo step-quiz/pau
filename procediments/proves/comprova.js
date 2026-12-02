@@ -23,10 +23,10 @@ const path = require('path');
 const vm = require('vm');
 
 const DIR = path.join(__dirname, '..');
-for (const fitxer of ['mates.js', 'formules.js', 'dades.js', 'recta-tangent.js', 'extrems.js', 'creixement.js', 'optimitzacio.js', 'matrius.js', 'polinomi-condicions.js', 'bolzano.js', 'asimptotes.js', 'arbres.js', 'probabilitat-total.js', 'bayes.js', 'binomial.js', 'determinant.js', 'rang.js', 'sistema-sci.js', 'discussio.js', 'inversa.js', 'equacio-matricial.js', 'esglaonar.js', 'geometria.js', 'pla.js', 'recta-plans.js', 'recta-pla.js', 'dues-rectes.js', 'distancies.js', 'projeccions.js', 'area-volum.js', 'perpendicular-comuna.js', 'primitiva.js', 'barrow.js', 'grafiques.js', 'integrals.js', 'area-eix.js', 'area-corbes.js', 'area-parametre.js', 'grafica-funcio.js', 'domini.js', 'tecnica-derivacio.js', 'operacions-matrius.js', 'integrals-immediates.js', 'equacions-recta.js']) {
+for (const fitxer of ['mates.js', 'formules.js', 'dades.js', 'recta-tangent.js', 'extrems.js', 'creixement.js', 'optimitzacio.js', 'matrius.js', 'polinomi-condicions.js', 'bolzano.js', 'asimptotes.js', 'arbres.js', 'probabilitat-total.js', 'bayes.js', 'binomial.js', 'determinant.js', 'rang.js', 'sistema-sci.js', 'discussio.js', 'inversa.js', 'equacio-matricial.js', 'esglaonar.js', 'geometria.js', 'pla.js', 'recta-plans.js', 'recta-pla.js', 'dues-rectes.js', 'distancies.js', 'projeccions.js', 'area-volum.js', 'perpendicular-comuna.js', 'primitiva.js', 'barrow.js', 'grafiques.js', 'integrals.js', 'area-eix.js', 'area-corbes.js', 'area-parametre.js', 'grafica-funcio.js', 'domini.js', 'tecnica-derivacio.js', 'operacions-matrius.js', 'integrals-immediates.js', 'equacions-recta.js', 'ruffini.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(DIR, fitxer), 'utf8'), {filename: fitxer});
 }
-const {Mates: M, Formules: F, Dades: Dd, RectaTangent: RT, Extrems, Creixement, Optimitzacio, PolinomiCondicions, Bolzano, Asimptotes, ProbabilitatTotal, Bayes, Binomial, Matrius, Determinant, Rang, SistemaSCI, Discussio, Inversa, EquacioMatricial, Esglaonar, Geometria, Pla, RectaPlans, RectaPla, DuesRectes, Distancies, Projeccions, AreaVolum, PerpendicularComuna, Primitiva, Barrow, AreaEix, AreaCorbes, AreaParametre, Domini, TecnicaDerivacio, OperacionsMatrius, IntegralsImmediates, EquacionsRecta} = globalThis;
+const {Mates: M, Formules: F, Dades: Dd, RectaTangent: RT, Extrems, Creixement, Optimitzacio, PolinomiCondicions, Bolzano, Asimptotes, ProbabilitatTotal, Bayes, Binomial, Matrius, Determinant, Rang, SistemaSCI, Discussio, Inversa, EquacioMatricial, Esglaonar, Geometria, Pla, RectaPlans, RectaPla, DuesRectes, Distancies, Projeccions, AreaVolum, PerpendicularComuna, Primitiva, Barrow, AreaEix, AreaCorbes, AreaParametre, Domini, TecnicaDerivacio, OperacionsMatrius, IntegralsImmediates, EquacionsRecta, Ruffini} = globalThis;
 const {Fraccio} = M;
 const fr = (a, b = 1) => new Fraccio(a, b);
 
@@ -7735,13 +7735,231 @@ seccio('equacions de la recta', () => {
 
 /* ═══ fi: equacions-recta ═══ */
 
+/* ── REGLA DE RUFFINI ──────────────────────────────────────────────── */
+
+/** El model de Ruffini: valor de q (enters, de més a menys grau) per Horner no; per potències. */
+const valorRu = (q, x) => q.reduce((s, c, i) => s + c * x ** (q.length - 1 - i), 0);
+/** Arrels enteres de q amb la multiplicitat, calculades aquí: prova els enters de −20 a 20 i deriva. */
+function arrelsRu(q) {
+  const deriva = r => r.slice(0, -1).map((c, i) => c * (r.length - 1 - i));
+  const res = new Map();
+  for (let c = -20; c <= 20; c++) {
+    let r = q, m = 0;
+    while (r.length > 1 && valorRu(r, c) === 0) { m++; r = deriva(r); }
+    if (m) res.set(c, m);
+  }
+  return res;
+}
+/** q dividit per (x − c) per la divisió llarga (el model no fa servir la taula de Ruffini de la pàgina). */
+function divideixRu(q, c) {
+  const r = q.slice(), quo = [];
+  for (let i = 0; i < q.length - 1; i++) { quo.push(r[i]); r[i + 1] += r[i] * c; }
+  return {quo, residu: valorRu(q, c)};
+}
+/** Les línies de la fila dels descartats (un «\begin{array}{l} … \end{array}» o una sola línia), en text pla. */
+const liniesRu = tex => textPla(tex.trim().replace(/^\\begin\{array\}\{l\}/, '').replace(/\\end\{array\}$/, '')).split(';');
+/** Les cel·les d'una taula «\begin{array}{r|…} … \end{array}» en text pla: files de textos. */
+function cellesRu(tex) {
+  const m = /^\\begin\{array\}\{r\|r+\}(.*)\\end\{array\}$/.exec(tex.trim());
+  if (!m) throw new Error('no és una taula de Ruffini');
+  return m[1].split('\\\\').map(f => f.replace('\\hline', '').split('&').map(c => textPla(c.trim())));
+}
+
+/**
+ * Veritat d'un guió de Ruffini. Files: p(x) = …; els candidats (divisors del terme independent del polinomi d'ara, amb
+ * totes les seves arrels); els descartats (x = c: residu R ≠ 0, R = q(c)); la taula (dalt, els coeficients de p; cada
+ * divisió: mig = arrel · baix anterior, baix = dalt + mig; la de dalt d'una divisió és la de baix de l'anterior; totes
+ * les acabades tenen residu 0, menys la darrera si és un intent fallit); les arrels (arrels de p; al final totes, amb
+ * «doble»…); p(x) = (factors) val p; al final, la factorització amb el coeficient principal i un factor lineal per arrel.
+ * I el mètode: els candidats es proven per ordre (1, −1, 2, −2…, sense els descartats); un sol intent fallit sencer; quan
+ * el quocient és de grau 2, el text diu que es podria acabar amb la fórmula de segon grau.
+ */
+function comprovaRuffini(passos, v, nom) {
+  const FILA = Ruffini.FILA;
+  const p = [v.a4, v.a3, v.a2, v.a1, v.a0];
+  while (p[0] === 0) p.shift();
+  const arrels = arrelsRu(p);
+  const PUNTS = [-3, -1, 0, 2, 5, 7].map(t => fr(t));
+  const igualP = (expr, on) => comprova(PUNTS.every(t => valorX(expr, 'x', t).igual(fr(valorRu(p, t.num)))), () => `${on}: «${expr}» no és p(x)`);
+  // El model del mètode: la successió de candidats que s'han de provar.
+  const esperats = [];
+  {
+    let q = p.slice();
+    const fallats = new Set();
+    while (q.length > 1) {
+      const t = Math.abs(q[q.length - 1]);
+      const cs = [];
+      for (let d = 1; d <= t; d++) if (t % d === 0) cs.push(d, -d);
+      for (const c of cs.filter(x => !fallats.has(x))) {
+        const {quo, residu} = divideixRu(q, c);
+        esperats.push(c);
+        if (residu) { fallats.add(c); continue; }
+        q = quo;
+        break;
+      }
+    }
+  }
+  const provats = [];
+  let linies = 0, fallsSencers = 0, blocsAbans = 0, descAbans = [];
+  passos.forEach((pas, i) => {
+    const on = `${nom}, pas ${i + 1}`;
+    // El polinomi d'ara: p dividit per les arrels de les divisions acabades amb residu 0.
+    let q = p.slice();
+    let blocs = [];
+    pas.files.forEach((tex, fila) => {
+      if (!tex) return;
+      linies++;
+      const o = `${on}, fila ${fila + 1}`;
+      try {
+        if (fila === FILA.taula) {
+          const files = cellesRu(tex);
+          const dalt = files[0].slice(1).map(Number);
+          comprova(iguals(dalt, p), () => `${o}: la fila de dalt no són els coeficients de p`);
+          let sobre = p.slice();
+          for (let b = 0; 1 + 2 * b + 1 < files.length; b++) {
+            const r = Number(files[1 + 2 * b][0]);
+            const mig = files[1 + 2 * b].slice(1), baix = files[2 + 2 * b].slice(1);
+            comprova(files[2 + 2 * b][0] === '' && Number.isInteger(r), () => `${o}: divisió ${b + 1} mal formada`);
+            const ple = baix.filter(x => x !== '').length;
+            // Les cel·les plenes, seguides i al principi (el residu d'una divisió anterior queda a la columna de l'anterior).
+            comprova(baix.slice(0, ple).every(x => x !== '') && mig.slice(1, ple).every(x => x !== '') && mig[0] === '', () => `${o}: divisió ${b + 1}: cel·les buides al mig`);
+            for (let j = 0; j < ple; j++) {
+              const bj = Number(baix[j]);
+              const esperat = j === 0 ? sobre[0] : sobre[j] + r * Number(baix[j - 1]);
+              comprova(bj === esperat && (j === 0 || Number(mig[j]) === r * Number(baix[j - 1])), () => `${o}: divisió per x − (${r}), columna ${j + 1}: ${mig[j]} | ${baix[j]}`);
+            }
+            const acabada = ple === sobre.length;
+            blocs.push({r, acabada, residu: acabada ? Number(baix[ple - 1]) : null});
+            if (acabada && Number(baix[ple - 1]) === 0) {
+              sobre = baix.slice(0, ple - 1).map(Number);
+              comprova(iguals(sobre, divideixRu(q, r).quo), () => `${o}: el quocient no és el del model`);
+              q = sobre;
+            } else {
+              comprova(1 + 2 * b + 2 === files.length - 1 || 1 + 2 * b + 3 > files.length, () => `${o}: una divisió després d'una d'incompleta o amb residu`);
+            }
+          }
+        }
+      } catch (e) {
+        comprova(false, () => `${o}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`);
+      }
+    });
+    // Les altres files, amb el polinomi d'ara (q).
+    pas.files.forEach((tex, fila) => {
+      if (!tex || fila === FILA.taula) return;
+      const o = `${on}, fila ${fila + 1}`;
+      try {
+        const t = textPla(tex);
+        if (fila === FILA.polinomi) {
+          comprova(t.startsWith('p(x)='), () => `${o}: «${t}»`);
+          igualP(t.slice(5), o);
+        } else if (fila === FILA.candidats) {
+          if (i > 0 && passos[i - 1].files[FILA.candidats] === tex) return;   // (els candidats del polinomi de quan han sortit)
+          const m = /^«Candidats: ?»(.*)$/.exec(t);
+          comprova(m, () => `${o}: «${t}»`);
+          if (!m) return;
+          const cs = m[1].split(',').flatMap(x => (x.startsWith('±') ? [Number(x.slice(1)), -Number(x.slice(1))] : [Number(x)]));
+          const ct = q[q.length - 1];
+          comprova(cs.every(c => Number.isInteger(c) && c !== 0 && ct % c === 0), () => `${o}: «${t}» no són divisors de ${ct}`);
+          comprova([...arrelsRu(q).keys()].every(r => cs.includes(r)), () => `${o}: hi falta alguna arrel de ${q}`);
+        } else if (fila === FILA.descartats) {
+          const ls = liniesRu(tex);
+          ls.forEach((l, k) => {
+            const m = /^x=(-?\d+):«residu ?»(-?\d+)≠0$/.exec(l);
+            comprova(m, () => `${o}: «${l}»`);
+            if (!m) return;
+            const [c, R] = [Number(m[1]), Number(m[2])];
+            // Una línia nova és d'aquest polinomi (les anteriors ja s'han comprovat quan han sortit).
+            if (descAbans[k] !== l) comprova(R === valorRu(q, c) && R !== 0, () => `${o}: «${l}», i q(${c}) = ${valorRu(q, c)}`);
+          });
+        } else if (fila === FILA.arrels) {
+          for (const tros of t.split(',')) {
+            const m = /^x=(-?\d+)(«\((doble|triple|quàdruple)\)»)?$/.exec(tros);
+            comprova(m && arrels.has(Number(m[1])) && (!m[3] || arrels.get(Number(m[1])) === {doble: 2, triple: 3, quàdruple: 4}[m[3]]), () => `${o}: «${tros}»`);
+          }
+        } else if (fila === FILA.factors) {
+          comprova(t.startsWith('p(x)='), () => `${o}: «${t}»`);
+          igualP(t.slice(5), o);
+        }
+      } catch (e) {
+        comprova(false, () => `${o}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`);
+      }
+    });
+    // El mètode: els candidats que es proven (un bloc nou a la taula o una línia nova de descartats).
+    const desc = pas.files[FILA.descartats] ? liniesRu(pas.files[FILA.descartats]) : [];
+    if (blocs.length > blocsAbans) provats.push(blocs[blocs.length - 1].r);
+    else if (desc.length > descAbans.length && !(blocs.length < blocsAbans)) provats.push(Number(/^x=(-?\d+)/.exec(desc[desc.length - 1])[1]));
+    if (blocs.length && blocs[blocs.length - 1].acabada && blocs[blocs.length - 1].residu !== 0 && !(i > 0 && pas.files[FILA.taula] === passos[i - 1].files[FILA.taula])) fallsSencers++;
+    // Un quocient de grau 2: el text ho diu.
+    if (i > 0 && pas.files[FILA.factors] && pas.files[FILA.factors] !== passos[i - 1].files[FILA.factors] && q.length === 3) {
+      comprova(/segon grau/.test(pas.text), () => `${on}: el quocient és de grau 2 i el text no diu que es podria acabar amb la fórmula`);
+    }
+    blocsAbans = blocs.length;
+    descAbans = desc;
+  });
+  comprova(iguals(provats, esperats), () => `${nom}: s'han provat ${provats}, i s'havien de provar ${esperats}`);
+  comprova(fallsSencers <= 1, () => `${nom}: ${fallsSencers} intents fallits sencers (només el primer)`);
+  // El final: les arrels amb la multiplicitat i la factorització.
+  const ul = passos[passos.length - 1];
+  const fa = textPla(ul.files[FILA.factors]);
+  comprova(ul.classes[FILA.factors] === 'final', () => `${nom}: la factorització no és la resposta final`);
+  const lead = p[0];
+  const esperada = 'p(x)=' + (lead === 1 ? '' : lead === -1 ? '-' : lead + '*')
+    + [...arrels.keys()].sort((a, b) => passos.findIndex(q => q.files[FILA.arrels].includes(`{x = ${a}}`)) - passos.findIndex(q => q.files[FILA.arrels].includes(`{x = ${b}}`)))
+      .map(r => `(x${r > 0 ? '-' + r : '+' + -r})` + (arrels.get(r) > 1 ? `^(${arrels.get(r)})` : '')).join('*');
+  comprova(fa === esperada, () => `${nom}: la factorització és «${fa}», i el model diu «${esperada}»`);
+  const ar = textPla(ul.files[FILA.arrels]).split(',');
+  comprova(ar.length === arrels.size, () => `${nom}: les arrels del final no són les ${arrels.size} del model`);
+  return linies;
+}
+
+const COEFS_RU = ['a4', 'a3', 'a2', 'a1', 'a0'];
+seccio('regla de Ruffini', () => {
+  const L = p => Ruffini.llegeixAdreca(p);
+  const vp = r => r.valors && [r.valors.a4, r.valors.a3, r.valors.a2, r.valors.a1, r.valors.a0].join(',');
+  comprova(vp(L({})) === '0,1,0,-7,6' && vp(L({p: 'x^4-5x^2+4'})) === '1,0,-5,0,4' && vp(L({p: '2x^3+4x^2-2x-4'})) === '0,2,4,-2,-4'
+    && vp(L({p: '(x-1)(x+2)(x-3)'})) === '0,1,-2,-5,6', 'Ruffini.llegeixAdreca');
+  for (const [p, patro] of [
+    [{p: 'x^2-1'}, /grau 3 o 4/], [{p: 'x^5-x'}, /grau màxim és 4/], [{p: 'x^3+x'}, /terme independent és 0/], [{p: 'x^3+x+1'}, /arrels enteres/],
+    [{p: 'x^3+x/2+6'}, /no són enters/], [{p: 'x^3+(x'}, /^No entenc/], [{p: 'x^3+30'}, /de −20 a 20/], [{p: 'x^3+10x^2+1'}, /de −9 a 9/],
+    [{p: 'y^3-1'}, /variable és x/],
+  ]) comprova(patro.test(L(p).error || ''), () => `Ruffini.llegeixAdreca(${JSON.stringify(p)}) hauria de donar ${patro}: ${JSON.stringify(L(p))}`);
+  for (const v of Ruffini.exemples) comprova(Ruffini.valida(v) === null, () => `l'exemple ${JSON.stringify(v)} no és vàlid: ${Ruffini.valida(v)}`);
+  // La graella: tots els polinomis a·(x − r₁)…(x − rₙ), n = 3 o 4, a = ±1, ±2, arrels de −4 a 4 (sense el 0).
+  const casos = Ruffini.exemples.slice();
+  const R = [-4, -3, -2, -1, 1, 2, 3, 4];
+  const multiconjunts = (n, des) => (n === 0 ? [[]] : R.filter(r => r >= des).flatMap(r => multiconjunts(n - 1, r).map(m => [r].concat(m))));
+  for (const n of [3, 4]) for (const a of [1, -1, 2, -2]) for (const rs of multiconjunts(n, -4)) {
+    let c = [a];
+    for (const r of rs) c = c.concat(0).map((x, i) => x - r * (i > 0 ? c[i - 1] : 0));
+    const co = Array(5 - c.length).fill(0).concat(c);
+    casos.push({a4: co[0], a3: co[1], a2: co[2], a1: co[3], a0: co[4]});
+  }
+  let valids = 0, linies = 0, passos = 0, ambFall = 0, dobles = 0;
+  for (const v of casos) {
+    if (Ruffini.valida(v)) continue;
+    valids++;
+    const nom = `p(x) = ${Ruffini.escriuAdreca(v).p}`;
+    const r = L(Ruffini.escriuAdreca(v));
+    comprova(r.valors && COEFS_RU.every(id => r.valors[id] === v[id]), () => `${nom}: anada i tornada de l'adreça`);
+    let llista;
+    try { llista = Ruffini.passos(v); } catch (e) { comprova(false, () => `${nom}: passos() llança ${e.stack}`); continue; }
+    comprovaGuio(llista, Ruffini.files, nom);
+    linies += comprovaRuffini(llista, v, nom);
+    passos += llista.length;
+    if (llista.some(q => q.files[Ruffini.FILA.descartats])) ambFall++;
+    if (llista[llista.length - 1].files[Ruffini.FILA.arrels].includes('doble')) dobles++;
+  }
+  comprova(valids > 300 && ambFall > 50 && dobles > 20, () => `la graella no cobreix prou casos: ${valids} vàlids, ${ambFall} amb candidats descartats, ${dobles} amb arrels dobles`);
+  return `${valids} polinomis, ${passos} passos, ${linies} línies (${ambFall} amb descartats, ${dobles} amb arrels dobles)`;
+});
+
 seccio('regles generals de totes les pàgines', () => {
   const PAGINES = {RectaTangent: 'recta-tangent', Creixement: 'creixement', Extrems: 'extrems', PolinomiCondicions: 'polinomi-condicions',
     Optimitzacio: 'optimitzacio', Asimptotes: 'asimptotes', Bolzano: 'bolzano', Primitiva: 'primitiva', Barrow: 'barrow', AreaEix: 'area-eix',
     AreaCorbes: 'area-corbes', AreaParametre: 'area-parametre', Domini: 'domini', ProbabilitatTotal: 'probabilitat-total', Bayes: 'bayes', Binomial: 'binomial',
     Determinant: 'determinant', Rang: 'rang', Inversa: 'inversa', EquacioMatricial: 'equacio-matricial', Discussio: 'discussio',
     SistemaSCI: 'sistema-sci', Esglaonar: 'esglaonar', Pla: 'pla', RectaPlans: 'recta-plans', RectaPla: 'recta-pla', DuesRectes: 'dues-rectes',
-    Distancies: 'distancies', Projeccions: 'projeccions', AreaVolum: 'area-volum', PerpendicularComuna: 'perpendicular-comuna', GraficaFuncio: 'grafica-funcio', TecnicaDerivacio: 'tecnica-derivacio', OperacionsMatrius: 'operacions-matrius', IntegralsImmediates: 'integrals-immediates', EquacionsRecta: 'equacions-recta'};
+    Distancies: 'distancies', Projeccions: 'projeccions', AreaVolum: 'area-volum', PerpendicularComuna: 'perpendicular-comuna', GraficaFuncio: 'grafica-funcio', TecnicaDerivacio: 'tecnica-derivacio', OperacionsMatrius: 'operacions-matrius', IntegralsImmediates: 'integrals-immediates', EquacionsRecta: 'equacions-recta', Ruffini: 'ruffini'};
   // Comprovacions que formen part del mètode (no són opcionals): les hipòtesis de Bolzano, f'' dels extrems que demana l'enunciat.
   const AMB_COMPROVACIO = new Set(['bolzano', 'polinomi-condicions', 'optimitzacio']);   // optimització: «comprovar que A''(10) < 0» és el mètode, no una comprovació de més (David, 19/11/2026)
   const sense = t => t.replace(/\\htmlData\{[^}]*\}/g, '');
@@ -7832,7 +8050,7 @@ seccio('regles generals: KaTeX dibuixa totes les fórmules', () => {
   const formulesDe = (text, on) => { for (const m of text.matchAll(/\$([^$]+)\$/g)) dibuixa(m[1], TEXT, on); };
   const NOMS = ['RectaTangent', 'Creixement', 'Extrems', 'PolinomiCondicions', 'Optimitzacio', 'Asimptotes', 'Bolzano', 'Primitiva', 'Barrow',
     'AreaEix', 'AreaCorbes', 'AreaParametre', 'ProbabilitatTotal', 'Bayes', 'Binomial', 'Determinant', 'Rang', 'Inversa', 'EquacioMatricial',
-    'Discussio', 'SistemaSCI', 'Esglaonar', 'Pla', 'RectaPlans', 'RectaPla', 'DuesRectes', 'Distancies', 'Projeccions', 'AreaVolum', 'PerpendicularComuna', 'GraficaFuncio', 'TecnicaDerivacio', 'OperacionsMatrius', 'IntegralsImmediates', 'EquacionsRecta'];
+    'Discussio', 'SistemaSCI', 'Esglaonar', 'Pla', 'RectaPlans', 'RectaPla', 'DuesRectes', 'Distancies', 'Projeccions', 'AreaVolum', 'PerpendicularComuna', 'GraficaFuncio', 'TecnicaDerivacio', 'OperacionsMatrius', 'IntegralsImmediates', 'EquacionsRecta', 'Ruffini'];
   for (const global of NOMS) {
     const P = globalThis[global];
     if (!P) continue;

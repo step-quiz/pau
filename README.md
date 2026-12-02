@@ -47,6 +47,7 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 - `procediments/inversa.html?A=1,0,1;0,1,1;1,1,1`
 - `procediments/equacio-matricial.html?p=axb` (sis equacions fixes: ax, xa, axb, xab, axx, xa2x)
 - `procediments/esglaonar.html?A=1,1,1,6;2,-1,1,3;1,2,-1,2` (una matriu ampliada 3×4, per files; Gauss sense fraccions)
+- `procediments/ruffini.html?p=x^3-7x+6` (un polinomi de grau 3 o 4 amb totes les arrels enteres; es factoritza amb la regla de Ruffini fins al final)
 - `procediments/pla.html?p=tres` (set problemes fixos d'equació d'un pla: tres, punt-recta, rectes, conte-perp, perp-recta, paralel, mediador)
 - `procediments/recta-plans.html?S=1,1,-1,1;2,-1,1,5` (la recta com a intersecció de dos plans, una equació per fila: `1,1,-1,1` és x + y − z = 1)
 - `procediments/recta-pla.html?r=1,0,2;1,-1,1&pi=2,-1,1,-12` (posició relativa d'una recta i un pla: `r` és un punt i el vector director; `pi` és A, B, C, D de Ax + By + Cz + D = 0)
