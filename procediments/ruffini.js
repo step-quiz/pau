@@ -3,7 +3,7 @@
    Ruffini (les arrels enteres, una per una, fins al final)
    ───────────────────────────────────────────────────────────────────
    Disseny del David (02/12/2026, revisió «Pissarra B1 · Regla de
-   Ruffini» del repositori step-quiz/operacions, decisió 54 d'allà): la
+   Ruffini» del repositori step-quiz/operacions, decisió 55 d'allà): la
    pàgina viu aquí, a la PAU, i el portal de «Resolució pas a pas» de
    Step Quiz i l'activitat ruffini.html hi enllacen.
    Dades: p(x), un polinomi de grau 3 o 4 amb coeficients enters (el
