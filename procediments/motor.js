@@ -247,8 +247,8 @@ function construeixPagina(proc, contenidor) {
       r.enunciat,
       r.controls,
       r.marcaControls,
-      // Les dades i els exemples, en una pestanya plegada (David, 28/10/2026): s'obre clicant el títol.
-      element('details', {class: 'targeta'}, [
+      // Les dades i els exemples, en una pestanya DESPLEGADA per defecte (David, 03/12/2026); es pot plegar clicant el títol.
+      element('details', {class: 'targeta', open: ''}, [
         element('summary', {}, [element('h2', {id: 'titol-editor', text: proc.titolEditor || 'Canvia les dades'})]),
         r.editor, r.resum, r.errorEditor, r.exemples,
         element('p', {class: 'nota', text: proc.editor.length
