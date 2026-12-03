@@ -90,8 +90,8 @@ const estat = p => p.evaluate(() => ({
     // Dues columnes: la columna del reproductor, a l'esquerra; la pissarra, a la dreta.
     const col = await p.evaluate(() => ({lateral: document.querySelector('.lateral').getBoundingClientRect().left, pissarra: document.querySelector('.escenari').getBoundingClientRect().left,
       caixa: getComputedStyle(document.querySelector('.explicacio')).backgroundColor, targeta: getComputedStyle(document.querySelector('.targeta')).backgroundColor,
-      plegada: !document.querySelector('details.targeta').open}));
-    ok(col.lateral < col.pissarra && col.caixa === 'rgb(255, 255, 255)' && col.targeta !== 'rgb(255, 255, 255)' && col.plegada, 'two columns, boxed step, coloured closed tab: ' + JSON.stringify(col));
+      oberta: !!document.querySelector('details.targeta').open}));
+    ok(col.lateral < col.pissarra && col.caixa === 'rgb(255, 255, 255)' && col.targeta !== 'rgb(255, 255, 255)' && col.oberta, 'two columns, boxed step, coloured open tab: ' + JSON.stringify(col));
     ok(!consola.length, 'no console errors: ' + JSON.stringify(consola));
     await context.close();
   }
