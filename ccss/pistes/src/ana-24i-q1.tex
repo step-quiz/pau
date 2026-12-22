@@ -1,0 +1,36 @@
+% Pista ana-24i-q1 · Anàlisi
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny (incidències) · Sèrie 5 · Qüestió 1
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny (incidències)}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 1}}
+
+\noindent Una empresa de paqueteria té unes tarifes d'enviaments de paquets que depenen del pes de cada paquet, tot i que no de manera lineal. Volem enviar un paquet a una distància aproximada de 650\,km. La informació que ofereix l'empresa al seu web sobre els preus per a enviar un paquet a aquesta distància és la següent:
+\begin{itemize}
+\item[---] si un paquet pesa fins a 2\,kg, l'enviament té un cost fix de 30\,\euro{};
+\item[---] si un paquet pesa més de 2\,kg però menys d'11\,kg, els primers 2\,kg costen 15\,\euro/kg i la resta de kilograms es paguen a 12\,\euro/kg;
+\item[---] si un paquet pesa entre 11 i 25\,kg, ambdós inclosos, els primers 11\,kg costen 13\,\euro/kg i la resta costen 15\,\euro/kg;
+\item[---] a partir de 25\,kg, cal posar-se en contacte amb l'empresa.
+\end{itemize}
+
+\subsection*{\textit{a)} \normalfont Quant costarà enviar un paquet de 9,5\,kg? I un de 13\,kg? Trobeu la funció definida a trossos que dona el preu de l'enviament d'un paquet de fins a 25\,kg en funció del seu pes i estudieu-ne la continuïtat. \hspace*{\fill}\textnormal{[1{,}75~punts]}}
+
+\pista{Abans de calcular un preu, mira a quin tram és el paquet. Per exemple, un paquet de 5\,kg és al segon tram: els primers 2\,kg es paguen a 15\,\euro{} cadascun, i els 3\,kg que queden, a 12\,\euro{} cadascun. En total, $2 \cdot 15 + 3 \cdot 12 = 66$ euros.
+
+\medskip
+Per trobar la funció, fes el mateix amb $x$ en lloc de $5$: ara els kilograms que queden són $x - 2$. Després, repeteix-ho amb el tercer tram, on canvien els preus i els primers kilograms. El primer tram és un preu fix.
+
+\medskip
+Per estudiar la continuïtat, mira només els punts on canvia la fórmula. En cada punt, calcula cap a quin valor s'acosta la funció per l'esquerra i per la dreta. Si els dos valors coincideixen, la funció hi és contínua; si no coincideixen, la gràfica hi fa un salt.}
+
+\subsection*{\textit{b)} \normalfont Si hem pagat 162\,\euro{} per un enviament, quant pesava el paquet que hem enviat? \hspace*{\fill}\textnormal{[0{,}75~punts]}}
+
+\pista{Ara saps el preu i busques el pes. En primer lloc, decideix a quin tram és el paquet: calcula fins a quin preu s'arriba al segon tram, i compara'l amb 162\,\euro{}.
+
+\medskip
+A continuació, iguala la fórmula del tram que toca a $162$ i aïlla $x$. El pes que obtinguis ha de ser dins d'aquest tram.}
+
+\end{document}

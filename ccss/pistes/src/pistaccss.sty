@@ -1,0 +1,58 @@
+% =====================================================================
+%  pistaccss.sty — Preàmbul comú de les pistes de CCSS (ccss/pistes/src/<id>.tex)
+%  És pista.sty (el de la web de Matemàtiques, a pistes/src/) i només hi afegeix
+%  el que és propi de les Matemàtiques Aplicades a les Ciències Socials.
+%  Un canvi en qualsevol dels dos afecta les pistes: recompileu-les totes després.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pistaccss}[2026/12/22 Pistes PAU Matematiques Aplicades a les CCSS]
+\RequirePackage{pista}
+\RequirePackage{array}
+\RequirePackage{etoolbox}
+
+% ====== Capçalera ======
+% Ús, com a pista.sty: \pistainfo{Catalunya 2024}{Convocatòria de juny}{Sèrie 1}
+\renewcommand{\pistainfo}[3]{%
+  \fancyhead[L]{\footnotesize\textcolor{blauPista}{\textbf{PAU de Matemàtiques CCSS --- Pistes}}}%
+  \fancyhead[R]{\footnotesize\textcolor{blauPista}{#1 · #2 · #3}}%
+}
+
+% ====== Espai ======
+% Els enunciats de CCSS són més llargs que els de Matemàtiques, i la pista ha de cabre
+% en una pàgina (ESTIL.md, §3): menys marge a dalt i a baix, i llistes i fórmules més juntes.
+\geometry{top=2cm, headsep=12pt, bottom=1.4cm}
+% El full és més estret que un A4 i la línia fa el mateix (16,4 cm): sense els marges
+% dels costats, al mòbil la lletra es veu un 18 % més gran.
+\geometry{paperwidth=17.8cm, hmargin=0.7cm}
+\setlist{topsep=3pt, itemsep=2pt, parsep=0pt, partopsep=0pt}
+\AtBeginDocument{%
+  \abovedisplayskip=7pt plus 2pt minus 3pt  \belowdisplayskip=\abovedisplayskip
+  \abovedisplayshortskip=5pt plus 2pt minus 2pt  \belowdisplayshortskip=\abovedisplayskip
+  \lineskiplimit=2pt \lineskip=3pt}      % aire entre línies quan una porta una fórmula alta
+\AtBeginEnvironment{tabular}{\renewcommand{\arraystretch}{1.2}}
+
+% ====== Fórmules dins del text ======
+% Una igualtat curta no es parteix mai a final de línia (ESTIL.md, §5). Si això fa
+% una línia massa llarga, build.py avisa.
+\relpenalty=10000
+\binoppenalty=10000
+\emergencystretch=3em
+
+% ====== Quadre de fórmules dels intervals de confiança ======
+% L'enunciat oficial el porta igual a tots els exàmens des del 2025.
+\newcommand{\formulesinterval}{%
+  \noindent\textsc{Fórmules per a resoldre l'exercici:}
+  \begin{itemize}[leftmargin=*]
+  \item $Z \sim \text{normal}\,(0, 1) \rightarrow P(-1{,}96 \le Z \le 1{,}96) = 0{,}95$ i $P(-2{,}58 \le Z \le 2{,}58) = 0{,}99$
+  \item Intervals de confiança amb un nivell de confiança $\gamma \in (0, 1)$
+    \begin{itemize}[leftmargin=*]
+    \item[---] per a la proporció (mostres grans):
+      $\Bigl[\hat{p} - z_{\gamma}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}},\ \hat{p} + z_{\gamma}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}\,\Bigr]$
+    \item[---] per a la mitjana (mostres normals amb la variància $\sigma^{2}$ coneguda):
+      $\Bigl[\bar{x} - z_{\gamma}\frac{\sigma}{\sqrt{n}},\ \bar{x} + z_{\gamma}\frac{\sigma}{\sqrt{n}}\Bigr]$
+    \item[---] per a la mitjana (mostres grans amb la variància $\sigma^{2}$ desconeguda):
+      $\Bigl[\bar{x} - z_{\gamma}\frac{s}{\sqrt{n}},\ \bar{x} + z_{\gamma}\frac{s}{\sqrt{n}}\Bigr]$
+    \end{itemize}
+  \end{itemize}}
+
+\endinput

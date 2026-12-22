@@ -1,0 +1,35 @@
+% Pista pro-24j-q5 · Probabilitat
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny · Sèrie 1 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent El Guiu i el Roc són uns grans aficionats al cinema i miren moltes pel·lícules de la plataforma a la qual estan subscrits. Els agrada tant que, si agafem una pel·lícula de la plataforma a l'atzar, la probabilitat que el Guiu l'hagi vista és de 0,5, la probabilitat que el Roc l'hagi vista és de 0,6 i la probabilitat que l'hagin vista tots dos és de 0,25.
+
+\subsection*{\textit{a)} \normalfont Si triem una pel·lícula a l'atzar, calculeu la probabilitat que almenys un dels dos l'hagi vista. Calculeu també la probabilitat que l'hagi vista el Roc però no el Guiu. \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, posa nom als esdeveniments: per exemple, $G$ vol dir «el Guiu l'ha vista» i $R$, «el Roc l'ha vista».
+
+\medskip
+«Almenys un dels dos» vol dir que l'ha vista el Guiu, o el Roc, o tots dos. Si sumes les dues probabilitats, les pel·lícules que han vist tots dos les comptes dues vegades: per això les has de restar una vegada.
+\[
+P(G \cup R) = P(G) + P(R) - P(G \cap R)
+\]
+Per a la segona pregunta, comença per totes les pel·lícules que ha vist el Roc. D'aquestes, n'hi ha que també les ha vist el Guiu, i no et serveixen. Quina probabilitat has de restar?}
+
+\subsection*{\textit{b)} \normalfont Si triem una pel·lícula a l'atzar, calculeu la probabilitat que el Guiu l'hagi vista si sabem que almenys un dels dos l'ha vista. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{Saps que almenys un dels dos l'ha vista: queda't només amb aquestes pel·lícules. Et demanen quina part d'aquesta probabilitat ve de les pel·lícules que ha vist el Guiu:
+\[
+\frac{P(\text{l'ha vista el Guiu, i almenys un dels dos l'ha vista})}{P(\text{almenys un dels dos l'ha vista})}
+\]
+El denominador ja el tens de l'apartat~\textit{a)}. Per al numerador, pensa-hi un moment: si el Guiu l'ha vista, és segur que almenys un dels dos l'ha vista?
+
+\medskip
+Per resoldre aquest apartat, has aplicat la definició de probabilitat condicionada.}
+
+\end{document}

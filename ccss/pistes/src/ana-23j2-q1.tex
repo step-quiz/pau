@@ -1,0 +1,36 @@
+% Pista ana-23j2-q1 · Anàlisi
+% Procedència: PAU Catalunya 2023 · Convocatòria de juny · Sèrie 5 · Qüestió 1
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 1}}
+
+\noindent En els últims mesos, la demanda de gel hidroalcohòlic ha baixat molt respecte als primers moments de la pandèmia. La funció $f(x) = \frac{12 + 8x}{4x + 1}$, en què $x \in [0, +\infty)$ indica el nombre de mesos transcorreguts des de l'inici de la pandèmia, dona les vendes mensuals, en milions de litres, de gel hidroalcohòlic.
+
+\subsection*{\textit{a)} \normalfont Determineu si la funció $f(x)$ és contínua en tot el seu domini. Calculeu la taxa de variació mitjana a l'interval $[0, 1]$. A quin valor tendiran les vendes mensuals de gel al llarg del temps? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Són tres preguntes independents.
+\begin{itemize}
+\item \textit{Continuïtat.} Una funció racional només té problemes on s'anul·la el denominador. Troba aquest valor de $x$. És dins del domini $[0, +\infty)$?
+\item \textit{Taxa de variació mitjana.} És el que canvia la funció dividit pel que canvia la $x$. A l'interval $[a, b]$, la fórmula és $\frac{f(b) - f(a)}{b - a}$.
+\item \textit{Al llarg del temps.} Vol dir que $x$ es fa molt gran: és el límit quan $x$ tendeix a $+\infty$. Prova-ho en primer lloc amb valors grans, com ara $f(100)$ i $f(1000)$. Cap a quin nombre s'acosten?
+\end{itemize}}
+
+\subsection*{\textit{b)} \normalfont Comproveu que la funció és decreixent en tot el domini i trobeu la recta tangent en el punt $x = 1$. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{En primer lloc, deriva $f(x)$ amb la regla de la derivada d'un quocient, i simplifica el numerador:
+\[
+\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}
+\]
+Per saber si la funció decreix, mira el signe de la derivada. Quin signe té el numerador? I el denominador, que és un quadrat, pot ser negatiu?
+
+\medskip
+Finalment, per a la recta tangent, calcula $f(1)$ i $f'(1)$, i substitueix-los a la fórmula:
+\[
+y - f(1) = f'(1)\,(x - 1)
+\]}
+
+\end{document}

@@ -1,0 +1,45 @@
+% Pista tra-25s-q4b · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de setembre · Sèrie 3 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent Una empresa fabrica cotxes elèctrics i cotxes de motor de combustió. L'empresa té tres línies de fabricació: $L1$, $L2$ i $L3$. La taula següent mostra el nombre de vehicles de cada tipus que hi ha en aquest moment en cada línia. D'altra banda, sabem que el preu de venda dels vehicles elèctrics és de 40.000\,\euro{} i el preu de venda dels vehicles de motor de combustió és de 30.000\,\euro{}.
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ & \textit{Cotxes elèctrics} & \textit{Cotxes de motor de combustió} \\ \hline
+$L1$ & 20 & 80 \\ \hline
+$L2$ & 30 & 100 \\ \hline
+$L3$ & 40 & 110 \\ \hline
+\end{tabular}
+\end{center}
+El cost mitjà de manteniment i consum per cada 100\,km és d'1\,\euro{} per als vehicles elèctrics i de 6\,\euro{} per als de motor de combustió.
+
+\noindent El 2\,\% de la producció de vehicles de motor de combustió surt de l'empresa amb algun defecte, mentre que només l'1\,\% dels vehicles elèctrics surt amb alguna tara.
+
+\subsection*{\textit{a)} \normalfont Hi ha hagut una errada en el recompte de vehicles elèctrics de la $L2$. El valor 30 de la taula de l'enunciat és erroni, però sabem que si es venguessin tots els vehicles de la $L2$, els ingressos d'aquesta línia serien de 3.720.000\,\euro{}. Quants cotxes elèctrics hi ha realment a la $L2$?}
+
+\noindent Si escollim a l'atzar un dels vehicles que hi ha ara a la $L2$, quina és la probabilitat que sigui de motor elèctric, si sabem que ha sortit defectuós? \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{Anomena $x$ el nombre de cotxes elèctrics de la línia $L2$. Els ingressos de la línia són els dels cotxes elèctrics més els dels cotxes de combustió, cada tipus amb el seu preu: iguala'ls als ingressos que diu l'enunciat i aïlla $x$.
+
+\medskip
+Per a la probabilitat, fes un diagrama d'arbre només amb els cotxes de la línia $L2$, i amb el nombre correcte de cotxes elèctrics. A la primera branca hi ha el tipus de cotxe, amb probabilitats que surten del nombre de cotxes de cada tipus, i a la segona, si és defectuós o no. Saps que és defectuós: queda't només amb els camins que acaben en «defectuós», i calcula
+\[
+\frac{P(\text{és elèctric i és defectuós})}{P(\text{és defectuós})}
+\]
+Per resoldre aquesta pregunta, has aplicat el teorema de Bayes.}
+
+\subsection*{\textit{b)} \normalfont Si sabem que la despesa acumulada entre la compra i els kilòmetres recorreguts d'un vehicle de combustió és de 36.000\,\euro{}, quants kilòmetres ha recorregut? Quina despesa acumulada tindria un vehicle elèctric que hagués recorregut aquest mateix nombre de kilòmetres? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{La despesa acumulada és el preu de compra més el que costen els kilòmetres. L'enunciat diu què costen 100\,km. Per exemple, si fossin 3\,\euro{} cada 100\,km, un sol kilòmetre costaria $\frac{3}{100}$ euros, i $x$ kilòmetres, $\frac{3}{100}x$ euros.
+
+\medskip
+Escriu la despesa del vehicle de combustió en funció de $x$, iguala-la a $36.000$ i aïlla $x$. Després, calcula la despesa del vehicle elèctric amb els mateixos kilòmetres.}
+
+\end{document}

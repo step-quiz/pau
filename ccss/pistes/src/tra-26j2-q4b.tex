@@ -1,0 +1,40 @@
+% Pista tra-26j2-q4b · Transversal
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 5 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent A en Bernat l'han contractat com a gerent d'una empresa que fabrica paraigües després que el gerent anterior fos acomiadat per no guardar convenientment la documentació. Aquesta empresa fabrica dos models de paraigües: paraigües plegables i paraigües bastó.
+
+\subsection*{4.1. \normalfont Tenint en compte el cost de fabricar i emmagatzemar els paraigües plegables, la funció que expressa el benefici, en milers d'euros, que resulta de fabricar aquest producte és $p(x) = x(3 - x)$, en què $x$ representa el nombre de paraigües fabricats, en centenars d'unitats. Considerant els mateixos factors, la funció de benefici dels paraigües bastó és $b(x) = -\frac{2}{5}x^{2} + 2x$. L'empresa fabricarà el nombre de paraigües de cada tipus que maximitzi la seva funció de beneficis.}
+
+\noindent Amb quin dels dos productes es necessita una menor quantitat de paraigües per a assolir el màxim de beneficis? Amb quin dels dos productes s'obtenen més beneficis? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Has de trobar el màxim de cada funció. Per separat, deriva-les, iguala la derivada a zero i comprova que realment és un màxim relatiu. Abans de derivar $p(x)$, treu el parèntesi.
+
+\medskip
+A continuació, vigila, perquè són dues preguntes diferents:
+\begin{itemize}
+\item a la primera, compares quantitats de paraigües, és a dir, els dos valors de $x$;
+\item a la segona, compares beneficis, és a dir, el valor de cada funció al seu màxim.
+\end{itemize}
+Finalment, passa les quantitats de centenars a paraigües, i els beneficis de milers d'euros a euros.}
+
+\subsection*{4.2. \normalfont Un dia arriben a l'empresa dos lots de paraigües bastó que havia encarregat el gerent anterior per analitzar dues maneres diferents de tractar la tela impermeable: mitjançant la impregnació amb un nou producte químic o mitjançant un recobriment de tefló. Entre els dos lots, hi ha 60 paraigües amb la tela recoberta de tefló i 80 paraigües impermeabilitzats amb el mètode d'impregnació. Sabem que un 98\,\% dels paraigües amb recobriment de tefló aguanten bé la pluja, però només el 95\,\% dels que han rebut el tractament d'impregnació l'aguanten bé.}
+
+\noindent En sortir de la feina, cau un xàfec sobtat i en Bernat agafa un dels nous paraigües, però té la mala sort que és un dels defectuosos i queda ben xop. Quina és la probabilitat que el paraigua que ha agafat sigui dels que estan recoberts de tefló? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha el tipus de tela, i les dues probabilitats surten del nombre de paraigües de cada tipus. A la segona, si el paraigua és defectuós o no. L'enunciat diu quants aguanten bé la pluja: els defectuosos són la resta fins al 100\,\%.
+
+\medskip
+Saps que el paraigua és defectuós: queda't només amb els dos camins que acaben en «defectuós». La suma de les seves probabilitats és el denominador:
+\[
+\frac{P(\text{és de tefló i és defectuós})}{P(\text{és defectuós})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de Bayes.}
+
+\end{document}

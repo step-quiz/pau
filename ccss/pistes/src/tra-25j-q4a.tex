@@ -1,0 +1,33 @@
+% Pista tra-25j-q4a · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny · Sèrie 1 · Exercici 4 — Opció A
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció A}}
+
+\noindent Al Congrés Català d'Educació Matemàtica (C2EM), que se celebrarà a Lleida el proper mes de juliol, hi assistiran docents d'universitat, d'educació secundària i d'educació infantil i primària.
+
+\noindent A hores d'ara, un 10\,\% dels docents inscrits són d'universitat, un 50\,\% són de secundària i la resta són d'infantil i primària. D'altra banda, un 40\,\% dels docents inscrits d'universitat, un 52\,\% dels docents inscrits de secundària i un 65\,\% dels docents inscrits d'infantil i primària són dones.
+
+\subsection*{\textit{a)} \normalfont Calculeu la probabilitat que una persona escollida a l'atzar d'entre tots els inscrits sigui una dona. Si d'entre totes les dones inscrites n'escollim una a l'atzar, quina probabilitat hi ha que sigui docent de secundària? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha on treballa el docent, amb tres opcions (la tercera és «la resta»); a la segona, si és una dona o no. Hi ha tres camins que acaben en «dona»: multiplica les probabilitats al llarg de cada camí i suma els tres resultats.
+
+\medskip
+A la segona pregunta, saps que la persona és una dona: queda't només amb els camins que acaben en «dona». Et demanen quina part d'aquesta probabilitat ve del camí de secundària:
+\[
+\frac{P(\text{és de secundària i és una dona})}{P(\text{és una dona})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total i, després, el teorema de Bayes.}
+
+\subsection*{\textit{b)} \normalfont Calculeu el nombre de docents que s'han inscrit al Congrés de cada nivell educatiu si sabem que en total hi ha 476 dones inscrites. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{A l'apartat~\textit{a)} has calculat quina part de tots els inscrits són dones. Per exemple, si fos el 30\,\% i hi hagués $60$ dones, el nombre total d'inscrits, $n$, compliria l'equació $0{,}3 \cdot n = 60$.
+
+\medskip
+Fes el mateix amb les dades reals: obtindràs el nombre total d'inscrits. A continuació, aplica-hi els percentatges de l'enunciat per trobar quants docents hi ha de cada nivell.}
+
+\end{document}

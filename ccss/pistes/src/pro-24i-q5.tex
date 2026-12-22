@@ -1,0 +1,34 @@
+% Pista pro-24i-q5 · Probabilitat
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny (incidències) · Sèrie 5 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny (incidències)}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent En una cafeteria, al migdia, ofereixen la possibilitat d'escollir entre el menú del dia (opció $A1$) o un plat combinat (opció $A2$). Alguns clients també prenen cafè (opció $B1$) i d'altres no (opció $B2$). Si seleccionem un client de la cafeteria a l'atzar, la probabilitat que esculli el menú del dia és de 0,6 i la probabilitat que esculli un plat combinat és de 0,4. D'altra banda, la probabilitat que prengui cafè si escull el menú del dia és de 0,75, mentre que la probabilitat que prengui cafè si escull un plat combinat és de 0,5.
+
+\subsection*{\textit{a)} \normalfont Quina és la probabilitat que el client prengui cafè? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha què escull el client, el menú del dia o el plat combinat; a la segona, si pren cafè o no.
+
+\medskip
+Hi ha dues maneres d'arribar a un client que pren cafè: ha escollit el menú del dia i pren cafè, o ha escollit un plat combinat i pren cafè. Multiplica les probabilitats al llarg de cada camí i suma els dos resultats.
+
+\medskip
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total.}
+
+\subsection*{\textit{b)} \normalfont Quina és la probabilitat que hagi escollit el menú del dia si sabem que ha pres cafè? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Torna a l'arbre de l'apartat~\textit{a)}. Saps que el client ha pres cafè: queda't només amb els dos camins que acaben en «cafè». Et demanen quina part d'aquesta probabilitat ve del camí en què el client ha escollit el menú del dia:
+\[
+\frac{P(\text{escull el menú del dia i pren cafè})}{P(\text{pren cafè})}
+\]
+El denominador és el resultat de l'apartat~\textit{a)}.
+
+\medskip
+Per resoldre aquest apartat, has aplicat el teorema de Bayes.}
+
+\end{document}

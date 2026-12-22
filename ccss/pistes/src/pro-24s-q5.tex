@@ -1,0 +1,36 @@
+% Pista pro-24s-q5 · Probabilitat
+% Procedència: PAU Catalunya 2024 · Convocatòria de setembre · Sèrie 3 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent Un centre esportiu té dues zones: la zona de la piscina ($A1$) i la zona del gimnàs ($A2$). Els abonats han de triar a quina de les dues zones (només una) volen accedir i també si volen anar al centre esportiu en horari de matí (opció $B1$) o en horari de tarda (opció $B2$).
+
+\noindent Si seleccionem un abonat del centre a l'atzar, sabem que la probabilitat que utilitzi la zona de la piscina és de 0,4 i la probabilitat que utilitzi el gimnàs és de 0,6. D'altra banda, la probabilitat que estigui abonat en horari de matí, si sabem que utilitza la zona de la piscina, és de 0,55, mentre que la probabilitat que estigui abonat en horari de matí, si sabem que utilitza el gimnàs, és de 0,45.
+
+\subsection*{\textit{a)} \normalfont Quina és la probabilitat que l'individu estigui abonat en horari de matí? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha la zona que fa servir l'abonat, la piscina o el gimnàs; a la segona, si hi va al matí o a la tarda.
+
+\medskip
+Hi ha dues maneres d'arribar a un abonat de matí: fa servir la piscina i hi va al matí, o fa servir el gimnàs i hi va al matí. Multiplica les probabilitats al llarg de cada camí i suma els dos resultats.
+
+\medskip
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total.}
+
+\subsection*{\textit{b)} \normalfont Si sabem que està abonat en horari de matí, quina és la probabilitat que utilitzi la zona de piscina? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Torna a l'arbre de l'apartat~\textit{a)}. Saps que l'abonat hi va al matí: queda't només amb els dos camins que acaben en «matí». Et demanen quina part d'aquesta probabilitat ve del camí de la piscina:
+\[
+\frac{P(\text{fa servir la piscina i hi va al matí})}{P(\text{hi va al matí})}
+\]
+El denominador és el resultat de l'apartat~\textit{a)}.
+
+\medskip
+Per resoldre aquest apartat, has aplicat el teorema de Bayes.}
+
+\end{document}

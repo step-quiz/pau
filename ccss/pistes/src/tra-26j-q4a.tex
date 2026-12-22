@@ -1,0 +1,47 @@
+% Pista tra-26j-q4a · Transversal
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 1 · Exercici 4 — Opció A
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció A}}
+
+\noindent La taula següent recull el nombre d'estudiants de grau ($G$), màster ($M$) i doctorat ($D$) matriculats a les tres facultats ---Ciències ($C$), Enginyeria ($E$) i Lletres ($L$)--- d'una petita universitat.
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textit{Facultat} & \textit{Grau ($G$)} & \textit{Màster ($M$)} & \textit{Doctorat ($D$)} & \textit{Total} \\ \hline
+Ciències ($C$) & 450 & 172 & 41 & 663 \\ \hline
+Enginyeria ($E$) & 445 & 178 & 45 & 668 \\ \hline
+Lletres ($L$) & 438 & 183 & 48 & 669 \\ \hline
+\textit{Total} & 1.333 & 533 & 134 & 2.000 \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection*{4.1. \normalfont Si escollim un estudiant a l'atzar, quina és la probabilitat que sigui un estudiant de doctorat de la Facultat de Lletres?}
+
+\noindent Si escollim a l'atzar un estudiant que cursa un màster, quina és la probabilitat que estudiï a la Facultat d'Enginyeria? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Per a les dues preguntes, aplica la regla de Laplace:
+\[
+P = \frac{\text{casos favorables}}{\text{casos possibles}}
+\]
+Tots els nombres són a la taula. El que has de pensar bé és quins són els casos possibles a cada pregunta:
+\begin{itemize}
+\item a la primera, escollim un estudiant qualsevol, i pot ser qualsevol dels de tota la universitat;
+\item a la segona, ja saps que l'estudiant cursa un màster. Llavors, els casos possibles només són els estudiants de màster.
+\end{itemize}
+A la segona pregunta, has calculat una probabilitat condicionada.}
+
+\subsection*{4.2. \normalfont Expresseu la informació de la taula (sense els totals) mitjançant una matriu $3 \times 3$ i calculeu, utilitzant un producte de matrius, el vector amb el nombre total d'estudiants de grau, màster i doctorat de la universitat.}
+
+\noindent Sabem que els estudiants de grau paguen 1.000\,\euro{} de matrícula; els de màster, 1.500\,\euro{}, i els de doctorat, 500\,\euro{}. Per mitjà d'un producte de matrius, calculeu l'import total que ingressa la universitat en concepte de matrícules. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{A la matriu, cada fila és una facultat i cada columna, un nivell d'estudis. Vols sumar els tres nombres de cada columna. Per fer-ho amb un producte de matrius, multiplica la matriu, per l'esquerra, per un vector fila de tres nombres. Quins tres nombres hi has de posar, perquè cada element de la columna quedi igual i només se sumin?
+
+\medskip
+Per a l'import, escriu els tres preus en una matriu columna, en el mateix ordre (grau, màster i doctorat), i multiplica el vector dels totals que has trobat per aquesta columna.}
+
+\end{document}

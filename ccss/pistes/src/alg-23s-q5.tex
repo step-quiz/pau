@@ -1,0 +1,33 @@
+% Pista alg-23s-q5 · Àlgebra
+% Procedència: PAU Catalunya 2023 · Convocatòria de setembre · Sèrie 2 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent Considereu la matriu $A = \begin{pmatrix} 1 & a \\ 2 & -1 \end{pmatrix}$, en què $a$ és un paràmetre real.
+
+\subsection*{\textit{a)} \normalfont Si anomenem $I$ la matriu identitat d'ordre 2, trobeu el valor de $a$ per al qual $A^{2} = I$. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{En primer lloc, multiplica la matriu $A$ per ella mateixa, fila per columna. Per exemple, l'element de la primera fila i la primera columna és $1 \cdot 1 + a \cdot 2$.
+
+\medskip
+A continuació, iguala el resultat, element per element, a la matriu identitat:
+\[
+I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+\]}
+
+\subsection*{\textit{b)} \normalfont Per a $a = -1$, calculeu $A^{2}$, $A^{3}$ i $A^{4}$. Feu servir els càlculs anteriors per a deduir el valor de $A^{-1}$ i de $A^{23}$. \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{Quan tinguis la matriu $A^{2}$, compara-la amb la matriu identitat $I$. T'estalviarà feina, perquè $A^{3} = A^{2} \cdot A$ i $A^{4} = A^{2} \cdot A^{2}$.
+
+\medskip
+La matriu inversa és la que, multiplicada per $A$, dona la identitat. Per tant, busca una potència que sigui igual a $I$. Per exemple, si fos $A^{6} = I$, llavors $A^{5} \cdot A = I$, i la inversa de $A$ seria $A^{5}$.
+
+\medskip
+Per a la matriu $A^{23}$, aprofita la mateixa potència. Amb el mateix exemple inventat, com que $23 = 3 \cdot 6 + 5$, quedaria $A^{23} = A^{6} \cdot A^{6} \cdot A^{6} \cdot A^{5} = A^{5}$.}
+
+\end{document}

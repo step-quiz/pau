@@ -1,0 +1,35 @@
+% Pista ana-23s-q4 · Anàlisi
+% Procedència: PAU Catalunya 2023 · Convocatòria de setembre · Sèrie 2 · Qüestió 4
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 4}}
+
+\noindent El nombre de noves persones infectades per una malaltia, en milers, és donat per la funció següent:
+\[
+f(t) = \frac{30t}{t^{2} - 2t + 4}, \quad t \ge 0
+\]
+en què $t$ representa el temps transcorregut, en setmanes, des que es va iniciar la infecció.
+
+\subsection*{\textit{a)} \normalfont Quants malalts s'infectaran a la setmana 1 i quants a la setmana 2? Podem pensar que, a llarg termini, aquesta infecció desapareixerà? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{Per a les dues setmanes, substitueix $t = 1$ i $t = 2$ a la funció. Recorda que el resultat és en milers de persones.
+
+\medskip
+«A llarg termini» vol dir que $t$ es fa molt gran: és el límit quan $t$ tendeix a $+\infty$. Prova-ho en primer lloc amb valors grans, com ara $f(100)$ i $f(1000)$. Cap a quin nombre s'acosten? Després, escriu-ho com un límit i digues què vol dir aquest resultat per a la infecció.}
+
+\subsection*{\textit{b)} \normalfont En quin instant es produeix el nombre màxim d'infectats per aquesta malaltia? Quin és aquest nombre? \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, deriva $f(t)$ amb la regla de la derivada d'un quocient, i simplifica el numerador:
+\[
+\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}
+\]
+Per resoldre l'equació $f'(t) = 0$, només cal igualar a zero el numerador. Com que $t$ són setmanes, queda't amb la solució que té sentit. Comprova que realment és un màxim relatiu, estudiant el signe de la funció $f'$ abans i després.
+
+\medskip
+Finalment, respon amb la setmana i amb el nombre d'infectats.}
+
+\end{document}

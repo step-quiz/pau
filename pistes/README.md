@@ -45,7 +45,7 @@ python3 pistes/build.py                       # totes les pistes
 python3 pistes/build.py geo-25j-q4b alg-23j-q2  # només aquestes
 python3 pistes/build.py --png /tmp/prev geo-25j-q4b  # i, a més, una imatge PNG de cada una
 ```
-Si una pista no canvia, el PDF que en surt és idèntic byte a byte (git no hi veu cap canvi).
+Si una pista no canvia, el PDF que en surt és idèntic byte a byte (git no hi veu cap canvi), sempre que la versió de TeX Live sigui la mateixa.
 
 LaTeX s'instal·la amb `.devcontainer/install-latex.sh`, que fan servir Codespaces, la GitHub Action i les sessions de Claude Code.
 

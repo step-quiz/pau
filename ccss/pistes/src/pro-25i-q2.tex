@@ -1,0 +1,35 @@
+% Pista pro-25i-q2 · Probabilitat
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny (incidències) · Sèrie 4 · Exercici 2
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny (incidències)}{Sèrie 4}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 2}}
+
+\noindent Una empresa fabrica bicicletes convencionals i elèctriques. El responsable de qualitat de l'empresa ha mirat l'historial de vendes i ha calculat que el 5\,\% de les bicicletes convencionals havien tingut algun tipus de problema que n'havia requerit una revisió postvenda. En el cas de les bicicletes elèctriques, aquest percentatge era del 15\,\%. Actualment, el 25\,\% de la producció és de bicicletes convencionals i el 75\,\%, de bicicletes elèctriques.
+
+\subsection*{\textit{a)} \normalfont Si escollim una bicicleta a l'atzar, quina és la probabilitat que tingui algun tipus de problema que requereixi una revisió postvenda? Si la bicicleta escollida a l'atzar presenta algun tipus de problema que requereixi una revisió postvenda, quina és la probabilitat que sigui elèctrica? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha el tipus de bicicleta, convencional o elèctrica; a la segona, si té algun problema o no. Hi ha dues maneres d'arribar a una bicicleta amb problemes: multiplica les probabilitats al llarg de cada camí i suma els dos resultats.
+
+\medskip
+A la segona pregunta, saps que la bicicleta té un problema: queda't només amb els camins que acaben en «problema». Et demanen quina part d'aquesta probabilitat ve del camí de les elèctriques:
+\[
+\frac{P(\text{és elèctrica i té un problema})}{P(\text{té un problema})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total i, després, el teorema de Bayes.}
+
+\subsection*{\textit{b)} \normalfont El responsable de qualitat creu que la dada segons la qual un 15\,\% de bicicletes elèctriques tenen algun problema que requereix el servei postvenda ha quedat desfasada. Considera que actualment tant la tecnologia com els controls de qualitat previs han millorat molt i aquesta proporció ha disminuït. Per a comprovar-ho, pren una mostra de 100 bicicletes elèctriques que ha venut en els darrers mesos i observa que només 8 han requerit una revisió postvenda.}
+
+\noindent A partir d'aquestes dades, trobeu un interval de confiança del 95\,\% per a la proporció de bicicletes elèctriques que tenen algun problema i requereixen una revisió postvenda. A partir del resultat obtingut, podem afirmar que aquesta proporció ha disminuït? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\formulesinterval
+
+\pista{En primer lloc, calcula la proporció de la mostra, $\hat{p}$: les bicicletes que han necessitat una revisió, dividides per totes les que s'han mirat. A continuació, tria la fórmula de la proporció, i substitueix-hi $\hat{p}$, $n$ i el valor $z_{\gamma}$ que correspon al 95\,\%.
+
+\medskip
+Per respondre la pregunta, compara l'interval amb la proporció antiga, $0{,}15$. Si tot l'interval és per sota de $0{,}15$, pots afirmar que la proporció ha disminuït, amb una confiança del 95\,\%; si $0{,}15$ és dins de l'interval, no ho pots afirmar.}
+
+\end{document}

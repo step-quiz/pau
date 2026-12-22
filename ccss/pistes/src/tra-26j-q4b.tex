@@ -1,0 +1,50 @@
+% Pista tra-26j-q4b · Transversal
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 1 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent La taula següent recull el nombre d'estudiants de grau ($G$), màster ($M$) i doctorat ($D$) matriculats a les tres facultats ---Ciències ($C$), Enginyeria ($E$) i Lletres ($L$)--- d'una petita universitat.
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textit{Facultat} & \textit{Grau ($G$)} & \textit{Màster ($M$)} & \textit{Doctorat ($D$)} & \textit{Total} \\ \hline
+Ciències ($C$) & 450 & 172 & 41 & 663 \\ \hline
+Enginyeria ($E$) & 445 & 178 & 45 & 668 \\ \hline
+Lletres ($L$) & 438 & 183 & 48 & 669 \\ \hline
+\textit{Total} & 1.333 & 533 & 134 & 2.000 \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection*{4.1. \normalfont Si escollim un estudiant a l'atzar, quina és la probabilitat que sigui un estudiant de màster de la Facultat de Ciències?}
+
+\noindent Si escollim a l'atzar un estudiant de la Facultat d'Enginyeria, quina és la probabilitat que cursi un màster? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Per a les dues preguntes, aplica la regla de Laplace:
+\[
+P = \frac{\text{casos favorables}}{\text{casos possibles}}
+\]
+Tots els nombres són a la taula. El que has de pensar bé és quins són els casos possibles a cada pregunta:
+\begin{itemize}
+\item a la primera, escollim un estudiant qualsevol, i pot ser qualsevol dels de tota la universitat;
+\item a la segona, ja saps que l'estudiant és d'Enginyeria. Llavors, els casos possibles només són els estudiants d'aquesta facultat.
+\end{itemize}
+A la segona pregunta, has calculat una probabilitat condicionada.}
+
+\subsection*{4.2. \normalfont Sabem que, en total, hi ha 1.036 estudiants que gaudeixen d'una beca. També sabem que, si considerem conjuntament els estudiants de grau i màster, la meitat estan becats, i que hi ha el mateix nombre d'estudiants becats de màster que de doctorat.}
+
+\noindent Determineu quants estudiants becats hi ha de cada nivell educatiu (grau, màster i doctorat). \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Anomena $x$, $y$ i $z$ el nombre d'estudiants amb beca de grau, de màster i de doctorat, respectivament. L'enunciat et dona tres equacions.
+
+\medskip
+La més difícil és la de la meitat. Per exemple, si en total hi hagués $600$ estudiants de grau i $200$ de màster, conjuntament serien $800$, i els becats de grau i de màster junts serien $400$. Fes-ho amb els totals de la taula.
+
+\medskip
+Per resoldre el sistema, fixa't que la suma $x + y$ surt a dues de les equacions. Quina incògnita en pots treure de seguida?}
+
+\end{document}

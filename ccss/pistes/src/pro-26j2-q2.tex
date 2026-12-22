@@ -1,0 +1,35 @@
+% Pista pro-26j2-q2 · Probabilitat
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 5 · Exercici 2
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 2}}
+
+\noindent Al campus d'una universitat, el 45\,\% de l'alumnat hi arriba en tren, el 35\,\% en autobús i la resta utilitzant mitjans propis. Dels usuaris del tren, el 70\,\% usa la T-jove, mentre que el 30\,\% restant fa servir altres tipus de bitllets. Dels usuaris de l'autobús, el 60\,\% utilitza la T-jove i el 40\,\% usa altres tipus de bitllets. Dels que arriben al campus per mitjans propis, cap no fa servir la T-jove.
+
+\formulesinterval
+
+\subsection*{2.1. \normalfont Si escollim un alumne a l'atzar, quina és la probabilitat que faci servir la T-jove per a arribar al campus? Si sabem que un alumne usa la T-jove per a arribar-hi, quina és la probabilitat que ho faci en tren? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha com arriba l'alumne, amb tres opcions (la tercera és «la resta»); a la segona, si fa servir la T-jove o no. Dels que arriben per mitjans propis, no la fa servir ningú: quina probabilitat has d'escriure en aquesta branca? Multiplica les probabilitats al llarg de cada camí que acaba en «T-jove» i suma els resultats.
+
+\medskip
+A la segona pregunta, saps que l'alumne fa servir la T-jove: queda't només amb els camins que acaben en «T-jove». Et demanen quina part d'aquesta probabilitat ve del camí del tren:
+\[
+\frac{P(\text{arriba en tren i fa servir la T-jove})}{P(\text{fa servir la T-jove})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total i, després, el teorema de Bayes.}
+
+\subsection*{2.2. \normalfont Volem fer un estudi per a saber quant temps tarda l'alumnat a arribar al campus de la universitat des que surt per la porta de casa. Per això vam demanar a una mostra de 300 estudiants que calculessin aquesta dada un dia determinat. Vam obtenir que aquests 300 estudiants de mitjana havien tardat 53 minuts a arribar al campus, i que la desviació típica era de 8 minuts.}
+
+\noindent Trobeu un interval de confiança del 95\,\% per al temps que tarden els alumnes a arribar al campus. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{De les tres fórmules, tria la que correspon a les teves dades. Busques un interval per a la mitjana, i la desviació típica l'han calculada amb les respostes dels $300$ estudiants: per tant, és la de la mostra, $s$, i la mostra és gran.
+
+\medskip
+A continuació, substitueix-hi la mitjana $\bar{x}$, la desviació típica $s$, la mida de la mostra $n$ i el valor $z_{\gamma}$ que correspon al 95\,\%. Escriu el resultat com un interval, amb les unitats.}
+
+\end{document}

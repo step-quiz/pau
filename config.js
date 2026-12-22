@@ -17,7 +17,7 @@ const OPTATIUS = new Set([
 
 /* ── VÍDEOS ─────────────────────────────────────────────────────────
    Exercicis amb vídeo explicatiu de YouTube.
-   Clau  → ID de l'exercici (igual que a EXCLOSOS)
+   Clau  → ID de l'exercici (igual que a OPTATIUS)
    Valor → ID del vídeo YouTube (la part ?v=XXXXX de l'URL)
 
    Exemple: https://www.youtube.com/watch?v=dQw4w9WgXcQ

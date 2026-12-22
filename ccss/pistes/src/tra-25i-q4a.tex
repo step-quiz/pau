@@ -1,0 +1,41 @@
+% Pista tra-25i-q4a · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny (incidències) · Sèrie 4 · Exercici 4 — Opció A
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny (incidències)}{Sèrie 4}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció A}}
+
+\noindent Una fàbrica es dedica a elaborar pasta. Tot el procés de producció es pot resumir en tres etapes:
+\begin{enumerate}
+\item Compra de matèries primeres. Per a elaborar la pasta, l'empresa ha de comprar oli, farina i sal de bona qualitat. La compra la pot fer a tres proveïdors diferents. El primer proveïdor ven l'oli a 3\,\euro/L, la farina a 0,6\,\euro/kg i la sal a 1\,\euro/kg. El segon proveïdor ven l'oli a 3,5\,\euro/L, la farina a 1\,\euro/kg i la sal a 0,7\,\euro/kg. Finalment, el tercer proveïdor ven l'oli a 2,5\,\euro/L, la farina a 0,8\,\euro/kg i la sal a 0,9\,\euro/kg.
+\item Elaboració, empaquetament i control de qualitat. Es fabrica i s'envasa la pasta. Posteriorment, es comprova que la pasta estigui ben feta i envasada correctament, i es verifica que els paquets pesin 500\,g de mitjana.
+\item Venda. L'estratègia de venda i el preu dels paquets es determinen fent un estudi de mercat.
+\end{enumerate}
+
+\subsection*{\textit{a)} \normalfont L'empresa necessita 300 litres d'oli, 700\,kg de farina i 25\,kg de sal. Escriviu aquesta informació juntament amb els preus per producte de cada proveïdor en forma matricial (deixant ben clar el que representen les files i les columnes) i calculeu mitjançant un producte de matrius el cost total de la comanda per cada proveïdor. Quin dels tres proveïdors és el més econòmic? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Escriu els preus en una matriu $3 \times 3$: cada fila és un proveïdor i cada columna, un producte, en l'ordre oli, farina i sal. Per exemple, la fila del primer proveïdor és:
+\[
+\begin{pmatrix} 3 & 0{,}6 & 1 \end{pmatrix}
+\]
+A continuació, escriu les quantitats que necessita l'empresa en una matriu columna, en el mateix ordre, i multiplica la matriu de preus per aquesta columna. Cada fila del resultat és el que costa tota la comanda amb un proveïdor.
+
+\medskip
+Finalment, digues quin proveïdor és el més econòmic. No oblidis escriure què representen les files i les columnes: l'enunciat ho demana.}
+
+\subsection*{\textit{b)} \normalfont Cada paquet de pasta té un cost total de producció de 0,5\,\euro{}. Si l'empresa el ven per 1,1\,\euro{}, es venen 1.000 paquets diaris de pasta. També han comprovat que la relació entre el preu de venda i el nombre de paquets venuts és lineal, de manera que per cada 0,01\,\euro{} que s'apuja el preu de venda del paquet disminueix en 10 el nombre de paquets venuts. Anomenarem $x$ el nombre de cops que apugem 0,01\,\euro{} el preu de venda del paquet.}
+
+\noindent Trobeu la funció que descriu el benefici diari en funció de $x$ i calculeu el valor de venda del paquet que fa que el benefici sigui màxim. Quin és aquest benefici? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Prova-ho en primer lloc amb un número inventat. Per exemple, si el preu s'apuja $5$ cops, el paquet es ven a $1{,}1 + 0{,}01 \cdot 5 = 1{,}15$ euros. Com que fer-lo costa 0,5\,\euro{}, amb cada paquet es guanyen $1{,}15 - 0{,}5 = 0{,}65$ euros. I se'n venen $1.000 - 10 \cdot 5 = 950$. El benefici és el que es guanya amb un paquet multiplicat pel nombre de paquets venuts.
+
+\medskip
+Ara fes el mateix amb $x$ en lloc de $5$. Deriva la funció, iguala la derivada a zero i comprova que realment és un màxim relatiu.
+
+\medskip
+Fixa't que $x$ no és el preu, sinó el nombre de cops que s'apuja. Finalment, tingues en compte que la teva resposta ha d'incloure, d'una banda, el preu de venda del paquet; i d'altra banda, el benefici.}
+
+\end{document}

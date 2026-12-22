@@ -1,0 +1,38 @@
+% Pista ana-25i-q3 · Anàlisi
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny (incidències) · Sèrie 4 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny (incidències)}{Sèrie 4}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent Un estudi estableix que el nombre de microorganismes vius en una mostra de laboratori, mesurat en desenes, és donat per la funció
+\[
+f(x) = \frac{15x}{9 + x^{2}} + k,
+\]
+en què $x$ representa les hores transcorregudes des de l'inici de l'estudi.
+
+\subsection*{\textit{a)} \normalfont Determineu el valor de $k$ si sabem que a l'inici de l'estudi hi havia 50 microorganismes. Quin és el valor màxim de microorganismes al qual s'arribarà? En quin instant s'assolirà el màxim? \hspace*{\fill}\textnormal{[1{,}75~punts]}}
+
+\pista{«A l'inici de l'estudi» vol dir $x = 0$. Fixa't que la funció està mesurada en desenes: quantes desenes són $50$ microorganismes? Substitueix aquests dos valors a la funció i aïlla $k$.
+
+\medskip
+Per trobar el màxim, deriva la funció. La constant $k$ desapareix, i per a la fracció necessites la regla de la derivada d'un quocient:
+\[
+\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}
+\]
+Per resoldre l'equació $f'(x) = 0$, només cal igualar a zero el numerador. Com que $x$ són hores, queda't amb la solució que té sentit. Comprova que realment és un màxim relatiu, estudiant el signe de la funció $f'$ abans i després.
+
+\medskip
+Finalment, respon amb l'hora i amb el nombre de microorganismes. Recorda que el resultat de la funció és en desenes.}
+
+\subsection*{\textit{b)} \normalfont En quin valor s'estabilitzarà el nombre de microorganismes a llarg termini? \hspace*{\fill}\textnormal{[0{,}75~punts]}}
+
+\pista{«A llarg termini» vol dir que $x$ es fa molt gran: és el límit de la funció $f$ quan $x$ tendeix a $+\infty$.
+
+\medskip
+Mira en primer lloc què li passa a la fracció. Per exemple, si $x = 100$, val aproximadament $0{,}15$, i si $x = 1.000$, aproximadament $0{,}015$. Cap a quin nombre s'acosta? Llavors, què queda de la funció $f$? Recorda passar el resultat de desenes a microorganismes.}
+
+\end{document}

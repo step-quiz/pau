@@ -2,6 +2,8 @@
 
 Instructions for an AI assistant (Claude) that starts **cold** on this repository and has to add the exams of a new PAU session (Catalonia, *Matemàtiques*, 2n de Batxillerat). Read the whole file before you start. Read `CLAUDE.md`, `pistes/ESTIL.md` and the first lines of `pistes/REVISIO.md` too.
 
+**CCSS.** This file is about the root site (*Matemàtiques*). For the twin site *Matemàtiques Aplicades a les Ciències Socials* (`ccss/`), read `ccss/README.md`, §9; §§0, 5, 7 and 8 below also apply there.
+
 ---
 
 ## 0. Who you work for and how
@@ -17,7 +19,7 @@ Instructions for an AI assistant (Claude) that starts **cold** on this repositor
 
 ## 1. What the project is
 
-A static website, published with GitHub Pages from `main` (root folder). It offers 67 exercises (as of October 2026) from the Catalan PAU, sorted into four categories. Each exercise has three PDFs:
+A static website, published with Cloudflare Pages at `https://pau.step-quiz.net` on every push to `main` (root folder, no build). GitHub Pages still serves a copy at `step-quiz.github.io/pau`. It offers 67 exercises (as of October 2026) from the Catalan PAU, sorted into four categories. Each exercise has three PDFs:
 
 | File | Content | Origin |
 |---|---|---|
@@ -44,6 +46,7 @@ pistes/README.md           how David edits a hint by hand
 .vscode/tasks.json         VS Code tasks: build the open hint / all hints
 pistes/editor/             the «Editor de pistes PAU» artifact: generator, template and docs
 procediments/              animated step-by-step procedures (shared engine + one page per procedure); see procediments/README.md
+ccss/, comu/               the CCSS twin site and the web app it uses; see ccss/README.md
 CLAUDE.md                  short project rules (Catalan)
 ```
 
@@ -53,7 +56,7 @@ CLAUDE.md                  short project rules (Catalan)
 2. **Never edit a `-p.pdf` directly.** Edit `pistes/src/<id>.tex` and run `python3 pistes/build.py <id>`.
 3. **`EXERS` in `index.html` must match `data/` exactly.** Every id needs all three PDFs, and every PDF trio needs an `EXERS` entry.
 4. **Every hint fits on one page** and compiles without the warning `línia massa llarga`.
-5. **The build is deterministic** (fixed `SOURCE_DATE_EPOCH`). Recompiling an unchanged `.tex` gives a byte-identical PDF, so `git status` shows only the hints that really changed.
+5. **The build is deterministic** (fixed `SOURCE_DATE_EPOCH`). With the same TeX Live version, recompiling an unchanged `.tex` gives a byte-identical PDF, so `git status` shows only the hints that really changed. Another version changes the bytes of every PDF, although they look the same: in that case, commit only the hints you edited.
 
 ---
 
@@ -244,7 +247,7 @@ Interpretation conventions learned in 2026:
 
 1. Work on a branch, never directly on `main`. Compile the hints yourself before committing: the Action only runs on `main`.
 2. Commit the new `data/*.pdf`, `pistes/src/*.tex`, `index.html`, `REVISIO.md`, `CLAUDE.md` and `config.js`, with a Catalan commit message.
-3. When David says so, open a PR and merge it (merge commit). Then check that the workflows *pages build and deployment* and *Compila les pistes* succeeded. *Compila les pistes* should not create a new commit: if it does, your local PDFs were not up to date.
+3. When David says so, open a PR and merge it (merge commit). Then check that the workflow *Compila les pistes* succeeded and that Cloudflare Pages has published the change (reload `https://pau.step-quiz.net`). *Compila les pistes* should not create a new commit: if it does, your local PDFs were not up to date.
 
 ### Option B: David uploads a ZIP
 
@@ -273,7 +276,7 @@ Tell David, in Catalan, step by step: open the repository on GitHub → folder `
 
 Browsers may cache old PDFs: tell him to reload with Ctrl+Shift+R.
 
-Repository settings this relies on: **Settings → Pages → Deploy from a branch → `main` / `(root)`**, and **Settings → Actions → General → Workflow permissions → Read and write**.
+Repository setting this relies on: **Settings → Actions → General → Workflow permissions → Read and write**. (**Settings → Pages** only feeds the copy at github.io; the site is published by Cloudflare Pages.)
 
 ---
 

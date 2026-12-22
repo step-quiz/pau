@@ -1,0 +1,30 @@
+% Pista alg-23j2-q5 · Àlgebra
+% Procedència: PAU Catalunya 2023 · Convocatòria de juny · Sèrie 5 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent Considereu les matrius $A = \begin{pmatrix} a & b \\ 0 & a \end{pmatrix}$ i $B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, en què $a$ i $b$ són dos paràmetres reals.
+
+\subsection*{\textit{a)} \normalfont Trobeu els valors dels paràmetres $a$ i $b$ per als quals es compleix que $A^{2} - 2A = B$. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{En primer lloc, calcula la matriu $A^{2}$, és a dir, multiplica la matriu $A$ per ella mateixa, fila per columna. Per exemple, l'element de la primera fila i la segona columna és $a \cdot b + b \cdot a$.
+
+\medskip
+A continuació, calcula la matriu $A^{2} - 2A$ i iguala-la a la matriu $B$, element per element. Comença per l'equació que només té la lletra $a$. Després, per a cada valor de $a$, busca el valor de $b$.
+
+\medskip
+Finalment, la teva resposta han de ser parelles de valors: cada $a$, amb la seva $b$.}
+
+\subsection*{\textit{b)} \normalfont Si $a = 1$ i $b = 1$, resoleu l'equació matricial $2A = A \cdot X + B$. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{En primer lloc, passa la matriu $B$ a l'altre costat de la igualtat, perquè el producte $A \cdot X$ quedi sol.
+
+\medskip
+A continuació, calcula la matriu inversa de $A$, amb $a = 1$ i $b = 1$, i multiplica els dos costats per $A^{-1}$ a l'esquerra. Així, quedarà $A^{-1} \cdot A \cdot X = X$.}
+
+\end{document}

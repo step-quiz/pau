@@ -1,0 +1,31 @@
+% Pista ana-26j2-q3 · Anàlisi
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 5 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent En una localitat costanera han obert un nou local d'oci nocturn amb diverses pistes de ball i zones de descans. Per a accedir-hi, cal comprar una entrada que inclou una consumició. Després d'unes quantes setmanes, els propietaris s'han adonat que si el preu de l'entrada és de 15\,\euro{}, l'afluència és de 180 clients. També s'han adonat que la relació entre el preu de l'entrada i el nombre de clients és lineal, de manera que per cada euro de més en el preu de l'entrada perden 20 clients. L'aforament del local és de 320 persones.
+
+\subsection*{3.1. \normalfont Comproveu que el nombre de persones que entren al local en funció del preu és donat per la funció $f(x) = 480 - 20x$. A partir de quin preu cal vendre l'entrada per a aconseguir omplir el local? A quin preu no hi anirà ningú? \hspace*{\fill}\textnormal{[0{,}75~punts]}}
+
+\pista{Prova-ho en primer lloc amb un número inventat. Per exemple, si l'entrada val 17\,\euro{}, són $17 - 15 = 2$ euros de més. Llavors, es perden $20 \cdot 2 = 40$ clients, i n'hi van $180 - 40 = 140$. Ara fes el mateix amb $x$ en lloc de $17$, i opera fins que arribis a la funció de l'enunciat.
+
+\medskip
+A les altres dues preguntes, saps quantes persones hi van i busques el preu. Omplir el local vol dir $f(x) = 320$, i que no hi vagi ningú vol dir $f(x) = 0$.}
+
+\subsection*{3.2. \normalfont Trobeu una funció que determini els ingressos obtinguts amb les entrades en funció del preu de l'entrada. Quins són els ingressos quan el preu de l'entrada és de 15\,\euro{}? I quan és de 18\,\euro{}? \hspace*{\fill}\textnormal{[0{,}75~punts]}}
+
+\pista{Els ingressos són el preu d'una entrada multiplicat pel nombre de persones que hi van. En aquest problema, $x$ ja és el preu de l'entrada, i el nombre de persones és $f(x)$. Quan tinguis la funció, substitueix-hi $x = 15$ i $x = 18$.}
+
+\subsection*{3.3. \normalfont A quin preu cal posar l'entrada per a obtenir el màxim d'ingressos? Quins són aquests ingressos? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{En primer lloc, deriva la funció dels ingressos de l'apartat~3.2 i iguala la derivada a zero. Comprova que realment és un màxim relatiu (per exemple, estudia el canvi de signe de la derivada).
+
+\medskip
+Finalment, la teva resposta ha d'incloure, d'una banda, el preu de l'entrada; i d'altra banda, els ingressos que s'obtenen amb aquest preu.}
+
+\end{document}

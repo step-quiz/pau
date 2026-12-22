@@ -1,0 +1,37 @@
+% Pista tra-26s-q4a · Transversal
+% Procedència: PAU Catalunya 2026 · Convocatòria de setembre · Sèrie 2 · Exercici 4 — Opció A
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció A}}
+
+\noindent Tres amics ---la Carme, el Saïd i el Martí--- van crear fa uns anys una petita associació dedicada a la divulgació de les matemàtiques. En aquesta associació organitzen tallers per a famílies, visiten escoles i instituts d'arreu del país, i imparteixen seminaris en línia.
+
+\noindent El curs passat van dur a terme un total de 240 activitats, repartides en 96 tallers familiars, 84 xerrades en escoles o instituts i 60 seminaris en línia. Els dos primers tipus d'activitats són presencials, mentre que els seminaris en línia, evidentment, no ho són.
+
+\subsection*{4.1. \normalfont Aquest curs, durant una setmana concreta, el formulari d'inscripció del web de l'associació rep 15 inscripcions independents, cadascuna de les quals correspon a un dels tres tipus d'activitats.}
+
+\noindent Suposant que la distribució de les inscripcions es manté com el curs passat, calculeu la probabilitat que exactament 10 de les 15 inscripcions siguin per a activitats presencials.
+
+\noindent Determineu el nombre esperat d'inscripcions a activitats presencials d'aquella setmana. \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{En primer lloc, calcula la probabilitat $p$ que una inscripció sigui presencial: les activitats presencials del curs passat, dividides per totes les activitats.
+
+\medskip
+Sigui $X$ el nombre d'inscripcions presencials entre les $15$. Com que les inscripcions són independents i totes tenen la mateixa probabilitat $p$ de ser presencials, $X$ segueix una distribució binomial: $X \sim B(15, p)$. Recorda la fórmula de la binomial:
+\[
+P(X = k) = \binom{n}{k}\, p^{k}\, (1 - p)^{n - k}
+\]
+Finalment, el nombre esperat és la mitjana de la binomial, $n \cdot p$. Per exemple, si llances $60$ vegades un dau, el nombre esperat de sisos és $60 \cdot \frac{1}{6} = 10$.}
+
+\subsection*{4.2. \normalfont El curs passat, per a dur a terme les 240 activitats, els tres amics van decidir organitzar-se de manera que cada activitat fos duta a terme per una sola persona; és a dir, no hi havia activitats desenvolupades per més d'un d'ells. Si sabem que la Carme va participar en 30 activitats més que el Martí i que el Saïd va participar en 18 activitats més que el Martí, de quantes activitats es va encarregar cadascun dels tres amics? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{Anomena $x$, $y$ i $z$ les activitats que van fer la Carme, el Saïd i el Martí, respectivament. Les dues comparacions es fan sempre amb el Martí. Per exemple, «$10$ activitats més que el Martí» s'escriu $z + 10$.
+
+\medskip
+Així, pots escriure $x$ i $y$ en funció de $z$. Substitueix-les a l'equació del total: et quedarà una equació amb una sola incògnita. Finalment, respon amb les activitats de cada amic.}
+
+\end{document}

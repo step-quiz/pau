@@ -1,0 +1,43 @@
+% Pista tra-25j-q4b · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny · Sèrie 1 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent Al Congrés Català d'Educació Matemàtica (C2EM), que se celebrarà a Lleida el proper mes de juliol, hi assistiran docents d'universitat, d'educació secundària i d'educació infantil i primària.
+
+\noindent A hores d'ara, un 10\,\% dels docents inscrits són d'universitat, un 50\,\% són de secundària i la resta són d'infantil i primària. D'altra banda, un 40\,\% dels docents inscrits d'universitat, un 52\,\% dels docents inscrits de secundària i un 65\,\% dels docents inscrits d'infantil i primària són dones.
+
+\subsection*{\textit{a)} \normalfont L'organització del Congrés vol donar un detall diferent a cada grup de docents: el detall de tipus $D1$ per al grup de docents universitaris, el detall de tipus $D2$ per al grup de docents de secundària i el detall de tipus $D3$ per al grup de docents d'infantil i primària. Han demanat pressupost a tres empreses diferents, que anomenarem $E1$, $E2$ i $E3$. La matriu següent ens dona els preus unitaris, en euros, de cada detall de tipus $D1$, $D2$ i $D3$ (files) segons les empreses $E1$, $E2$ i $E3$ (columnes):}
+
+\[
+\begin{pmatrix} 1{,}25 & 1 & 1{,}25 \\ 0{,}75 & 1 & 1{,}15 \\ 1 & 0{,}85 & 0{,}80 \end{pmatrix}
+\]
+La comanda de l'organització es pot representar com un vector fila $(x, y, z)$, en què $x$ representa la quantitat de detalls de tipus $D1$, $y$ és la quantitat de detalls de tipus $D2$ i $z$ correspon a la quantitat de detalls de tipus $D3$ que cal comprar.
+
+\noindent L'organització treballa amb la previsió que al Congrés hi assistiran 1.000 persones en total i que els percentatges de cada grup de docents respecte al total seran els mateixos que els que hi ha en aquest moment de la inscripció.
+
+\noindent Calculeu mitjançant un producte de matrius quina empresa ofereix el millor preu i quin és aquest preu. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{En primer lloc, calcula quants detalls de cada tipus calen: aplica els percentatges de l'enunciat a les 1.000 persones.
+
+\medskip
+A continuació, escriu les tres quantitats en un vector fila i multiplica'l per la matriu de preus, amb el vector a l'esquerra. El primer nombre del resultat és el que costa tota la comanda a l'empresa $E1$, perquè has multiplicat cada quantitat pel seu preu en aquesta empresa i ho has sumat tot.
+
+\medskip
+Finalment, compara els tres nombres i respon amb l'empresa i el preu.}
+
+\subsection*{\textit{b)} \normalfont Un hotel situat prop de l'espai on se celebrarà el Congrés ha fet un estudi de mercat. Inicialment es plantejaven oferir l'habitació doble a un preu de 80\,\euro{} la nit i amb aquest preu estimaven que tindrien 100 reserves d'habitacions dobles. Però l'estudi mostra que la relació entre el preu de l'habitació doble i el nombre de reserves és lineal, de manera que per cada euro de descompte sobre el preu de l'habitació aconsegueixen dues reserves més.}
+
+\noindent Si anomenem $x$ el nombre de vegades que s'aplica el descompte d'un euro, escriviu la funció que dona els ingressos de l'hotel en funció de $x$. Quin ha de ser el preu de l'habitació doble per a maximitzar els ingressos? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Prova-ho en primer lloc amb un número inventat. Per exemple, si el descompte s'aplica $10$ vegades, el preu és $80 - 10 = 70$ euros, i hi ha $100 + 2 \cdot 10 = 120$ reserves. Els ingressos són $70 \cdot 120$ euros. Ara fes el mateix amb $x$ en lloc de $10$.
+
+\medskip
+A continuació, deriva la funció i iguala la derivada a zero. Comprova que realment és un màxim relatiu (per exemple, estudia el canvi de signe de la derivada). Fixa't que $x$ no és el preu, sinó el nombre de descomptes: la teva resposta ha de ser el preu de l'habitació.}
+
+\end{document}

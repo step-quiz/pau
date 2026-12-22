@@ -1,0 +1,30 @@
+% Pista ana-23j-q5 · Anàlisi
+% Procedència: PAU Catalunya 2023 · Convocatòria de juny · Sèrie 1 · Qüestió 5
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 5}}
+
+\noindent El nombre de kilograms de menjar que han gastat en un alberg d'animals durant una setmana concreta es pot calcular mitjançant la funció $f(t) = 10\left(-\frac{t^{3}}{8} + \frac{3t^{2}}{2} - \frac{9t}{2} + 10\right)$, en què $t$ és el temps en dies i va des del dia $t = 1$ (dilluns) fins al dia $t = 8$ (dilluns de la setmana següent).
+
+\subsection*{\textit{a)} \normalfont Calculeu quants kilograms de menjar es van gastar el primer dilluns i el dilluns següent. Trobeu quin dia d'aquella setmana es van gastar 100\,kg de menjar. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{L'enunciat diu quins valors de $t$ corresponen als dos dilluns: substitueix-los a la funció $f(t)$.
+
+\medskip
+En canvi, per trobar el dia en què es van gastar 100\,kg, saps el resultat i busques la $t$. Has de resoldre l'equació $f(t) = 100$. Divideix els dos costats per $10$ i passa-ho tot a l'esquerra: el terme independent desapareix, i podràs treure factor comú $t$. Queda't només amb la solució que és entre $t = 1$ i $t = 8$, i digues quin dia de la setmana és.}
+
+\subsection*{\textit{b)} \normalfont Determineu els dies de la setmana en què la despesa en menjar va ser més gran i els dies en què va ser més petita. Quants kilograms de menjar es van gastar aquests dies? \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, resol l'equació $f'(t) = 0$ i estudia el signe de la funció $f'$ per saber on hi ha un màxim relatiu i on hi ha un mínim relatiu.
+
+\medskip
+En un interval tancat, com ara des de $t = 1$ fins a $t = 8$, el valor més gran i el més petit també poden ser en un extrem de l'interval. Per tant, calcula $f(t)$ en els valors que has trobat i compara'ls amb $f(1)$ i $f(8)$, que ja tens de l'apartat~\textit{a)}.
+
+\medskip
+Fixa't que l'enunciat diu «els dies», en plural: el mateix valor pot sortir més d'una vegada. Respon amb els dies de la setmana i els kilograms.}
+
+\end{document}

@@ -1,0 +1,28 @@
+% Pista alg-23j-q2 · Àlgebra
+% Procedència: PAU Catalunya 2023 · Convocatòria de juny · Sèrie 1 · Qüestió 2
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 2}}
+
+\noindent Un centre cívic ofereix cursos de francès de nivell principiant, intermedi i avançat. Els alumnes inscrits, si ho desitgen, tenen garantida una plaça per al curs següent. És per això que, abans d'acabar el curs, es fan les reserves de plaça per al curs vinent. De l'alumnat de nivell principiant, un 15\,\% vol repetir el mateix curs, un 50\,\% vol fer el curs intermedi i un 5\,\% vol passar directament al curs de nivell avançat. Pel que fa a l'alumnat de nivell intermedi, un 10\,\% vol repetir el curs i un 60\,\% vol fer el curs de nivell avançat. Finalment, de l'alumnat de nivell avançat, un 20\,\% vol repetir el curs. Cap alumne no demana reserva de plaça per a un curs de nivell inferior i la resta d'alumnes no volen continuar al centre el curs vinent. Aquest any hi ha hagut 100 alumnes matriculats de nivell principiant, 90 de nivell intermedi i 60 de nivell avançat.
+
+\subsection*{\textit{a)} \normalfont Calculeu el nombre de places que cal reservar de cada nivell per al curs següent mitjançant un producte de matrius. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Organitza els percentatges en una matriu $3 \times 3$. Cada columna és el nivell on són ara els alumnes (principiant, intermedi i avançat), i cada fila és el nivell que volen fer el curs vinent, en el mateix ordre. Un 15\,\% es tradueix en $0{,}15$, i si ningú no demana un canvi, hi va un $0$. Per exemple, el nivell principiant només el demana el 15\,\% dels que ara ja són principiants. Per tant, la primera fila és:
+\[
+\begin{pmatrix} 0{,}15 & 0 & 0 \end{pmatrix}
+\]
+A continuació, escriu els alumnes d'aquest any en una matriu columna, i multiplica la matriu $3 \times 3$ per aquesta columna. Finalment, digues quantes places cal reservar de cada nivell.}
+
+\subsection*{\textit{b)} \normalfont El mateix centre cívic ofereix dos horaris de ioga, un de matí i un de tarda. Per al proper curs, el 50\,\% dels alumnes que actualment fan ioga al matí volen continuar amb el mateix horari, mentre que un 30\,\% volen passar a l'horari de tarda. La resta d'alumnes de matí no continuaran. Pel que fa als alumnes que actualment fan ioga a la tarda, un 40\,\% volen passar a l'horari de matí i un 60\,\% volen continuar fent l'horari de tarda. Si sabem que per al curs següent cal reservar 49 places per a l'horari de matí i 51 places per a l'horari de tarda, quants alumnes hi ha matriculats actualment en cada horari? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Ara la pregunta va al revés que a l'apartat~\textit{a)}: saps les places del curs següent, i busques els alumnes d'ara. Anomena $x$ els alumnes que ara fan ioga al matí i $y$ els que en fan a la tarda.
+
+\medskip
+Escriu una equació per a cada horari del curs següent. Per exemple, si al matí hi continuessin el 70\,\% dels alumnes de matí i hi passessin el 10\,\% dels de tarda, l'equació del matí seria $0{,}7x + 0{,}1y = 49$. Fes-ho amb els percentatges de l'enunciat, i resol el sistema de dues equacions aplicant la tècnica que et vagi millor.}
+
+\end{document}

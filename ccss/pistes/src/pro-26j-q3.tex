@@ -1,0 +1,37 @@
+% Pista pro-26j-q3 · Probabilitat
+% Procedència: PAU Catalunya 2026 · Convocatòria de juny · Sèrie 1 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent Una empresa de telecomunicacions considera que una pàgina web és eficient si el seu temps de càrrega és inferior a 3 segons. L'empresa afirma que almenys el 50\,\% de les pàgines web que gestiona són eficients. Per comprovar aquesta afirmació, seleccionem una mostra aleatòria de $n = 2.500$ pàgines web gestionades per aquesta empresa.
+
+\formulesinterval
+
+\subsection*{3.1. \normalfont Suposem que, cada vegada que seleccionem una pàgina web per a la mostra, aquesta pot ser eficient (o no ser-ho) amb una probabilitat $p = 0{,}5$ i que el fet que una pàgina sigui eficient (o no) és independent del fet que la resta de pàgines ho siguin (o no). Considerem la variable aleatòria $X$, que compta el nombre de pàgines, d'entre les 2.500 de la mostra, que són eficients.}
+
+\noindent Quina distribució té la variable $X$? Calculeu la probabilitat que com a molt 1.299 pàgines siguin eficients. Per a fer-ho, utilitzeu l'aproximació per la distribució normal sense fer la correcció per continuïtat. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{La variable $X$ compta quants èxits hi ha en un nombre fix de proves independents, totes amb la mateixa probabilitat. Quina distribució compta èxits d'aquesta manera? Digues-ne el nom i els dos paràmetres.
+
+\medskip
+L'aproximació consisteix a canviar-la per una distribució normal amb la mateixa mitjana i la mateixa desviació típica:
+\[
+\mu = n\,p, \qquad \sigma = \sqrt{n\,p\,(1 - p)}
+\]
+A continuació, tipifica el valor $1.299$, és a dir, resta la mitjana i divideix per la desviació típica. Obtindràs un nombre que surt a les fórmules de l'enunciat, però allà la probabilitat té dos costats, i tu només en vols un. Per exemple, si $P(-2{,}58 \le Z \le 2{,}58) = 0{,}99$, a fora queda $0{,}01$, que per simetria es reparteix entre les dues cues: $0{,}005$ a cadascuna. Llavors, $P(Z \le 2{,}58) = 0{,}99 + 0{,}005 = 0{,}995$. Fes el mateix amb el teu nombre.}
+
+\subsection*{3.2. \normalfont En la mostra de $n = 2.500$ pàgines web, hem obtingut una mitjana mostral del temps de càrrega de $\bar{x} = 2{,}95$ segons i una desviació típica mostral de $s = 0{,}38$ segons. Suposeu que el temps de càrrega de les pàgines web segueix una distribució normal.}
+
+\noindent Construïu un interval de confiança del 95\,\% per al temps mitjà de càrrega de les pàgines web que gestiona l'empresa. A partir de l'interval obtingut, què podem dir sobre l'afirmació de l'empresa que almenys el 50\,\% de les pàgines web que gestiona són eficients? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Per a l'interval, tria la fórmula de la mitjana amb la desviació típica de la mostra, $s$, i substitueix-hi les dades i el valor $z_{\gamma}$ que correspon al 95\,\%.
+
+\medskip
+Per respondre la pregunta, mira si tot l'interval és per sota de $3$ segons, i pensa en la forma de la distribució normal: és simètrica, amb la mitjana al mig. Per tant, la meitat de les pàgines tarden menys que la mitjana. Si la mitjana és més petita que $3$, quina part de les pàgines tarda menys de $3$ segons: la meitat, més de la meitat o menys de la meitat?}
+
+\end{document}

@@ -13,10 +13,20 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 | `<id>-s.pdf` | Solució / pauta | Retall del PDF oficial |
 | `<id>-p.pdf` | Pista | Generat amb `python3 pistes/build.py <id>` a partir de `pistes/src/<id>.tex` |
 
+## La web de CCSS
+
+`ccss/` és una segona web, bessona d'aquesta, per a **Matemàtiques Aplicades a les Ciències Socials**: 66 exercicis de
+la PAU (2023–2026) amb enunciat, pista i solució oficial, i procediments animats. Es publica a
+<https://pau.step-quiz.net/ccss/>. L'aplicació és a `comu/repas.js` i `comu/repas.css`; les dades, a `ccss/exercicis.js` i
+`ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a `procediments/`. Tot s'explica a
+`ccss/README.md`.
+
 ## Documentació
 
 | Fitxer | Per a què |
 |---|---|
+| `ccss/README.md` | La web de CCSS: arquitectura, retalls dels PDF oficials, pistes, proves i com afegir-hi una convocatòria (en anglès) |
+| `ccss/pistes/REVISIO.md` | Seguiment de la revisió de les pistes de CCSS, una fila per pista (en anglès) |
 | `CLAUDE.md` | Regles curtes del projecte i flux de revisió de pistes |
 | `UPDATING.md` | Com afegir una convocatòria nova (en anglès) |
 | `pistes/README.md` | Com editar una pista a mà |
@@ -29,17 +39,20 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 
 ## Procediments animats
 
-`procediments/` té pàgines que mostren un procediment mecànic pas a pas, amb animacions. Del bloc d'Àlgebra: el determinant d'una matriu 3×3 amb un paràmetre (Sarrus) i els valors que l'anul·len, el rang d'una matriu orlant menors, un sistema compatible indeterminat resolt pel mètode de Gauss amb el seu conjunt de solucions, la discussió d'un sistema amb un paràmetre, la matriu inversa 3×3 per adjunts, les equacions matricials, i l'esglaonament d'una matriu 3×4 pel mètode de Gauss. Del bloc de Probabilitat: l'arbre de probabilitats i la probabilitat total, el teorema de Bayes i la distribució binomial. Del bloc d'Anàlisi: la tècnica de derivació (polinomis, arrels, exponencials, logaritmes, productes, quocients i regla de la cadena), la tècnica de derivació i el domini d'una funció (polinomis, fraccions, arrels, logaritmes i exponencials, i com s'expressa amb intervals), l'equació de la recta tangent, els màxims i mínims relatius, l'estudi del creixement (taula de signes), onze problemes d'optimització i sis polinomis de grau 3 que cal trobar a partir de condicions, el teorema de Bolzano amb el mètode de la bisecció, les asímptotes d'una funció racional, i les integrals: la primitiva amb una condició, la regla de Barrow, l'àrea entre una corba i l'eix OX, l'àrea entre dues corbes i un paràmetre a partir d'una integral o d'una àrea. Del bloc de Geometria: l'equació d'un pla, la recta donada per dos plans, la posició relativa d'una recta i un pla i de dues rectes, les distàncies, les projeccions i els simètrics, l'àrea d'un triangle i el volum d'un tetraedre, i la perpendicular comuna. Totes s'obren des del botó DEMO de cada categoria de la portada. Les dades es poden canviar amb fletxes o des de l'adreça, per exemple:
+`procediments/` té pàgines que mostren un procediment mecànic pas a pas, amb animacions. Del bloc d'Àlgebra: el determinant d'una matriu 3×3 amb un paràmetre (Sarrus) i els valors que l'anul·len, el rang d'una matriu orlant menors, un sistema compatible indeterminat resolt pel mètode de Gauss amb el seu conjunt de solucions, la discussió d'un sistema amb un paràmetre, la matriu inversa 3×3 per adjunts, les equacions matricials, i l'esglaonament d'una matriu 3×4 pel mètode de Gauss. Del bloc de Probabilitat: l'arbre de probabilitats i la probabilitat total, el teorema de Bayes i la distribució binomial. Del bloc d'Anàlisi: la tècnica de derivació (polinomis, arrels, exponencials, logaritmes, productes, quocients i regla de la cadena), el domini d'una funció (polinomis, fraccions, arrels, logaritmes i exponencials, i com s'expressa amb intervals), l'equació de la recta tangent, els màxims i mínims relatius, l'estudi del creixement (taula de signes), onze problemes d'optimització i sis polinomis de grau 3 que cal trobar a partir de condicions, el teorema de Bolzano amb el mètode de la bisecció, les asímptotes d'una funció racional, i les integrals: la primitiva amb una condició, la regla de Barrow, l'àrea entre una corba i l'eix OX, l'àrea entre dues corbes i un paràmetre a partir d'una integral o d'una àrea. Del bloc de Geometria: l'equació d'un pla, la recta donada per dos plans, la posició relativa d'una recta i un pla i de dues rectes, les distàncies, les projeccions i els simètrics, l'àrea d'un triangle i el volum d'un tetraedre, i la perpendicular comuna. Totes s'obren des del botó DEMO de cada categoria de la portada. Les dades es poden canviar amb fletxes o des de l'adreça, per exemple:
 
+- `procediments/tecnica-derivacio.html?p=cadena-doble-arrel` (vint funcions fixes)
 - `procediments/recta-tangent.html?f=x^3-3x+1&x0=-1` (també la recta normal, `&recta=normal`, i les tangents d'un pendent donat, `?f=x^3-3x&m=9`)
 - `procediments/extrems.html?f=x^3-3x^2+1`
 - `procediments/creixement.html?f=(x^2+3)/(x-1)`
 - `procediments/optimitzacio.html?p=capsa` (onze problemes fixos: hort, capsa, llauna, diposit, pista, cartell, finca, parabola, cantonada, canonada, nedador)
 - `procediments/bolzano.html?f=x^3+x-1&a=0&b=1&n=3`
 - `procediments/asimptotes.html?f=(x^2+3)/(x-1)`
+- `procediments/grafica-funcio.html?p=cubica` (funcions fixes: polinomis, quocients i arrels)
 - `procediments/domini.html?p=arrel-cercle`
 - `procediments/probabilitat-total.html?p=peces` (sis problemes fixos: peces, dau, prova, correu, maquines, bossa)
 - `procediments/bayes.html?p=prova` (els mateixos sis problemes, amb la pregunta de Bayes)
+- `procediments/operacions-matrius.html?p=producte` (sis problemes fixos: producte, quadrat, commuten, familia, inversa-igual, identitat)
 - `procediments/determinant.html?A=m,1,1;1,m,1;1,1,m` (la matriu per files, separades per `;`; el paràmetre pot ser a, k, m, p o t)
 - `procediments/rang.html?A=1,2,3;2,4,1;3,6,4` (de 2 o 3 files i de 2 a 4 columnes)
 - `procediments/sistema-sci.html?S=1,1,1,2;1,-1,2,1;2,0,3,3` (una equació per fila: `1,1,1,2` és x + y + z = 2)
@@ -48,6 +61,7 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 - `procediments/equacio-matricial.html?p=axb` (sis equacions fixes: ax, xa, axb, xab, axx, xa2x)
 - `procediments/esglaonar.html?A=1,1,1,6;2,-1,1,3;1,2,-1,2` (una matriu ampliada 3×4, per files; Gauss sense fraccions)
 - `procediments/ruffini.html?p=x^3-7x+6` (un polinomi de grau 3 o 4 amb totes les arrels enteres; es factoritza amb la regla de Ruffini fins al final)
+- `procediments/equacions-recta.html?p=continua` (set problemes fixos: dos-punts, continua, amagada, parametre, coeficient, zero, pla)
 - `procediments/pla.html?p=tres` (set problemes fixos d'equació d'un pla: tres, punt-recta, rectes, conte-perp, perp-recta, paralel, mediador)
 - `procediments/recta-plans.html?S=1,1,-1,1;2,-1,1,5` (la recta com a intersecció de dos plans, una equació per fila: `1,1,-1,1` és x + y − z = 1)
 - `procediments/recta-pla.html?r=1,0,2;1,-1,1&pi=2,-1,1,-12` (posició relativa d'una recta i un pla: `r` és un punt i el vector director; `pi` és A, B, C, D de Ax + By + Cz + D = 0)
@@ -57,6 +71,7 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 - `procediments/area-volum.html?p=triangle` (quatre problemes fixos: triangle, triangle-arrel, tetraedre, quart-vertex)
 - `procediments/perpendicular-comuna.html?r=3,0,0;1,-1,0&s=1,3,2;1,0,-1` (perpendicular comuna i distància entre dues rectes no paral·leles)
 - `procediments/primitiva.html?f=6x^2-4x+1&x0=1&y0=3` (la primitiva que compleix F(x₀) = y₀)
+- `procediments/integrals-immediates.html?p=exponencial` (set problemes fixos: exponencial, parametre, logaritme, condicio, sinus, cosinus, potencies)
 - `procediments/barrow.html?f=3x^2-2x&a=0&b=2` (integral definida per la regla de Barrow)
 - `procediments/area-eix.html?f=x^3-4x&a=-2&b=2` (àrea entre la corba i l'eix OX a [a, b])
 - `procediments/area-corbes.html?f=x^2&g=x+2` (àrea tancada per dues corbes)

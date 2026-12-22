@@ -1,0 +1,41 @@
+% Pista tra-25i-q4b · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny (incidències) · Sèrie 4 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny (incidències)}{Sèrie 4}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent Una fàbrica es dedica a elaborar pasta. Tot el procés de producció es pot resumir en tres etapes:
+\begin{enumerate}
+\item Compra de matèries primeres. Per a elaborar la pasta, l'empresa ha de comprar oli, farina i sal de bona qualitat. La compra la pot fer a tres proveïdors diferents. El primer proveïdor ven l'oli a 3\,\euro/L, la farina a 0,6\,\euro/kg i la sal a 1\,\euro/kg. El segon proveïdor ven l'oli a 3,5\,\euro/L, la farina a 1\,\euro/kg i la sal a 0,7\,\euro/kg. Finalment, el tercer proveïdor ven l'oli a 2,5\,\euro/L, la farina a 0,8\,\euro/kg i la sal a 0,9\,\euro/kg.
+\item Elaboració, empaquetament i control de qualitat. Es fabrica i s'envasa la pasta. Posteriorment, es comprova que la pasta estigui ben feta i envasada correctament, i es verifica que els paquets pesin 500\,g de mitjana.
+\item Venda. L'estratègia de venda i el preu dels paquets es determinen fent un estudi de mercat.
+\end{enumerate}
+
+\subsection*{\textit{a)} \normalfont L'empresa ha fet una gran comanda al primer proveïdor i s'ha gastat 1.320\,\euro{}. Ha comprat el triple de farina que de sal. A més, la quantitat gastada en farina representa el 30\,\% dels diners gastats en oli. Quina quantitat de cada producte ha comprat? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Anomena $x$ els litres d'oli, $y$ els kilograms de farina i $z$ els kilograms de sal. Cada frase et dona una equació, però vigila, perquè unes parlen de diners i les altres, de quantitats:
+\begin{itemize}
+\item «s'ha gastat 1.320\,\euro{}» són diners: multiplica cada quantitat pel preu del primer proveïdor;
+\item «el triple de farina que de sal» són quantitats: només hi surten $y$ i $z$;
+\item «la quantitat gastada en farina» són diners: compara el que costa tota la farina amb el que costa tot l'oli.
+\end{itemize}
+Resol el sistema aplicant la tècnica que et vagi millor, i respon amb les tres quantitats i les seves unitats.}
+
+\subsection*{\textit{b)} \normalfont En el control de qualitat, s'ha pres una mostra a l'atzar del pes en grams de 9 paquets de pasta i s'han obtingut els valors següents: 501, 506, 497, 495, 503, 491, 512, 505, 499.}
+
+\noindent Construïu un interval de confiança del 95\,\% per a la mitjana del pes del paquet de pasta, suposant que aquest pes segueix una distribució normal amb una desviació típica de 4\,g. A partir d'aquestes dades, raoneu breument si podem afirmar que l'etiqueta que diu que els paquets són de 500\,g és incorrecta. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{En primer lloc, calcula la mitjana dels nou pesos, $\bar{x}$. Com que la desviació típica $\sigma$ és coneguda, l'interval és
+\[
+\left[\bar{x} - z_{\gamma}\frac{\sigma}{\sqrt{n}},\ \bar{x} + z_{\gamma}\frac{\sigma}{\sqrt{n}}\right],
+\]
+on $n$ és la mida de la mostra i, per a una confiança del 95\,\%, $z_{\gamma} = 1{,}96$.
+
+\medskip
+A continuació, mira si $500$ és dins de l'interval. Si és a dins, no pots afirmar que l'etiqueta sigui incorrecta; si és a fora, sí que ho pots afirmar, amb una confiança del 95\,\%.}
+
+\end{document}

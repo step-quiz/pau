@@ -1,0 +1,37 @@
+% Pista pro-24s-q6 · Probabilitat
+% Procedència: PAU Catalunya 2024 · Convocatòria de setembre · Sèrie 3 · Qüestió 6
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 6}}
+
+\noindent Una empresa d'autobusos afirma que fa el trajecte entre l'aeroport i el centre de la ciutat en 30 minuts. Hem obtingut una mostra del temps, en minuts, que ha trigat en 10 trajectes escollits a l'atzar:
+\begin{center}
+33, 29, 28, 31, 34, 35, 32, 29, 37, 35
+\end{center}
+
+\subsection*{\textit{a)} \normalfont Construïu un interval de confiança del 95\,\% per a la mitjana del temps de trajecte, suposant que aquest temps segueix una distribució normal amb una desviació típica de 2 minuts.}
+
+\noindent \textit{Nota:} Recordeu que, si $Z$ segueix una distribució normal $(0, 1)$, $P(-1{,}96 \le Z \le 1{,}96) = 0{,}95$. Recordeu també que l'interval de confiança per a la mitjana amb un nivell de confiança $\gamma \in (0, 1)$ quan la variància $\sigma^{2}$ és coneguda és donat per $\left[\bar{x} - z_{\gamma}\dfrac{\sigma}{\sqrt{n}},\ \bar{x} + z_{\gamma}\dfrac{\sigma}{\sqrt{n}}\right]$. \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{En primer lloc, calcula la mitjana de la mostra, $\bar{x}$: suma tots els temps i divideix entre el nombre de trajectes.
+
+\medskip
+La resta de lletres de la fórmula les tens a l'enunciat: $\sigma$ és la desviació típica, $n$ és la mida de la mostra (el nombre de trajectes) i $z_{\gamma}$ és el nombre que surt a la nota, dins de la probabilitat que val $0{,}95$.
+
+\medskip
+Finalment, calcula el tros que es repeteix, $z_{\gamma}\frac{\sigma}{\sqrt{n}}$, i resta'l i suma'l a la mitjana: obtindràs els dos extrems de l'interval.}
+
+\subsection*{\textit{b)} \normalfont A partir del resultat obtingut en l'apartat anterior, podem afirmar que la informació que proporciona l'empresa d'autobusos és errònia? Justifiqueu la resposta. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{L'empresa diu que la mitjana és de $30$ minuts. Mira si aquest valor és dins de l'interval que has calculat.
+\begin{itemize}
+\item Si és a dins, $30$ és un valor possible per a la mitjana. Llavors, no pots afirmar que l'empresa s'equivoqui.
+\item Si és a fora, llavors sí que ho pots afirmar, amb una confiança del 95\,\%.
+\end{itemize}
+Escriu la resposta amb una frase on surtin l'interval, el valor $30$ i el nivell de confiança.}
+
+\end{document}

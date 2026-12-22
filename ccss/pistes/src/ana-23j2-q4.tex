@@ -1,0 +1,37 @@
+% Pista ana-23j2-q4 · Anàlisi
+% Procedència: PAU Catalunya 2023 · Convocatòria de juny · Sèrie 5 · Qüestió 4
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2023}{Convocatòria de juny}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 4}}
+
+\noindent El cost anual de la neteja de les instal·lacions d'una empresa que va obrir fa 20 anys, expressat en centenars d'euros, és donat per la funció
+\[
+C(t) = \begin{cases} \dfrac{t^{2}}{10} + 10, & \text{si } t \in [0, 10] \\[8pt] 28 - \dfrac{(t - 14)^{2}}{2}, & \text{si } t \in (10, 20] \end{cases}
+\]
+en què $t$ és el temps expressat en anys.
+
+\subsection*{\textit{a)} \normalfont Quin va ser el cost de la neteja de l'empresa en el moment d'obrir? I al cap de 10 anys de funcionament? Comproveu que en aquest punt la funció és contínua. Quin és el cost de la neteja de l'empresa al cap de 20 anys de funcionament? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Abans de substituir un valor de $t$, mira a quin tros de la funció pertany. Per exemple, $t = 3$ és a $[0, 10]$ i faries servir la primera fórmula; en canvi, $t = 12$ és a $(10, 20]$ i faries servir la segona.
+
+\medskip
+Per comprovar que la funció és contínua en $t = 10$, calcula què val cadascuna de les dues fórmules quan $t$ s'acosta a $10$: la primera, per l'esquerra, i la segona, per la dreta. Si els dos resultats coincideixen, la funció és contínua en aquest punt.
+
+\medskip
+Finalment, recorda que el resultat de la funció és en centenars d'euros.}
+
+\subsection*{\textit{b)} \normalfont Representeu gràficament la funció $C(t)$. En quin moment el cost de la neteja de l'empresa va ser màxim? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Els dos trossos són paràboles. Mira el signe que acompanya el quadrat: si és positiu, la paràbola s'obre cap amunt, i si és negatiu, cap avall.
+
+\medskip
+A continuació, troba el vèrtex de cada paràbola. Al segon tros, el vèrtex és on el quadrat $(t - 14)^{2}$ val zero. Fes una petita taula de valors per a cada tros, amb el vèrtex i els extrems de l'interval, i dibuixa cada paràbola només dins del seu interval.
+
+\medskip
+Finalment, busca el punt més alt de la gràfica. La teva resposta ha de dir quin any és.}
+
+\end{document}

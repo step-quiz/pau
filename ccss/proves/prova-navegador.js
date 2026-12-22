@@ -1,0 +1,245 @@
+// Proves de navegador de la web de CCSS (ccss/ + comu/repas.js), a l'ordinador i al mòbil.
+// Ús:  node ccss/proves/prova-navegador.js [node_modules amb pdfjs-dist@3.11.174 i katex@0.16.9] [carpeta per a les captures]
+// Cal Playwright amb Chromium. Sense pdfjs-dist no es comprova el visor del mòbil, i sense katex no s'obre cap DEMO (es diu).
+// No surt mai a Internet: el servidor és local, i pdf.js i KaTeX es llegeixen de la carpeta.
+'use strict';
+const {chromium, devices} = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const ARREL = path.resolve(__dirname, '..', '..');
+const local = (paquet, fitxer) => process.argv[2] && fs.existsSync(path.join(process.argv[2], paquet, fitxer)) ? path.join(process.argv[2], paquet) : null;
+const PDFJS = local('pdfjs-dist', 'build/pdf.min.js');
+const KATEX = local('katex', 'dist/katex.min.js');
+const CAPTURES = process.argv[3] || null;
+if (CAPTURES) fs.mkdirSync(CAPTURES, {recursive: true});
+
+let errors = 0, fetes = 0;
+function espera(cond, text) { fetes++; if (!cond) { errors++; console.log('  MALAMENT:', text); } }
+
+const TIPUS = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.pdf': 'application/pdf', '.png': 'image/png'};
+const peticions = [];
+const servidor = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  peticions.push(p);
+  const f = path.join(ARREL, p);
+  if (!f.startsWith(ARREL) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, {'content-type': TIPUS[path.extname(f)] || 'application/octet-stream'});
+  r.end(fs.readFileSync(f));
+});
+
+/** Pàgina nova sense Internet; pdf.js surt de la carpeta (o de cap lloc, per provar que la web no es trenca). */
+async function pagina(context, {pdfjs = true} = {}) {
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
+    const serveix = f => r.fulfill({path: f, headers: {'access-control-allow-origin': '*'}});
+    let m = r.request().url().match(/pdf\.js\/3\.11\.174\/(.+)$/);
+    if (m && pdfjs && PDFJS) return serveix(path.join(PDFJS, 'build', m[1]));
+    m = r.request().url().match(/KaTeX\/0\.16\.9\/([^?]+)/);
+    if (m && KATEX) return serveix(path.join(KATEX, 'dist', m[1]));
+    return r.abort();
+  });
+  const p = await context.newPage();
+  p.on('pageerror', e => espera(false, 'error de JavaScript: ' + e.message));
+  return p;
+}
+const captura = (p, nom) => (CAPTURES ? p.screenshot({path: path.join(CAPTURES, nom + '.png')}) : null);
+const text = (p, sel) => p.locator(sel).first().innerText();
+
+(async () => {
+  await new Promise(fet => servidor.listen(0, '127.0.0.1', fet));
+  const URL_WEB = `http://127.0.0.1:${servidor.address().port}/ccss/`;
+  const b = await chromium.launch();
+
+  console.log('1. Ordinador');
+  {
+    const c = await b.newContext({viewport: {width: 1280, height: 720}});
+    // El Chromium sense finestra diu que no sap mostrar PDF; un d'ordinador sí que en sap.
+    await c.addInitScript(() => Object.defineProperty(Navigator.prototype, 'pdfViewerEnabled', {get: () => true}));
+    const p = await pagina(c);
+    await p.goto(URL_WEB);
+    espera(await p.locator('.targeta').count() === 4, 'quatre targetes');
+    const colors = await p.$$eval('.targeta h2', hs => hs.map(h => getComputedStyle(h).color));
+    espera(new Set(colors).size === 4, 'cada categoria té el títol del seu color: ' + colors);
+    const n = await p.evaluate(() => Object.values(EXERS).map(l => l.length));
+    const recomptes = await p.$$eval('.recompte', rs => rs.map(r => parseInt(r.textContent, 10)));
+    espera(String(n) === String(recomptes), `recomptes ${recomptes}, exercicis ${n}`);
+    await captura(p, 'inici');
+
+    // llista → exercici → enrere: l'adreça canvia, es comença a dalt i en tornar es recupera la posició
+    await p.getByRole('link', {name: 'Problemes: Anàlisi'}).click();
+    espera(p.url().endsWith('#/analisi'), 'adreça de la llista');
+    espera(await p.locator('.exercici').count() === n[1], 'hi són tots els exercicis d\'anàlisi');
+    await captura(p, 'llista');
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await p.waitForTimeout(80);
+    const y = await p.evaluate(() => scrollY);
+    espera(y > 100, 'la llista és llarga');
+    peticions.length = 0;
+    await p.locator('.exercici a').last().click();
+    await p.waitForTimeout(250);
+    espera(await p.evaluate(() => scrollY) === 0, 'en obrir un exercici es comença a dalt');
+    espera(await p.evaluate(() => document.querySelector('h2').getBoundingClientRect().top >= 0), 'es veu el títol de l\'exercici');
+    const pdfs = peticions.filter(q => q.endsWith('.pdf'));
+    espera(pdfs.length === 1 && pdfs[0].endsWith('-e.pdf'), 'només es demana el PDF de l\'enunciat: ' + pdfs);
+    espera(!await p.evaluate(() => 'pdfjsLib' in window), 'a l\'ordinador no es carrega pdf.js');
+    await captura(p, 'exercici');
+    await p.goBack();
+    await p.waitForTimeout(120);
+    espera(Math.abs(await p.evaluate(() => scrollY) - y) < 3, 'amb «enrere» es torna on s\'havia deixat');
+    await p.locator('.exercici a').last().click();
+    await p.waitForTimeout(80);
+    await p.getByRole('link', {name: '← Torna a la llista'}).click();
+    await p.waitForTimeout(150);
+    espera(Math.abs(await p.evaluate(() => scrollY) - y) < 3, 'amb «Torna a la llista», també');
+    espera(p.url().endsWith('#/analisi'), 'i l\'adreça és la de la llista');
+
+    // pestanyes: amb el ratolí i amb les fletxes; l'adreça porta la pestanya
+    await p.goto(URL_WEB + '#/pro-25j-q3');
+    await p.waitForTimeout(120);
+    await p.getByRole('tab', {name: /Pistes/}).click();
+    espera(p.url().endsWith('#/pro-25j-q3/pistes'), 'adreça de les pistes: ' + p.url());
+    espera((await p.locator('#panell-pistes iframe').getAttribute('src')).startsWith('data/pro-25j-q3-p.pdf'), 'PDF de la pista');
+    await p.keyboard.press('ArrowRight');
+    espera(await p.getByRole('tab', {name: /Solució/}).getAttribute('aria-selected') === 'true', 'les fletxes canvien de pestanya');
+    espera(await p.locator('#panell-pistes').isHidden() && await p.locator('#panell-solucio').isVisible(), 'només es veu un panell');
+
+    // enllaç directe a una pestanya; adreça desconeguda → inici
+    await p.goto('about:blank');
+    await p.goto(URL_WEB + '#/alg-24j-q2/solucio');
+    await p.waitForTimeout(120);
+    espera(await p.locator('#panell-solucio').isVisible(), 'enllaç directe a la solució');
+    espera((await p.title()).startsWith('Sofàs'), 'títol de la pestanya del navegador: ' + await p.title());
+    await p.goto('about:blank');
+    await p.goto(URL_WEB + '#/no-existeix');
+    espera(await p.locator('.targeta').count() === 4, 'una adreça desconeguda porta a l\'inici');
+
+    // «Fet»: es marca, es veu a la llista i a la targeta, i es recorda
+    await p.goto('about:blank');
+    await p.goto(URL_WEB + '#/alg-24j-q2');
+    await p.getByRole('button', {name: 'Marca com a fet'}).click();
+    espera(await text(p, '.boto-fet') === '✓ Fet', 'el botó diu «✓ Fet»');
+    await p.reload();
+    await p.goto(URL_WEB + '#/algebra');
+    await p.waitForTimeout(80);
+    espera(await p.locator('.exercici.es-fet').count() === 1, 'la llista ho recorda');
+    await p.goto(URL_WEB + '#/');
+    await p.waitForTimeout(80);
+    espera(/1 fet/.test(await text(p, '.recompte')), 'la targeta compta els fets');
+    espera(await p.evaluate(() => localStorage.getItem('pau-done')) === null, 'no toca els «Fet» de la web de Matemàtiques');
+
+    // buscador
+    const camp = p.getByRole('searchbox');
+    const cerca = async q => { await camp.fill(q); return p.locator('.exercici').count(); };
+    for (const [q, minim] of [['bayes', 10], ['bayess', 10], ['interval de confiança', 8], ['ingressos', 8], ['matrius', 8], ['gauss', 10], ['2024', 15], ['binomial', 2], ['programació lineal', 3], ['optimització', 5], ['asímptota', 2]]) {
+      const k = await cerca(q);
+      espera(k >= minim, `«${q}»: ${k} resultats (n'esperava ${minim} o més)`);
+    }
+    espera(await cerca('xyzxyz') === 0 && /Cap exercici/.test(await text(p, '.resum-cerca')), 'cerca sense resultats');
+    await cerca('bayes');
+    await captura(p, 'cerca');
+    espera(await p.locator('.targetes').isHidden(), 'cercant, no es veuen les targetes');
+    await p.locator('.exercici a').first().click();
+    await p.waitForTimeout(80);
+    await p.getByRole('link', {name: '← Torna a la cerca'}).click();
+    await p.waitForTimeout(80);
+    espera(await camp.inputValue() === 'bayes' && await p.locator('.exercici').count() >= 10, 'en tornar, la cerca hi és');
+    await camp.press('Escape');
+    espera(await p.locator('.targeta').count() === 4 && await p.locator('.targetes').isVisible(), 'Escape esborra la cerca');
+
+    // DEMO: tots els enllaços existeixen; Escape i un clic a fora tanquen el quadre
+    for (const boto of await p.getByRole('button', {name: /^Demo:/}).all()) {
+      await boto.click();
+      espera(await p.locator('dialog').evaluate(d => d.open), 'el quadre DEMO s\'obre');
+      for (const href of await p.$$eval('dialog a', as => as.map(a => a.getAttribute('href')))) {
+        const f = path.join(ARREL, 'ccss', href.split(/[?#]/)[0]);
+        espera(fs.existsSync(f), 'existeix ' + href);
+      }
+      await captura(p, 'demo');
+      await p.keyboard.press('Escape');
+      espera(!await p.locator('dialog').evaluate(d => d.open), 'Escape tanca el quadre');
+    }
+    await p.getByRole('button', {name: /^Demo:/}).first().click();
+    await p.mouse.click(4, 4);
+    espera(!await p.locator('dialog').evaluate(d => d.open), 'un clic a fora tanca el quadre');
+
+    // cada DEMO arrenca, i el botó «← Repàs PAU» torna a la web de CCSS
+    if (KATEX) {
+      for (const href of await p.evaluate(() => Object.values(DEMOS).flat().map(d => d[0]))) {
+        await p.goto(URL_WEB + href);
+        espera(await p.evaluate(() => typeof procediment === 'object' && procediment.total > 0), href + ' arrenca');
+        espera(await p.locator('.avis').evaluate(a => !a.textContent.trim()).catch(() => true), href + ' no dona cap avís');
+        espera(await p.locator('a.torna').evaluate(a => a.pathname) === '/ccss/index.html', href + ' torna a la web de CCSS');
+      }
+    } else console.log('  (sense katex: no s\'obre cap DEMO)');
+    await c.close();
+
+    // els procediments propis, pas a pas, a l'ordinador i al mòbil: KaTeX no falla i res no surt per la dreta
+    if (KATEX) for (const viewport of [{width: 1280, height: 680}, {width: 390, height: 780}]) {
+      const d = await b.newContext({viewport}), pag = await pagina(d);
+      for (const a of ['ingressos.html?p=teatre', 'ingressos.html?p=cafe', 'interval.html', 'interval.html?cas=p&n=300&k=100&c=99&r=40']) {
+        await pag.goto(URL_WEB + 'procediments/' + a);
+        const total = await pag.evaluate(() => { procediment.senseInici(); return procediment.total; });
+        for (let i = 0; i < total; i++) {
+          const [malament, sobra] = await pag.evaluate(k => { procediment.salta(k);
+            return [document.querySelectorAll('.katex-error').length, document.documentElement.scrollWidth - innerWidth]; }, i);
+          espera(!malament && sobra <= 0, `${a} (${viewport.width} px), pas ${i + 1}: ${malament} errors de KaTeX, ${sobra} px de més`);
+        }
+      }
+      await d.close();
+    }
+  }
+
+  console.log('2. Mòbil' + (PDFJS ? '' : ' (sense pdfjs-dist: el visor no es comprova)'));
+  {
+    const c = await b.newContext({...devices['Pixel 7']});
+    const p = await pagina(c);
+    await p.goto(URL_WEB);
+    espera(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'l\'inici no surt per la dreta');
+    await captura(p, 'mobil-inici');
+    await p.getByRole('link', {name: 'Problemes: Probabilitat'}).click();
+    espera(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la llista no surt per la dreta');
+    await captura(p, 'mobil-llista');
+    if (PDFJS) {
+      const treballadors = new Set();
+      p.on('worker', w => { treballadors.add(w); w.on('close', () => treballadors.delete(w)); });
+      const obre = async id => { await p.evaluate(h => { location.hash = h; }, '#/' + id); await p.waitForSelector('.panell:not([hidden]) canvas', {timeout: 15000}); };
+      await obre('tra-26s-q4b');
+      const fulls = await p.locator('#panell-enunciat canvas').count();
+      espera(fulls === 3, `es veuen tots els fulls de l'enunciat, un sota l'altre (${fulls})`);
+      const proporcio = () => p.$$eval('#panell-enunciat canvas', cs => cs.map(k => (k.clientWidth / k.clientHeight) / (k.width / k.height)));
+      espera((await proporcio()).every(x => Math.abs(x - 1) < 0.02), 'els fulls no es deformen');
+      await captura(p, 'mobil-exercici');
+      const {width, height} = p.viewportSize();
+      const ampleAbans = await p.locator('canvas').first().evaluate(k => k.clientWidth);
+      await p.setViewportSize({width: height, height: width});
+      await p.waitForFunction(a => document.querySelector('canvas').clientWidth > a * 1.3, ampleAbans, {timeout: 8000}).catch(() => espera(false, 'en girar el mòbil, el full s\'eixampla'));
+      await p.waitForTimeout(300);
+      espera((await proporcio()).every(x => Math.abs(x - 1) < 0.02), 'en girar el mòbil, tampoc no es deformen');
+      await p.setViewportSize({width, height});
+      for (const id of ['ana-24j-q1', 'ana-24j-q3', 'alg-24j-q2', 'pro-24j-q5', 'pro-24j-q6']) await obre(id);
+      await p.waitForTimeout(400);
+      espera(treballadors.size <= 1, `queden ${treballadors.size} treballadors de pdf.js oberts`);
+      await p.getByRole('tab', {name: /Solució/}).click();
+      await p.waitForSelector('#panell-solucio canvas');
+      espera(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'l\'exercici no surt per la dreta');
+    }
+    await c.close();
+  }
+
+  console.log('3. Mòbil sense pdf.js (el CDN no respon)');
+  {
+    const c = await b.newContext({...devices['Pixel 7']});
+    const p = await pagina(c, {pdfjs: false});
+    await p.goto(URL_WEB + '#/ana-24j-q1');
+    await p.waitForSelector('.estat.error');
+    espera(await p.locator('.accions a').first().getAttribute('href') === 'data/ana-24j-q1-e.pdf', 'queda l\'enllaç per obrir el PDF');
+    await p.getByRole('link', {name: '← Torna a la llista'}).click();
+    await p.waitForSelector('.exercici', {timeout: 5000}).catch(() => espera(false, 'la resta de la web funciona'));
+    await c.close();
+  }
+
+  await b.close();
+  servidor.close();
+  console.log(errors ? `${errors} errors de ${fetes} comprovacions` : `Tot correcte: ${fetes} comprovacions`);
+  process.exit(errors ? 1 : 0);
+})();

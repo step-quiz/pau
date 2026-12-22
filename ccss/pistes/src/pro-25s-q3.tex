@@ -1,0 +1,37 @@
+% Pista pro-25s-q3 · Probabilitat
+% Procedència: PAU Catalunya 2025 · Convocatòria de setembre · Sèrie 3 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent En un parc natural, els visitants hi poden accedir en cotxe, en bicicleta o a peu. Un cop dins del parc, els visitants poden fer una ruta guiada o bé visitar-lo pel seu compte.
+
+\subsection*{\textit{a)} \normalfont Sabem que el 60\,\% dels visitants hi accedeixen en cotxe, el 15\,\% en bicicleta i el 25\,\% restant a peu. També sabem que dels que hi arriben en cotxe el 80\,\% fan la ruta guiada, mentre que dels que hi arriben en bicicleta la fan el 60\,\% i dels que hi arriben a peu només la fan el 30\,\%.}
+
+\noindent Si escollim un visitant a l'atzar, quina és la probabilitat que faci la ruta guiada? Si sabem que ha fet la ruta guiada, quina és la probabilitat que hagi accedit al parc en cotxe? \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha com arriba el visitant, amb tres opcions; a la segona, si fa la ruta guiada o no. Hi ha tres camins que acaben en «fa la ruta»: multiplica les probabilitats al llarg de cada camí i suma els tres resultats.
+
+\medskip
+A la segona pregunta, saps que el visitant ha fet la ruta: queda't només amb els camins que acaben en «fa la ruta». Et demanen quina part d'aquesta probabilitat ve del camí del cotxe:
+\[
+\frac{P(\text{arriba en cotxe i fa la ruta})}{P(\text{fa la ruta})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total i, després, el teorema de Bayes.}
+
+\subsection*{\textit{b)} \normalfont Volem fer un estudi del temps que passen de mitjana els visitants dins del parc. Hem preguntat a 100 visitants quanta estona han estat dins del parc i hem obtingut una mitjana de 231 minuts amb una desviació típica de 32 minuts.}
+
+\noindent Construïu un interval de confiança del 95\,\% per al temps mitjà que passen els visitants dins del parc. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\formulesinterval
+
+\pista{De les tres fórmules, tria la que correspon a les teves dades. Busques un interval per a la mitjana, i la desviació típica l'han calculada amb les respostes dels $100$ visitants: per tant, és la de la mostra, $s$, i la mostra és gran.
+
+\medskip
+A continuació, substitueix-hi la mitjana $\bar{x}$, la desviació típica $s$, la mida de la mostra $n$ i el valor $z_{\gamma}$ que correspon al 95\,\%. Escriu el resultat com un interval, amb les unitats.}
+
+\end{document}

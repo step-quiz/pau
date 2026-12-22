@@ -1,0 +1,30 @@
+% Pista pro-25j-q3 · Probabilitat
+% Procedència: PAU Catalunya 2025 · Convocatòria de juny · Sèrie 1 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent Fa uns anys una granja de vaques frisones dedicada a la producció de llet va fer un estudi sobre el pes de les seves vaques i va arribar a la conclusió que aquesta variable seguia una distribució normal amb una mitjana de 580\,kg i una desviació típica de 25\,kg.
+
+\formulesinterval
+
+\subsection*{\textit{a)} \normalfont Calculeu, de manera raonada, la probabilitat que si agafem a l'atzar una vaca frisona d'aquesta granja, el seu pes estigui entre 531 i 629\,kg. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{Anomena $X$ el pes d'una vaca: segueix una distribució normal de mitjana $\mu = 580$ i desviació típica $\sigma = 25$. En canvi, les probabilitats de l'enunciat són per a la variable $Z$, que és normal $(0, 1)$. Per passar de $X$ a $Z$, has de tipificar, és a dir, restar la mitjana i dividir per la desviació típica:
+\[
+Z = \frac{X - \mu}{\sigma}
+\]
+Tipifica els dos extrems, $531$ i $629$. Després, busca a les fórmules de l'enunciat la probabilitat que $Z$ sigui entre els dos nombres que has obtingut.}
+
+\subsection*{\textit{b)} \normalfont Creiem que un canvi en el tipus de farratge que es dona a les vaques n'ha modificat la mitjana del pes. Per a comprovar-ho, hem obtingut el pes d'una mostra de 10 vaques de la granja escollides a l'atzar: 569, 575, 611, 581, 583, 614, 589, 555, 566, 571. Trobeu un interval de confiança del 95\,\% per a la mitjana del pes de les vaques, suposant que aquest pes segueix una distribució normal amb una desviació típica de 25\,kg. A partir del resultat obtingut, podem afirmar que la mitjana del pes de les vaques ha canviat? Justifiqueu la resposta. \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, calcula la mitjana dels deu pesos, $\bar{x}$. A continuació, tria la fórmula: busques un interval per a la mitjana, i la desviació típica $\sigma$ és coneguda. Substitueix-hi les dades i el valor $z_{\gamma}$ que correspon al 95\,\%.
+
+\medskip
+Per respondre la pregunta, mira si la mitjana antiga, $580$, és dins de l'interval. Si és a dins, no pots afirmar que la mitjana hagi canviat; si és a fora, sí que ho pots afirmar, amb una confiança del 95\,\%.}
+
+\end{document}

@@ -1,0 +1,33 @@
+% Pista ana-24j-q1 · Anàlisi
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny · Sèrie 1 · Qüestió 1
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 1}}
+
+\noindent Dues companyies de taxi, A i B, ofereixen tarifes diferents. La companyia A ofereix un cost fix de 20\,\euro{} més 0,4\,\euro{} per kilòmetre recorregut, mentre que el preu de la companyia B segueix la funció $g(x) = 0{,}01x^{2} + 0{,}1x + 10$, en què $x$ representa el nombre de kilòmetres recorreguts.
+
+\subsection*{\textit{a)} \normalfont Quina de les dues companyies ofereix la tarifa més econòmica si fem un recorregut de 10\,km? I si en fem un de 80\,km? Calculeu la diferència de preu en cada cas. Hi ha cap cost fix en la tarifa de la companyia B només pel sol fet de pujar al taxi? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{En primer lloc, escriu la tarifa de la companyia A com una funció de $x$: una part fixa i una part que depèn dels kilòmetres. Per exemple, si el cost fix fos de 5\,\euro{} i cada kilòmetre costés 2\,\euro{}, seria $f(x) = 5 + 2x$.
+
+\medskip
+A continuació, substitueix $x = 10$ i $x = 80$ a les dues funcions. En cada cas, compara els dos preus i calcula'n la diferència.
+
+\medskip
+Per a l'última pregunta, «només pel sol fet de pujar al taxi» vol dir que encara no has recorregut cap kilòmetre. Quin valor té $x$ en aquest moment?}
+
+\subsection*{\textit{b)} \normalfont Determineu per a quin nombre de kilòmetres recorreguts les dues tarifes coincideixen. Si considerem només els trajectes inferiors a aquesta quantitat, per a quin nombre de kilòmetres la diferència de preu entre una tarifa i l'altra és màxima? Quina és aquesta diferència màxima de preu? \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{Les dues tarifes coincideixen quan les dues funcions valen el mateix: iguala-les i resol l'equació de segon grau. Si multipliques tots els termes per $100$, desapareixen els decimals. Queda't amb la solució que té sentit com a distància.
+
+\medskip
+Per a la segona pregunta, escriu una funció nova, la diferència de preu: la tarifa més cara menys la tarifa més econòmica. A l'apartat~\textit{a)} has vist quina és la més cara en un trajecte curt.
+
+\medskip
+Finalment, busca el màxim d'aquesta funció amb la derivada, i comprova que realment és un màxim relatiu (per exemple, estudia el canvi de signe de la derivada). La teva resposta ha d'incloure els kilòmetres i la diferència de preu.}
+
+\end{document}

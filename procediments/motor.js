@@ -232,11 +232,15 @@ function construeixPagina(proc, contenidor) {
       .observe(r.marcaControls);
   }
 
-  const cami = ['PAU Matemàtiques', 'Procediments pas a pas', CATEGORIES[proc.categoria]].filter(Boolean).join(' · ');
+  // La web de CCSS (ccss/) fa servir aquests mateixos procediments: hi enllaça amb «#ccss», i el botó per tornar hi porta.
+  // Els que només són de CCSS viuen a ccss/procediments/.
+  const desDeCcss = location.hash === '#ccss';
+  const nomWeb = 'PAU Matemàtiques' + (desDeCcss || location.pathname.includes('/ccss/') ? ' CCSS' : '');
+  const cami = [nomWeb, 'Procediments pas a pas', CATEGORIES[proc.categoria]].filter(Boolean).join(' · ');
   contenidor.replaceChildren(
     // La capçalera, baixa (David, 28/10/2026): el botó per tornar, a l'esquerra, i el títol (la categoria, només per als lectors de pantalla).
     element('header', {class: 'capcalera'}, [
-      element('a', {class: 'torna', href: '../index.html', text: '← Repàs PAU'}),
+      element('a', {class: 'torna', href: desDeCcss ? '../ccss/index.html' : '../index.html', text: '← Repàs PAU'}),
       element('div', {}, [element('h1', {text: proc.titol}), element('p', {class: 'cami', text: cami})]),
     ]),
     // La pissarra i, al costat (portàtils) o a sota (una columna: .lateral no fa caixa, estil.css), la resta.

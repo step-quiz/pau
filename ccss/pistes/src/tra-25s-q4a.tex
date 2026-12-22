@@ -1,0 +1,45 @@
+% Pista tra-25s-q4a · Transversal
+% Procedència: PAU Catalunya 2025 · Convocatòria de setembre · Sèrie 3 · Exercici 4 — Opció A
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció A}}
+
+\noindent Una empresa fabrica cotxes elèctrics i cotxes de motor de combustió. L'empresa té tres línies de fabricació: $L1$, $L2$ i $L3$. La taula següent mostra el nombre de vehicles de cada tipus que hi ha en aquest moment en cada línia. D'altra banda, sabem que el preu de venda dels vehicles elèctrics és de 40.000\,\euro{} i el preu de venda dels vehicles de motor de combustió és de 30.000\,\euro{}.
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ & \textit{Cotxes elèctrics} & \textit{Cotxes de motor de combustió} \\ \hline
+$L1$ & 20 & 80 \\ \hline
+$L2$ & 30 & 100 \\ \hline
+$L3$ & 40 & 110 \\ \hline
+\end{tabular}
+\end{center}
+El cost mitjà de manteniment i consum per cada 100\,km és d'1\,\euro{} per als vehicles elèctrics i de 6\,\euro{} per als de motor de combustió.
+
+\noindent El 2\,\% de la producció de vehicles de motor de combustió surt de l'empresa amb algun defecte, mentre que només l'1\,\% dels vehicles elèctrics surt amb alguna tara.
+
+\subsection*{\textit{a)} \normalfont Obteniu, mitjançant un producte de matrius, la matriu que expressa els ingressos per cada línia un cop s'hagin venut tots els cotxes.}
+
+\noindent Si escollim a l'atzar un dels vehicles que hi ha ara a la fàbrica, quina és la probabilitat que sigui de motor de combustió si sabem que ha sortit defectuós? \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{La taula ja és una matriu de tres files i dues columnes. Escriu els dos preus en una matriu columna, en el mateix ordre que les columnes de la taula, i multiplica la taula per aquesta columna.
+
+\medskip
+Per a la probabilitat, compta en primer lloc quants cotxes de cada tipus hi ha en total, sumant les tres línies. A continuació, fes un diagrama d'arbre: a la primera branca hi ha el tipus de cotxe, amb probabilitats que surten d'aquests recomptes, i a la segona, si és defectuós o no. Saps que és defectuós: queda't només amb els camins que acaben en «defectuós», i calcula
+\[
+\frac{P(\text{és de combustió i és defectuós})}{P(\text{és defectuós})}
+\]
+Per resoldre aquesta pregunta, has aplicat el teorema de Bayes.}
+
+\subsection*{\textit{b)} \normalfont És més car comprar un cotxe elèctric, però té menys despeses per kilòmetres recorreguts que un de combustió. Determineu la funció que representa la despesa acumulada, entre la compra i els kilòmetres recorreguts, per a cada tipus de vehicle en funció del nombre de kilòmetres recorreguts, $x$. Si un conductor fa 20.000\,km l'any, a partir de quants anys li sortirà més a compte el cotxe elèctric que el de combustió? \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{La despesa acumulada és el preu de compra més el que costen els kilòmetres. L'enunciat diu què costen 100\,km. Per exemple, si fossin 3\,\euro{} cada 100\,km, un sol kilòmetre costaria $\frac{3}{100}$ euros, i $x$ kilòmetres, $\frac{3}{100}x$ euros.
+
+\medskip
+A continuació, iguala les dues despeses per trobar amb quants kilòmetres els dos cotxes han costat el mateix. Finalment, passa aquests kilòmetres a anys.}
+
+\end{document}

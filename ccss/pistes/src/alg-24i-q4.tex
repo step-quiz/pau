@@ -1,0 +1,41 @@
+% Pista alg-24i-q4 · Àlgebra
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny (incidències) · Sèrie 5 · Qüestió 4
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny (incidències)}{Sèrie 5}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 4}}
+
+\noindent La Laia, una aficionada a l'artesania feta amb fusta, va muntar un petit negoci fa un parell de mesos. Al seu taller, elabora tres tipus de productes amb fusta reciclada, que després posa a la venda: noms personalitzats, paraules decoratives i baldufes.
+
+\noindent Durant el primer mes, la Laia va tenir tres clients: el primer va adquirir 2 noms personalitzats i 3 baldufes; el segon va adquirir 1 nom personalitzat, 2 paraules decoratives i 5 baldufes, i el tercer només va comprar 4 baldufes.
+
+\subsection*{\textit{a)} \normalfont Construïu la matriu $3 \times 3$ corresponent a les vendes, en què les files representin els clients ($C1$, $C2$ i $C3$) i les columnes representin els productes que van adquirir. Si el primer mes la Laia va vendre els noms personalitzats ($N$) a 20\,\euro{} cadascun, les paraules decoratives ($P$) a 18\,\euro{} cadascuna i les baldufes ($B$) a 6\,\euro{} cadascuna, calculeu quant va facturar a cada client per la seva comanda mitjançant un producte de matrius. \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{A la matriu de vendes, posa les columnes en l'ordre $N$, $P$, $B$. Si un client no ha comprat un producte, hi va un $0$. Per exemple, la fila del primer client és:
+\[
+\begin{pmatrix} 2 & 0 & 3 \end{pmatrix}
+\]
+A continuació, escriu els tres preus en una matriu columna, en el mateix ordre, i multiplica la matriu de vendes per aquesta columna. Mira què fa la primera fila: multiplica $2$ noms pel preu d'un nom i $3$ baldufes pel preu d'una baldufa, i ho suma tot. Això és el que paga el primer client.
+
+\medskip
+Finalment, digues quant va facturar a cada client.}
+
+\subsection*{\textit{b)} \normalfont Per tal d'incentivar les vendes, el segon mes la Laia va aplicar un descompte al preu de venda de tots els productes. Durant aquest mes, també va tenir tres clients i va obtenir la matriu de vendes següent:}
+
+\[
+\begin{array}{@{}c@{\,}l@{}}
+\begin{matrix} N & P & B \end{matrix} & \\
+\begin{pmatrix} 3 & 1 & 2 \\ 2 & 0 & 4 \\ 1 & 2 & 3 \end{pmatrix} & \begin{matrix} C1 \\ C2 \\ C3 \end{matrix}
+\end{array}
+\]
+Si durant el segon mes la Laia va facturar 78\,\euro{} al primer client, 52\,\euro{} al segon client i 62\,\euro{} al tercer client, a quin preu va vendre cada producte? \hspace*{\fill}\textnormal{[1~punt]}
+
+\pista{Ara saps el que ha pagat cada client i busques els preus: anomena'ls $x$, $y$ i $z$. El producte de la matriu de vendes per la columna dels preus ha de donar la columna del que han pagat els tres clients. Per tant, cada client et dona una equació.
+
+\medskip
+Resol el sistema de tres equacions aplicant la tècnica que et vagi millor. Fixa't que a la 2a equació hi falta una incògnita: és un bon lloc per començar.}
+
+\end{document}

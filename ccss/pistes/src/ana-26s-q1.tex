@@ -1,0 +1,31 @@
+% Pista ana-26s-q1 · Anàlisi
+% Procedència: PAU Catalunya 2026 · Convocatòria de setembre · Sèrie 2 · Exercici 1
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 1}}
+
+\noindent Una empresa comercialitza un accessori tecnològic. Segons diversos estudis de mercat, la relació entre el preu de venda $p$ (en euros) i la quantitat demanada setmanal $d(p)$ (en unitats) és donada per la funció $d(p) = 500 - 10p - p^{2}$, $0 < p < 15$.
+
+\noindent Es defineix també l'ingrés setmanal de l'empresa com a $I(p) = p \cdot d(p)$.
+
+\subsection*{1.1. \normalfont Determineu el preu $p$ que maximitza l'ingrés setmanal $I(p)$. Per a aquest preu, calculeu la quantitat demanada setmanal corresponent i el valor de l'ingrés màxim. \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, escriu la funció $I(p)$ com un polinomi: substitueix-hi $d(p)$ i multiplica. A continuació, deriva-la i resol l'equació $I'(p) = 0$, que és de segon grau. Recorda que $p$ ha de ser entre $0$ i $15$. Comprova que realment és un màxim relatiu, estudiant el signe de la derivada abans i després.
+
+\medskip
+Fixa't que l'enunciat demana tres coses: el preu, la quantitat demanada i l'ingrés. Per a la quantitat, substitueix el preu a la funció $d(p)$, i per a l'ingrés, a la funció $I(p)$.}
+
+\subsection*{1.2. \normalfont El concepte de l'elasticitat de la demanda respecte al preu mesura, com el seu nom indica, la sensibilitat de la quantitat demanada davant dels canvis relatius en el preu, i s'utilitza per a analitzar com responen els consumidors a les variacions de preus. Per a funcions derivables, l'elasticitat de la demanda respecte al preu és donada per l'expressió $E(p) = \frac{p}{d(p)}\,d'(p)$, en què $d'(p)$ denota la derivada de la funció $d(p)$.}
+
+\noindent Calculeu l'expressió de l'elasticitat de la demanda respecte al preu $E(p)$ i determineu-ne el valor per a un preu de 5\,\euro{} i per a un preu de 10\,\euro{}. \hspace*{\fill}\textnormal{[1~punt]}
+
+\pista{No cal que sàpigues què és l'elasticitat: l'enunciat ja et dona la fórmula. Deriva la funció $d(p)$ i, després, substitueix $d(p)$ i $d'(p)$ a la fórmula. Obtindràs una fracció amb la lletra $p$.
+
+\medskip
+Finalment, substitueix-hi $p = 5$ i $p = 10$. És normal que els resultats siguin negatius: quan el preu puja, la quantitat demanada baixa.}
+
+\end{document}

@@ -1,0 +1,33 @@
+% Pista ana-24j-q3 · Anàlisi
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny · Sèrie 1 · Qüestió 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 3}}
+
+\noindent Una pagesa contracta un conductor perquè porti un tractor fins a un poble que es troba a 300\,km de distància. Sabem que el gasoil que fa servir el tractor costa 1,96\,\euro{} per litre i que el conductor cobra 14,70\,\euro{} l'hora. Suposem que el conductor farà tot el trajecte a una velocitat constant i que el consum de gasoil (en litres per hora), en funció de la velocitat $x$ (en kilòmetres per hora), és donat per la funció $G(x) = 5 + \frac{x^{2}}{98}$.
+
+\subsection*{\textit{a)} \normalfont Calculeu el temps que el conductor trigarà a fer el viatge i el cost total del viatge si el tractor fa tot el recorregut a 40\,km/h (la velocitat màxima permesa per a aquest tipus de vehicle). Comproveu que la funció que dona el cost total del viatge en funció de la velocitat del tractor es pot expressar com a $C(x) = \frac{7.350}{x} + 6x$. \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Recorda la fórmula del temps:
+\[
+\text{temps} = \frac{\text{distància}}{\text{velocitat}}
+\]
+
+\medskip
+El cost total té dues parts: el sou del conductor i el gasoil. El sou és el que cobra cada hora multiplicat per les hores. Per al gasoil, $G(x)$ són els litres que es gasten cada hora. Per tant, multiplica'ls per les hores i, després, pel preu d'un litre.
+
+\medskip
+Fes tots els càlculs en primer lloc amb $x = 40$. Per trobar la funció $C(x)$, repeteix exactament els mateixos càlculs amb $x$ en lloc de $40$, i simplifica'ls fins que arribis a l'expressió de l'enunciat.}
+
+\subsection*{\textit{b)} \normalfont Calculeu quina és la velocitat que fa que el cost total del viatge sigui mínim. Quin és aquest cost? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{En primer lloc, deriva $C(x)$. Recorda que si escrius $\frac{7.350}{x}$ en forma de potència, $7.350\,x^{-1}$, la pots derivar fàcilment. A continuació, resol $C'(x) = 0$. Per treure la $x$ del denominador, multiplica els dos costats de l'equació per $x^{2}$. Queda't amb la solució que té sentit com a velocitat.
+
+\medskip
+Comprova que realment és un mínim relatiu (per exemple, estudia el canvi de signe de $C'(x)$). Finalment, la teva resposta ha d'incloure la velocitat i el cost.}
+
+\end{document}

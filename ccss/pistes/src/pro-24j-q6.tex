@@ -1,0 +1,32 @@
+% Pista pro-24j-q6 · Probabilitat
+% Procedència: PAU Catalunya 2024 · Convocatòria de juny · Sèrie 1 · Qüestió 6
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2024}{Convocatòria de juny}{Sèrie 1}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Qüestió 6}}
+
+\noindent Volem saber el percentatge de persones que estarien a favor de la construcció d'un poliesportiu municipal en una població determinada. Prenem una mostra aleatòria de 350 persones, 218 de les quals es manifesten a favor de la proposta i la resta, en contra.
+
+\subsection*{\textit{a)} \normalfont Doneu l'estimació puntual de la proporció i del percentatge de persones que estan a favor de la construcció del poliesportiu. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{«Estimació puntual» només vol dir el valor que surt a la mostra. Per exemple, si de $200$ persones n'hi hagués $50$ a favor, la proporció seria $\hat{p} = \frac{50}{200} = 0{,}25$, i el percentatge, el 25\,\%.
+
+\medskip
+Fes el mateix amb les dades de l'enunciat, i dona els dos resultats: la proporció, que és un nombre entre $0$ i $1$, i el percentatge.}
+
+\subsection*{\textit{b)} \normalfont Escriviu un interval de confiança del 95\,\% per al percentatge de persones que estan a favor de la construcció del poliesportiu en aquesta població.}
+
+\noindent \textit{Nota:} Recordeu que, si $Z$ segueix una distribució normal $(0, 1)$, $P(-1{,}96 \le Z \le 1{,}96) = 0{,}95$. Recordeu també que, per a mostres grans, l'interval de confiança per a una proporció amb un nivell de confiança $\gamma \in (0, 1)$ és donat per $\left[\hat{p} - z_{\gamma}\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}},\ \hat{p} + z_{\gamma}\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}\,\right]$. \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{La fórmula ja la tens a la nota. El que cal saber és què vol dir cada lletra:
+\begin{itemize}
+\item $\hat{p}$ és la proporció de la mostra, que has calculat a l'apartat~\textit{a)}. Fes servir la proporció, i no el percentatge;
+\item $n$ és la mida de la mostra, és a dir, el nombre de persones preguntades;
+\item $z_{\gamma}$ depèn del nivell de confiança. És el nombre que surt a la nota, dins de la probabilitat que val $0{,}95$.
+\end{itemize}
+Calcula en primer lloc el tros que es repeteix, $z_{\gamma}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$. Després, resta'l i suma'l a $\hat{p}$: obtindràs els dos extrems de l'interval. Finalment, expressa'ls en percentatge, que és el que demana l'enunciat.}
+
+\end{document}

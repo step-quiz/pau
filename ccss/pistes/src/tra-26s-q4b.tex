@@ -1,0 +1,46 @@
+% Pista tra-26s-q4b · Transversal
+% Procedència: PAU Catalunya 2026 · Convocatòria de setembre · Sèrie 2 · Exercici 4 — Opció B
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 4 --- Opció B}}
+
+\noindent Tres amics ---la Carme, el Saïd i el Martí--- van crear fa uns anys una petita associació dedicada a la divulgació de les matemàtiques. En aquesta associació organitzen tallers per a famílies, visiten escoles i instituts d'arreu del país, i imparteixen seminaris en línia.
+
+\noindent El curs passat van dur a terme un total de 240 activitats, repartides en 96 tallers familiars, 84 xerrades en escoles o instituts i 60 seminaris en línia. Els dos primers tipus d'activitats són presencials, mentre que els seminaris en línia, evidentment, no ho són.
+
+\subsection*{4.1. \normalfont Per estudiar l'efecte d'una campanya de promoció dels tallers familiars d'aquest curs, els tres amics modelitzen el nombre de famílies inscrites mitjançant la funció $f(t) = \frac{100t}{t^{2} + 4}$, en què $t$ representa el nombre de dies des de l'inici de la campanya i $f(t)$ correspon al nombre de famílies inscrites aquell dia.}
+
+\noindent Hi ha algun dia en què el nombre de famílies inscrites sigui exactament 20? En cas afirmatiu, indiqueu quin.
+
+\noindent Quin dia s'assoleix el nombre màxim de famílies inscrites? Quin és aquest nombre màxim? \hspace*{\fill}\textnormal{[1{,}5~punts]}
+
+\pista{A la primera pregunta, saps el resultat i busques el dia. Iguala la funció a $20$ i multiplica els dos costats pel denominador: obtindràs una equació de segon grau.
+
+\medskip
+Per trobar el màxim, deriva la funció amb la regla de la derivada d'un quocient. Per resoldre l'equació $f'(t) = 0$, només cal igualar a zero el numerador. Queda't amb la solució que té sentit com a dia, i comprova que realment és un màxim relatiu, estudiant el signe de la derivada abans i després. Finalment, respon amb el dia i amb el nombre de famílies.}
+
+\subsection*{4.2. \normalfont Els tres amics també volen analitzar com es reparteixen entre ells la feina de preparació de les activitats. Per fer-ho, revisen com s'han organitzat durant una setmana concreta. En total, en aquest període han dedicat 24 hores a la preparació de tallers familiars, 21 hores a la preparació de xerrades en centres educatius i 15 hores a la preparació de seminaris en línia.}
+
+\noindent La distribució de la feina de preparació de cadascun dels tres tipus d'activitats és la següent:
+\begin{itemize}[nosep]
+\item[---] la Carme s'encarrega del 50\,\% de la preparació dels tallers familiars, del 30\,\% de la preparació de les xerrades en centres educatius i del 20\,\% de la preparació dels seminaris en línia;
+\item[---] el Saïd s'encarrega del 30\,\% de la preparació dels tallers familiars, del 50\,\% de la preparació de les xerrades en centres educatius i del 20\,\% de la preparació dels seminaris en línia;
+\item[---] el Martí s'encarrega del 20\,\% de la preparació dels tallers familiars, del 20\,\% de la preparació de les xerrades en centres educatius i del 60\,\% de la preparació dels seminaris en línia.
+\end{itemize}
+Agrupem aquesta informació en les matrius següents:
+\[
+\boldsymbol{R} = \begin{pmatrix} 0{,}50 & 0{,}30 & 0{,}20 \\ 0{,}30 & 0{,}50 & 0{,}20 \\ 0{,}20 & 0{,}20 & 0{,}60 \end{pmatrix}, \qquad \boldsymbol{h} = \begin{pmatrix} 24 \\ 21 \\ 15 \end{pmatrix},
+\]
+que corresponen a la matriu de repartiment percentual i al vector d'hores totals dedicades a la preparació de cada tipus d'activitat, respectivament.
+
+\noindent Calculeu el vector $\boldsymbol{R} \cdot \boldsymbol{h}$ i interpreteu-ne el significat.
+
+\noindent Quin dels tres amics ha dedicat més hores a la preparació d'activitats? \hspace*{\fill}\textnormal{[1~punt]}
+
+\pista{La primera fila de la matriu $\boldsymbol{R}$ per la columna $\boldsymbol{h}$ és $0{,}50 \cdot 24 + 0{,}30 \cdot 21 + 0{,}20 \cdot 15$. Els tres percentatges són de la mateixa persona, i cadascun multiplica les hores d'un tipus d'activitat. Llavors, què és aquesta suma? Fes el mateix amb les altres dues files.}
+
+\end{document}

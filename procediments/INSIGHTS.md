@@ -9,8 +9,8 @@ To build the same kind of pages for another subject, start from `graspable-formu
 
 ## 0. What exists (October 2026)
 
-- 35 animated step-by-step pages ("procediments") in the style of Graspable Math, all four categories complete: Àlgebra 9 («Regla de Ruffini», Dec 2026: factorising a degree 3–4 polynomial to the end, linked from the Step Quiz portal; diagonalisation replaced by «Esglaonar», Oct 2026; «Operacions amb matrius», 29 Oct 2026), Geometria 9 («Equacions de la recta», 29 Oct 2026), Anàlisi 15 (incl. «Domini d'una funció», Oct 2026, 25 fixed problems (√(x² − 5x + 6) and √(−x² + 4x) added Nov 2026) with interval notation, a real-line SVG and sign tables;  5 on integrals/areas and «Gràfica d'una funció», Oct 2026; «Integrals immediates», 29 Oct 2026), Probabilitat 3.
-- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `index.html`).
+- 37 animated step-by-step pages ("procediments") in the style of Graspable Math, all four categories complete: Àlgebra 9 («Regla de Ruffini», Dec 2026: factorising a degree 3–4 polynomial to the end, linked from the Step Quiz portal; diagonalisation replaced by «Esglaonar», Oct 2026; «Operacions amb matrius», 29 Oct 2026), Geometria 9 («Equacions de la recta», 29 Oct 2026), Anàlisi 16 (incl. «Tècnica de derivació», «Domini d'una funció», Oct 2026, 25 fixed problems (√(x² − 5x + 6) and √(−x² + 4x) added Nov 2026) with interval notation, a real-line SVG and sign tables;  5 on integrals/areas and «Gràfica d'una funció», Oct 2026; «Integrals immediates», 29 Oct 2026), Probabilitat 3.
+- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `index.html`). The CCSS site (`../ccss/`) links 15 of them with `#ccss` and has its own in `../ccss/procediments/`.
 - ~10 000 lines of vanilla JS, no build step, no dependencies except KaTeX 0.16.9 from cdnjs.
 - Tests: `node procediments/proves/comprova.js` → «Tot correcte: ~15.2 M comprovacions» (~4 min). Plus mutation scripts and Playwright browser tests (§6).
 

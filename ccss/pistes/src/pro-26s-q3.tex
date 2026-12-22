@@ -1,0 +1,35 @@
+% Pista pro-26s-q3 · Probabilitat
+% Procedència: PAU Catalunya 2026 · Convocatòria de setembre · Sèrie 2 · Exercici 3
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2026}{Convocatòria de setembre}{Sèrie 2}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 3}}
+
+\noindent En una assignatura d'un màster de dos anys, el 70\,\% dels estudiants són de primer curs i la resta són de segon curs. Segons dades de cursos anteriors, la probabilitat d'aprovar l'assignatura és del 60\,\% per als estudiants de primer curs i del 85\,\% per als de segon curs.
+
+\formulesinterval
+
+\subsection*{3.1. \normalfont Si escollim un estudiant a l'atzar, quina és la probabilitat que aprovi l'assignatura? Si sabem que un estudiant ha aprovat l'assignatura, quina és la probabilitat que sigui de primer curs? \hspace*{\fill}\textnormal{[1{,}25~punts]}}
+
+\pista{Fes un diagrama d'arbre. A la primera branca hi ha el curs de l'estudiant, primer o segon; a la segona, si aprova o no. Hi ha dues maneres d'arribar a un estudiant aprovat: multiplica les probabilitats al llarg de cada camí i suma els dos resultats.
+
+\medskip
+A la segona pregunta, saps que l'estudiant ha aprovat: queda't només amb els camins que acaben en «aprova». Et demanen quina part d'aquesta probabilitat ve del camí de primer curs:
+\[
+\frac{P(\text{és de primer i aprova})}{P(\text{aprova})}
+\]
+Per resoldre aquest apartat, has aplicat el teorema de la probabilitat total i, després, el teorema de Bayes.}
+
+\subsection*{3.2. \normalfont El professor vol estimar la nova proporció d'estudiants que aproven l'assignatura després d'introduir un nou mètode d'ensenyament. Per fer-ho, selecciona una mostra aleatòria de $n = 80$ estudiants i observa que 55 d'ells han aprovat.}
+
+\noindent Trobeu un interval de confiança del 95\,\% per a la proporció $p$ d'aprovats amb el nou mètode. L'interval obtingut permet afirmar que el nou mètode ha millorat la taxa d'aprovats respecte de la situació anterior? Raoneu la resposta. \hspace*{\fill}\textnormal{[1{,}25~punts]}
+
+\pista{En primer lloc, calcula la proporció de la mostra, $\hat{p}$: els aprovats dividits per tots els estudiants de la mostra. A continuació, tria la fórmula de la proporció, i substitueix-hi $\hat{p}$, $n$ i el valor $z_{\gamma}$ que correspon al 95\,\%.
+
+\medskip
+La situació anterior és la probabilitat d'aprovar que has trobat a l'apartat~3.1. Si tot l'interval és per sobre d'aquest valor, pots afirmar que el mètode ha millorat la taxa d'aprovats, amb una confiança del 95\,\%; si aquest valor és dins de l'interval, no ho pots afirmar.}
+
+\end{document}

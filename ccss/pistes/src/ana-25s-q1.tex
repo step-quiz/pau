@@ -1,0 +1,27 @@
+% Pista ana-25s-q1 · Anàlisi
+% Procedència: PAU Catalunya 2025 · Convocatòria de setembre · Sèrie 3 · Exercici 1
+\documentclass[11pt,a4paper]{article}
+\usepackage{pistaccss}
+\pistainfo{Catalunya 2025}{Convocatòria de setembre}{Sèrie 3}
+
+\begin{document}
+
+\section*{\textcolor{blauPista}{Exercici 1}}
+
+\noindent Un agricultor ha observat que si es planten 25 pereres per hectàrea, el rendiment és de 370 peres per arbre. A més a més, també ha comprovat que la relació entre el nombre de peres per arbre i el nombre de pereres per hectàrea és lineal, de manera que per cada arbre plantat de més per hectàrea, el rendiment disminueix en 10 peres per perera.
+
+\subsection*{\textit{a)} \normalfont Anomenem $x$ el nombre de pereres de més que plantem, addicionals a les 25 inicials. Calculeu la funció de la producció total de peres per hectàrea $P(x)$ en funció de $x$. \hspace*{\fill}\textnormal{[1~punt]}}
+
+\pista{Prova-ho en primer lloc amb un número inventat. Per exemple, si es planten $4$ pereres de més, n'hi ha $25 + 4 = 29$, i cadascuna fa $370 - 10 \cdot 4 = 330$ peres. La producció total és el nombre de pereres multiplicat per les peres que fa cadascuna, és a dir, $29 \cdot 330$ peres.
+
+\medskip
+Ara fes el mateix amb $x$ en lloc de $4$, i opera fins que obtinguis un polinomi de segon grau.}
+
+\subsection*{\textit{b)} \normalfont Quin és el nombre total de pereres per hectàrea que cal plantar per a obtenir el màxim de producció per hectàrea? Quina és aquesta producció màxima? A partir de quantes pereres per hectàrea no s'obté cap producció? \hspace*{\fill}\textnormal{[1{,}5~punts]}}
+
+\pista{En primer lloc, deriva $P(x)$ i iguala la derivada a zero. Comprova que realment és un màxim relatiu (per exemple, estudia el canvi de signe de la derivada). Fixa't que $x$ només són les pereres de més: per trobar el nombre total, suma-hi les $25$ inicials.
+
+\medskip
+Per a l'última pregunta, «no s'obté cap producció» vol dir $P(x) = 0$. Et convé fer servir $P(x)$ escrita com un producte de dos factors, tal com l'has plantejada a l'apartat~\textit{a)}: un producte val zero quan algun dels factors val zero. Queda't amb la solució que té sentit i, un altre cop, respon amb el nombre total de pereres.}
+
+\end{document}
