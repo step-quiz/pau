@@ -73,7 +73,7 @@ const PROBLEMES = Object.freeze([
     ],
     esdeveniments: [['E', 'fa esport'], ['T', 'toca un instrument']],
     preguntes: [
-      {fila: 0, frase: 'u', tex: K('Pp', 'P(E \\cup T)'), text: 'Primera pregunta: almenys una de les dues coses. S\'escriu $E \\cup T$: passa $E$, passa $T$, o passen tots dos.'},
+      {fila: 0, frase: 'u', tex: K('Pp', 'P(E \\cup T)'), text: 'Primera pregunta: almenys una de les dues coses. S\'escriu $E \\cup T$: passa $E$, passa $T$, o bé passen tots dos.'},
       {fila: 0, compten: ['00', '01', '10'], tex: '', text: 'Són tres caselles. Només queda fora la dels que no fan cap de les dues coses.'},
       {fila: 0, compten: ['00', '01', '10'], entre: ['tt'], tex: R('Pq', '=') + K('Pf', '\\dfrac{30 + 90 + 20}{200}') + R('Pr', '=') + K('Pg', '\\dfrac{140}{200}') + R('Ps', '=') + K('Pv', '0{,}7'), text: 'Suma les tres caselles i divideix pel total de la taula, $200$.'},
       {fila: 1, frase: 'v', tex: K('Qp', 'P(T \\mid E)'), text: 'Segona pregunta: ja saps que fa esport. S\'escriu $P(T \\mid E)$: la probabilitat de $T$ si saps que passa $E$.'},

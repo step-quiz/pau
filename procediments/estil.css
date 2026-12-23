@@ -308,6 +308,7 @@ button{font:inherit; color:inherit}
 }
 .targeta > :not(summary){margin-top:14px}   /* (un <details> no fa de caixa flex a tots els navegadors) */
 .targeta h2{margin:0; font-size:14px; font-weight:700}
+.targeta{--muted:#5a687d}   /* una mica més fosc que a la resta de la pàgina: sobre el fons de color, el contrast ha d'arribar a 4,5 */
 .targeta{background:color-mix(in srgb, var(--cat) 12%, #fff); border-color:color-mix(in srgb, var(--cat) 35%, #fff); font-size:14px}   /* el color clar de la categoria (David) */
 /* La pestanya de les dades: desplegada per defecte (David, 03/12/2026); el títol fa de botó (amb una fletxa que gira) */
 .targeta > summary{list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px}

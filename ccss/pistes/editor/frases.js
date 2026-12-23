@@ -192,8 +192,10 @@ function genera(katexDist, sortida, num) {
   const n = {exercicis: D.exercicis.length, frases: D.exercicis.flatMap(e => e.parts.flatMap(p => p.linies)).length};
   let html = fs.readFileSync(path.join(__dirname, 'plantilla-frases.html'), 'utf8');
   const posa = (marca, text) => { if (!html.includes(marca)) throw new Error('a la plantilla falta ' + marca); html = html.split(marca).join(text); };
-  posa('__LOT__', String(D.lot)); posa('__DE__', String(D.de)); posa('__NOM__', D.nom[0].toLowerCase() + D.nom.slice(1));
-  posa('__EXERCICIS__', String(n.exercicis)); posa('__FRASES__', String(n.frases));
+  const nom = D.nom[0].toLowerCase() + D.nom.slice(1);
+  posa('__TITOL__', 'Pistes de CCSS, frase per frase');
+  posa('__CERCA__', `Revisió de les pistes de la PAU de Matemàtiques Aplicades a les Ciències Socials, lot ${D.lot}: ${nom}. Sota de cada enunciat hi ha la pista en un requadre blau.`);
+  posa('__INTRO__', `Lot ${D.lot} de ${D.de}: ${nom}. Són ${n.exercicis} exercicis i ${n.frases} frases.`);
   posa('/*__CORE__*/', fs.readFileSync(CORE, 'utf8')); posa('__DADES__', json);
   fs.writeFileSync(sortida, html);
   console.log(`Lot ${num}: ${n.exercicis} exercicis, ${n.frases} frases (${Object.keys(D.frases).length} de diferents), ${formules} fórmules correctes → ${sortida} (${(html.length / 1024).toFixed(0)} kB)`);

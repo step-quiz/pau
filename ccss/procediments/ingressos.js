@@ -105,8 +105,8 @@ const PROBLEMES = Object.freeze([
     canvia: 'Per cada cirerer nou, tots els arbres fan $3$ kg menys.',
     que: 'nombre de cirerers que s\'hi afegeixen',
     casA: 'S\'hi afegeixen $3$ cirerers.', casB: 'Per cada cirerer nou, cada arbre fa $3$ kg menys.',
-    producte: 'La producció és el nombre de cirerers multiplicat pels quilograms que fa cadascun.',
-    elA: 'el nombre de cirerers', elB: 'els quilograms que fa cada cirerer', multiplica: 'Multiplica el nombre de cirerers pels quilograms que fa cadascun.',
+    producte: 'La producció és el nombre de cirerers multiplicat pels kilograms que fa cadascun.',
+    elA: 'el nombre de cirerers', elB: 'els kilograms que fa cada cirerer', multiplica: 'Multiplica el nombre de cirerers pels kilograms que fa cadascun.',
     resposta: (a, f) => [`Hi ha d'haver ${a} cirerers.`, `La producció seria de ${f} kg.`],
   },
   {
@@ -218,7 +218,7 @@ function passos(v) {
     g.afegeix('El guany és el preu menys el cost.', {cursor: {clic: 'At'}});
     g.files[FILA.guany] = nomFila('G', 'guany') + K('Gb', n(guany.base)) + O('Gp', A.pas.signe() < 0 ? '-' : '+')
       + (A.pas.abs().igual(1) ? '' : K('G1', n(A.pas.abs()))) + K('Gt', 'x');
-    g.afegeix(`Opera: $${n(A.base)} - ${n(cost)} = ${n(guany.base)}$.`, {fusiona: {Gb: ['G0', 'Gc']}, cursor: {clic: 'Gc'}});
+    g.afegeix(`Calcula: $${n(A.base)} - ${n(cost)} = ${n(guany.base)}$.`, {fusiona: {Gb: ['G0', 'Gc']}, cursor: {clic: 'Gc'}});
   }
   g.files[FILA.b] = nomFila('B', B.nom) + ambX('B', B);
   g.afegeix(`Fes el mateix amb ${p.elB}: $x$ en lloc de $${n(t)}$.`, {cursor: {clic: 'At'}});

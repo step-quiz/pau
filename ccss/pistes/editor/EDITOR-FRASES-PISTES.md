@@ -79,3 +79,18 @@ filter, and the notice when nothing can be saved.
 - One write at a time per document, 0.7 s after the last keystroke, four attempts. Without a database, a notice appears before he starts, with a button that
   copies every change as text.
 - What is being typed wins over what arrives from the database.
+
+## 7. The same page for the CCSS procedures
+
+`ccss/procediments/frases.js` builds «Procediments de CCSS, frase per frase» with this template: statements and captions of the five own procedures, each step with
+its board (folded). Artifact: https://claude.ai/artifact/VGfVec4UyEEYb5njmDzhZw (slug `e4efc302-ca68-4007-a018-8214eade073e`); same collections. State on 23 December 2026: delivered, not reviewed yet.
+
+```bash
+node ccss/procediments/frases.js <katex>/dist <out>/index.html      # «26 problemes, 441 frases…»
+```
+
+- **Repeated sentences appear once.** Two sentences are the same if they agree once formulas and numbers are masked: they come from the same line of code. A repeated
+  one shows up later in grey, for context only. Key: `<page>-<problem>_<step>_<sentence>` (step 1-based), or `…_e_<sentence>` for the statement.
+- **Changes are applied by hand** in `ccss/procediments/<page>.js`, not with `aplica`: find the literal text, change the template line, and keep `${…}` and the `[id:phrase]`
+  marks of the statements. `%` is written `\%` on the page. Then run `comprova-procediments.js`; its models quote some final sentences.
+- Bring David's wordings (`pistes/ESTIL.md`, Voice) to similar sentences in other pages, and say so.

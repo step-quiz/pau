@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pistes de CCSS, frase per frase</title>
-<meta name="claude:search" content="Revisió de les pistes de la PAU de Matemàtiques Aplicades a les Ciències Socials, lot __LOT__: __NOM__. Sota de cada enunciat hi ha la pista en un requadre blau, i cada frase és un camp que es pot editar, amb les fórmules dibuixades. Les frases canviades es marquen, ensenyen l’original i es desen soles. Té un comptador, el filtre «Només les canviades» i un comentari per exercici.">
+<title>__TITOL__</title>
+<meta name="claude:search" content="__CERCA__ Cada frase és un camp que es pot editar, amb les fórmules dibuixades. Les frases canviades es marquen, ensenyen l’original i es desen soles. Té un comptador, el filtre «Només les canviades» i un comentari per exercici.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap">
 <style>
@@ -49,8 +49,8 @@ header code{color:#fff}
 #index a.amb{border-color:var(--canvi);background:var(--canvifons);color:var(--canvi)}
 </style>
 <header><div class="ample">
-  <h1>Pistes de CCSS, frase per frase</h1>
-  <p>Lot __LOT__ de __DE__: __NOM__. Són __EXERCICIS__ exercicis i __FRASES__ frases.</p>
+  <h1>__TITOL__</h1>
+  <p>__INTRO__</p>
   <ul>
     <li>Toca una frase per canviar-la. Si no la toques, la dono per bona.</li>
     <li>Toca una fórmula per canviar-ne el LaTeX. Per afegir-ne una, escriu-la entre dos signes <code>$</code>.</li>
@@ -109,6 +109,14 @@ header code{color:#fff}
   textarea{display:block;width:100%;min-height:48px;resize:vertical;font:16px/1.5 var(--serif);color:var(--tinta);background:var(--fons);border:1.5px solid var(--ratlla);border-radius:8px;padding:10px 12px}
   .nota{margin:8px 0;padding:8px 12px;border-radius:8px;background:light-dark(#e3f4e8,#15301f);font-size:15px}
   .nota b{margin-right:6px}
+  .fixa{margin:0 0 8px;padding:0 12px;color:var(--fluix);font-size:15px}
+  .pissarra{color-scheme:light;background:#fff;color:#1b2330;border:1px solid var(--ratlla);border-radius:8px;padding:12px;overflow-x:auto}
+  .pissarra>div{margin:0 0 10px;white-space:nowrap}.pissarra>.text{white-space:normal;line-height:1.7}
+  .pissarra svg{width:min(100%,400px);height:auto;display:block;margin:auto}
+  .pissarra .corba{stroke:#9a5b16;stroke-width:2.4;fill:none}.pissarra .zona{fill:#9a5b16;fill-opacity:.18}.pissarra .eix{stroke:#94a3b8;stroke-width:1.2}
+  .pissarra .discontinua{stroke:#64748b;stroke-width:1.2;stroke-dasharray:4 3}.pissarra .punt{fill:#334155}.pissarra .recta{stroke:#334155;stroke-width:1.6}
+  .pissarra svg text{font:16px var(--serif);fill:#1e293b}.pissarra svg .petit{font:12px var(--mono);fill:#475569}.pissarra svg .cat,.pissarra svg .nom{fill:#9a5b16;font-weight:700}
+  .pissarra [data-marca]{background:#d8cdf0;color:inherit;border-radius:3px}.pissarra [data-marca=mes],.pissarra [data-marca=condicio]{background:#bfe9da}.pissarra [data-marca=tria],.pissarra [data-marca=objectiu]{background:#f7e3a0}.pissarra [data-marca=menys]{background:#f3c5c5}
   #cap{margin:32px 0;color:var(--fluix)}
   main{padding-bottom:64px}
   </style>
@@ -150,19 +158,34 @@ function canvia(k,s,camp){
   desa('canvis/'+k,canvis.has(k)?{original:D.frases[k].s,nou:s,vegades:D.frases[k].n,estat:'pendent',quan:new Date().toISOString()}:null);
 }
 
+/* ── La pissarra d'un pas (només als procediments): es dibuixa quan s'obre ── */
+function pissarra(files){
+  const d=nou('details'),b=nou('div','pissarra');d.append(nou('summary','','Pissarra d’aquest pas'),b);
+  d.addEventListener('toggle',()=>{
+    if(!d.open||b.firstChild)return;
+    const tex=t=>window.katex?katex.renderToString(t,{throwOnError:false,trust:true,strict:'ignore'}):T.esc(t);
+    for(const i of files){const t=D.files[i],f=nou('div',t[0]==='<'?'figura':t[0]==='§'?'text':'');
+      f.innerHTML=t[0]==='<'?t:t[0]==='§'?t.slice(1).replace(/\{\{[^|}]*\|([^|}]*)\|(.*?)\}\}/g,'\u0001$1\u0002$2\u0003').split(/(\$[^$]+\$)/).map((x,j)=>j%2?tex(x.slice(1,-1)):T.esc(x)).join('').replace(/\u0001(\w*)\u0002/g,(_,m)=>m?`<span data-marca="${m}">`:'<span>').replace(/\u0003/g,'</span>').replace(/\n/g,'<br>'):tex(t);
+      b.append(f)}
+  });
+  return d;
+}
+
 /* ── La llista ── */
 for(const e of D.exercicis){
   const s=nou('section');s.id=e.id;
-  const ref=nou('p','ref',e.id+' · '+e.ref+' · '),a=nou('a','','exercici oficial');a.href='https://pau.step-quiz.net/ccss/#/'+e.id;ref.append(a);
+  const ref=nou('p','ref',(e.url?'':e.id+' · ')+e.ref+' · '),a=nou('a','',e.url?'obre’l a la web':'exercici oficial');a.href=e.url||'https://pau.step-quiz.net/ccss/#/'+e.id;ref.append(a);
   s.append(nou('h2','',e.titol),ref);
   const parts=e.parts.map((p,i)=>{
     const enun=nou('div','enun'),pista=nou('div','pista');enun.innerHTML=p.enun;
-    pista.append(nou('h3','','Pista'+(p.nom?' '+p.nom:'')));
+    pista.append(nou('h3','',p.titol||'Pista'+(p.nom?' '+p.nom:'')));
+    if(p.files)enun.append(pissarra(p.files));
     p.linies.forEach(([k,item,par],j)=>{
+      if(!D.frases[k]){const x=nou('p','fixa');x.innerHTML=T.html(T.tok(k));pista.append(x);return}      // ja surt en un altre lloc: només per al context
       const f=nou('div','frase'+(item?' it':'')+(item===1?' pic':'')+(par?' par':'')),camp=nou('div','camp'),meta=nou('div','meta'),n=D.frases[k].n;
-      camp.contentEditable='true';camp.spellcheck=true;camp.setAttribute('role','textbox');camp.setAttribute('aria-label',`Frase ${j+1} de la pista ${p.nom||i+1} de ${e.id}`);camp.enterKeyHint='done';
+      camp.contentEditable='true';camp.spellcheck=true;camp.setAttribute('role','textbox');camp.setAttribute('aria-label',`Frase ${j+1} de ${p.titol||'la pista '+(p.nom||i+1)} de ${e.id}`);camp.enterKeyHint='done';
       const marca=nou('b','','canviada'),nPar=nou('span');meta.append(marca,nPar);
-      if(n>1)meta.append(nou('span','',`surt en ${n} pistes: es canvia a totes`));
+      if(n>1)meta.append(nou('span','',D.repetida?D.repetida.replace('#',n):`surt en ${n} pistes: es canvia a totes`));
       const orig=nou('div','orig'),t=nou('span'),b=nou('button','','Torna a l’original');b.type='button';
       t.innerHTML='Original: '+T.html(T.tok(D.frases[k].s));orig.append(t,b);
       b.addEventListener('click',()=>{tancaFormula();canvia(k,D.frases[k].s);camp.focus()});
@@ -176,7 +199,7 @@ for(const e of D.exercicis){
       (llocs[k]||(llocs[k]=[])).push({f,camp,marca,par:nPar,orig,nota});
     });
     s.append(enun,pista);
-    return {enun,pista,claus:p.linies.map(l=>l[0])};
+    return {enun,pista,claus:p.linies.map(l=>l[0]).filter(k=>D.frases[k])};
   });
   const l=nou('label','c','Comentari sobre aquest exercici (opcional)'),c=nou('textarea'),nota=nou('div','nota');nota.hidden=true;
   c.id='c-'+e.id;c.rows=2;l.htmlFor=c.id;

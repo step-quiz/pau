@@ -68,6 +68,7 @@ Rules: `../pistes/ESTIL.md` (binding). CCSS specifics:
 
 - **Shared** (15): they stay in `../procediments/` and are linked with the hash `#ccss`. `motor.js` then points «← Repàs PAU» to `../ccss/index.html`; the hash survives address rewrites.
 - **Own** (`ccss/procediments/`): same engine, scripts loaded from `../../procediments/`; `../index.html` is already the CCSS home. The ones with `?p=<id>` have fixed problems (`Dades.problemesFixos`): invented statements, never the numbers of an exam, with the marked phrases written as `[id:phrase]`.
+- **Captions:** David reviews them on an artifact built by `procediments/frases.js` (`pistes/editor/EDITOR-FRASES-PISTES.md`, §7).
 - **Checker** (`ccss/proves/comprova-procediments.js`): one section per page, with its own model read from the statement by hand. A new problem needs its row in that model (`MODEL_…`), or the checker fails.
 
 | Page | Content |

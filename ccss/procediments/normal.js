@@ -253,7 +253,7 @@ function passos(v) {
   g.files[FILA.ambZ] = ambZ;
   g.afegeix(`Escriu la mateixa probabilitat amb $Z$: canvia ${extrems.length === 1 ? `$${A || B}$ per $${ZA || ZB}$` : 'cada extrem pel seu valor tipificat'}.`,
     {cursor: {arrossega: 'Uv', fins: ZA ? 'Wa' : 'Wb'}});
-  const zona = {mig: 'és la del mig', cua: `és la cua de la ${c.costat}`, migcua: `és tota la campana menys la cua de la ${c.costat === 'esquerra' ? 'dreta' : 'esquerra'}`}[c.tipus];
+  const zona = {mig: 'és la del mig', cua: `és la cua de ${c.costat === 'esquerra' ? 'l\'esquerra' : 'la dreta'}`, migcua: `és tota la campana menys la cua de ${c.costat === 'esquerra' ? 'la dreta' : 'l\'esquerra'}`}[c.tipus];
   g.files[FILA.dibuix] = campana(p);
   g.afegeix(`Dibuixa la campana i pinta la zona que et demanen: ${zona}.`);
 
