@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pistes de CCSS, frase per frase</title>
+<meta name="claude:search" content="Revisió de les pistes de la PAU de Matemàtiques Aplicades a les Ciències Socials, lot __LOT__: __NOM__. Sota de cada enunciat hi ha la pista en un requadre blau, i cada frase és un camp que es pot editar, amb les fórmules dibuixades. Les frases canviades es marquen, ensenyen l’original i es desen soles. Té un comptador, el filtre «Només les canviades» i un comentari per exercici.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --fons:light-dark(#ffffff,#12161d);--tinta:light-dark(#1b2330,#e9e6df);--fluix:light-dark(#566072,#a8b0bd);--ratlla:light-dark(#d5d9e0,#343d4b);
+ --cap:#1e293b;--blau:light-dark(#0046a0,#9cc2ff);--pista:light-dark(#e6effb,#17253b);--canvi:light-dark(#8a5a00,#f0c069);--canvifons:light-dark(#fff4d6,#2f2712);--no:light-dark(#b3261e,#ff9d94);
+ --serif:'Libre Baskerville',Georgia,serif;--mono:'Source Code Pro',ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fons);color:var(--tinta);font:16px/1.65 var(--serif);overflow-x:clip}
+a{color:var(--blau)}
+code{font:.88em var(--mono);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+[hidden]{display:none!important}
+.ample{max-width:820px;margin:0 auto;padding-inline:18px}
+html{scroll-padding-top:84px}
+button{font:15px/1.2 var(--serif);color:var(--tinta);background:var(--fons);border:1.5px solid var(--ratlla);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--tinta)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--cap);color:#fff;padding-block:32px 26px}
+h1{margin:0 0 14px;font-size:clamp(28px,6vw,40px);line-height:1.12;text-wrap:balance}
+header p,header li{max-width:64ch;color:#dfe5ee}
+header p{margin:0 0 12px}
+header ul{margin:0;padding-left:20px}
+header li{margin:0 0 6px}
+header code{color:#fff}
+.barra{position:sticky;top:0;z-index:3;background:var(--fons);border-bottom:1px solid var(--ratlla)}
+.barra .ample{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding-block:6px}
+#compta{font:600 15px/1.3 var(--mono)}
+#estat{font:13px/1.3 var(--mono);color:var(--fluix);flex:1 1 90px}
+.barra label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.barra input{width:20px;height:20px;accent-color:var(--blau)}
+@media(max-width:480px){#estat{order:3;flex-basis:100%;padding-bottom:4px}.barra .ample{justify-content:space-between}}
+#avis{margin:20px 0 0;padding:14px 18px;border:2px solid var(--no);border-radius:8px;font-size:15px}
+#avis button{margin-top:10px}
+#index{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
+#index a{font:600 14px/1 var(--mono);display:flex;align-items:center;min-height:44px;padding:0 12px;border:1.5px solid var(--ratlla);border-radius:8px;text-decoration:none}
+#index a.amb{border-color:var(--canvi);background:var(--canvifons);color:var(--canvi)}
+</style>
+<header><div class="ample">
+  <h1>Pistes de CCSS, frase per frase</h1>
+  <p>Lot __LOT__ de __DE__: __NOM__. Són __EXERCICIS__ exercicis i __FRASES__ frases.</p>
+  <ul>
+    <li>Toca una frase per canviar-la. Si no la toques, la dono per bona.</li>
+    <li>Toca una fórmula per canviar-ne el LaTeX. Per afegir-ne una, escriu-la entre dos signes <code>$</code>.</li>
+    <li>Tot es desa sol. Quan acabis, torna al xat i escriu «Revisa artifact».</li>
+  </ul>
+</div></header>
+<div class="barra" role="region" aria-label="Estat de la revisió"><div class="ample">
+  <span id="compta" aria-live="polite">0 frases canviades</span>
+  <span id="estat" role="status">Obrint el que hi ha desat…</span>
+  <label for="filtre"><input type="checkbox" id="filtre"> Només les canviades</label>
+</div></div>
+<main class="ample">
+  <div id="avis" role="alert" hidden></div>
+  <nav id="index" aria-label="Exercicis"></nav>
+  <style>
+  section{margin:44px 0 0;padding-top:26px;border-top:3px solid var(--blau)}
+  h2{font-size:21px;line-height:1.3;margin:0 0 2px;text-wrap:balance}
+  .ref{font:14px/1.5 var(--mono);color:var(--fluix);margin:0 0 16px}
+  .enun{font-size:15px;line-height:1.6;margin:22px 0 12px}
+  .enun p,.enun ul,.enun ol{margin:0 0 10px}
+  .enun ul,.enun ol{padding-left:22px}
+  .enun .centre{text-align:center;margin:0 0 10px}
+  .enun table{border-collapse:collapse;margin:0 auto 10px;font-size:14px}
+  .enun td{border:1px solid var(--ratlla);padding:4px 8px}
+  .enun .punts{color:var(--fluix);white-space:nowrap}
+  .enun .m,.enun .D{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+  .enun .D{display:block}
+  summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blau)}
+  summary::before{content:'▸';margin-right:8px}details[open] summary::before{content:'▾'}
+  .pista{background:var(--pista);border-radius:12px;padding:12px 12px 14px;margin:0 0 8px}
+  .pista h3{margin:0 0 8px;font-size:16px;color:var(--blau)}
+  .frase{margin:0 0 8px}
+  .frase.par{margin-top:20px}
+  .frase.it{margin-left:22px;position:relative}
+  .frase.pic::before{content:'•';position:absolute;left:-16px;top:9px;color:var(--blau)}
+  .camp{background:var(--fons);border:1.5px solid transparent;border-radius:8px;padding:8px 12px;min-height:44px;overflow-wrap:anywhere;cursor:text}
+  .camp:hover{border-color:var(--ratlla)}
+  .camp:focus{outline:none;border-color:var(--blau)}
+  .canviada .camp{background:var(--canvifons);border-color:var(--canvi)}
+  .camp:empty::before{content:'(frase esborrada)';color:var(--fluix)}
+  .a{cursor:pointer}
+  .camp .a.m,.camp .a.D{border-radius:4px;padding:1px 2px}
+  .camp .a.m:hover,.camp .a.D:hover,.camp .a.act{background:var(--pista)}
+  .a.D{display:block;overflow-x:auto;overflow-y:hidden}
+  .katex-display{margin:.5em 0}
+  .meta{display:flex;flex-wrap:wrap;gap:0 14px;font:13px/1.5 var(--mono);color:var(--fluix);padding:3px 12px 0}
+  .meta b{color:var(--canvi);font-weight:600}
+  .orig{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 12px 6px;font-size:15px;line-height:1.55;color:var(--fluix)}
+  .orig>span{flex:1 1 260px}
+  .fedit{margin:6px 0 4px;padding:12px;background:var(--fons);border:1.5px solid var(--blau);border-radius:8px}
+  .fedit label,label.c{display:block;font-size:14px;color:var(--fluix);margin-bottom:4px}
+  .fedit textarea{font-family:var(--mono)}
+  .fedit p{margin:4px 0 0;font-size:14px;color:var(--no);min-height:22px}
+  .fedit div{display:flex;flex-wrap:wrap;gap:8px}
+  label.c{margin-top:16px}
+  textarea{display:block;width:100%;min-height:48px;resize:vertical;font:16px/1.5 var(--serif);color:var(--tinta);background:var(--fons);border:1.5px solid var(--ratlla);border-radius:8px;padding:10px 12px}
+  .nota{margin:8px 0;padding:8px 12px;border-radius:8px;background:light-dark(#e3f4e8,#15301f);font-size:15px}
+  .nota b{margin-right:6px}
+  #cap{margin:32px 0;color:var(--fluix)}
+  main{padding-bottom:64px}
+  </style>
+  <div id="llista"></div>
+  <p id="cap" hidden>Encara no has canviat cap frase.</p>
+</main>
+<script id="dades" type="application/json">__DADES__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>/*__CORE__*/</script>
+<script>
+{
+/* Dades (les escriu frases.js): exercicis → parts → linies [clau, 0 text · 1 comença un punt de llista · 2 el continua, paràgraf nou]
+   i frases {clau: {s: LaTeX original, n: a quantes pistes surt}}. Dues frases iguals tenen la mateixa clau: es canvien alhora. */
+const T=TexCore,D=JSON.parse(document.getElementById('dades').textContent),$=id=>document.getElementById(id);
+const nou=(e,c,t)=>{const x=document.createElement(e);if(c)x.className=c;if(t!=null)x.textContent=t;return x};
+const canvis=new Map(),coment={},llocs={},notes={},exs={};               // canvis: clau → text nou; llocs: clau → els camps on surt
+const actual=k=>canvis.has(k)?canvis.get(k):D.frases[k].s;
+
+/* ── Frases ── */
+function plana(ts){return ts.map(t=>t.t==='txt'?t.v:t.t==='m'?'¤':t.t==='D'?' ¤ ':t.t==='wrap'?plana(t.kids):t.src==='~'?' ':'').join('')}
+const paraules=s=>(plana(T.tok(s)).match(/\S*[\p{L}\p{N}¤]\S*/gu)||[]).length;
+function omple(camp,s){
+  camp.innerHTML=T.html(T.tok(s));                                        // T.html escapa el text
+  for(const a of camp.querySelectorAll('.a.m,.a.D')){a.tabIndex=0;a.setAttribute('role','button');a.title='Canvia la fórmula'}
+}
+function pinta(k,sense){
+  const s=actual(k),c=canvis.has(k),p=paraules(s);
+  for(const l of llocs[k]){
+    if(l.camp!==sense)omple(l.camp,s);
+    l.f.classList.toggle('canviada',c);l.marca.hidden=!c;l.orig.hidden=!c;
+    l.par.textContent=p+(p===1?' paraula':' paraules');
+  }
+  compta();
+}
+function canvia(k,s,camp){
+  s=s.trim();
+  if(s===D.frases[k].s)canvis.delete(k);else canvis.set(k,s);
+  pinta(k,camp);
+  desa('canvis/'+k,canvis.has(k)?{original:D.frases[k].s,nou:s,vegades:D.frases[k].n,estat:'pendent',quan:new Date().toISOString()}:null);
+}
+
+/* ── La llista ── */
+for(const e of D.exercicis){
+  const s=nou('section');s.id=e.id;
+  const ref=nou('p','ref',e.id+' · '+e.ref+' · '),a=nou('a','','exercici oficial');a.href='https://pau.step-quiz.net/ccss/#/'+e.id;ref.append(a);
+  s.append(nou('h2','',e.titol),ref);
+  const parts=e.parts.map((p,i)=>{
+    const enun=nou('div','enun'),pista=nou('div','pista');enun.innerHTML=p.enun;
+    pista.append(nou('h3','','Pista'+(p.nom?' '+p.nom:'')));
+    p.linies.forEach(([k,item,par],j)=>{
+      const f=nou('div','frase'+(item?' it':'')+(item===1?' pic':'')+(par?' par':'')),camp=nou('div','camp'),meta=nou('div','meta'),n=D.frases[k].n;
+      camp.contentEditable='true';camp.spellcheck=true;camp.setAttribute('role','textbox');camp.setAttribute('aria-label',`Frase ${j+1} de la pista ${p.nom||i+1} de ${e.id}`);camp.enterKeyHint='done';
+      const marca=nou('b','','canviada'),nPar=nou('span');meta.append(marca,nPar);
+      if(n>1)meta.append(nou('span','',`surt en ${n} pistes: es canvia a totes`));
+      const orig=nou('div','orig'),t=nou('span'),b=nou('button','','Torna a l’original');b.type='button';
+      t.innerHTML='Original: '+T.html(T.tok(D.frases[k].s));orig.append(t,b);
+      b.addEventListener('click',()=>{tancaFormula();canvia(k,D.frases[k].s);camp.focus()});
+      const nota=nou('div','nota');nota.hidden=true;
+      f.append(camp,meta,orig,nota);pista.append(f);
+      camp.addEventListener('input',()=>canvia(k,T.ser(camp),camp));
+      camp.addEventListener('keydown',ev=>{const x=ev.target.closest('.a.m,.a.D');if(ev.key==='Enter'){ev.preventDefault();if(x)obreFormula(k,camp,x);else camp.blur()}});
+      camp.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' '))});
+      camp.addEventListener('click',ev=>{const x=ev.target.closest('.a.m,.a.D');if(x)obreFormula(k,camp,x);else tancaFormula()});
+      camp.addEventListener('blur',()=>{if(/\$/.test(camp.textContent.replace(/\\\$/g,''))&&!camp.contains(formula.atom))omple(camp,actual(k))});   // «$x$» escrit a mà passa a ser una fórmula
+      (llocs[k]||(llocs[k]=[])).push({f,camp,marca,par:nPar,orig,nota});
+    });
+    s.append(enun,pista);
+    return {enun,pista,claus:p.linies.map(l=>l[0])};
+  });
+  const l=nou('label','c','Comentari sobre aquest exercici (opcional)'),c=nou('textarea'),nota=nou('div','nota');nota.hidden=true;
+  c.id='c-'+e.id;c.rows=2;l.htmlFor=c.id;
+  c.addEventListener('input',()=>{coment[e.id]=c.value;desa('comentaris/'+e.id,c.value.trim()?{text:c.value,quan:new Date().toISOString()}:null)});
+  s.append(l,c,nota);$('llista').append(s);
+  const enllac=nou('a','',e.id);enllac.href='#'+e.id;$('index').append(enllac);
+  exs[e.id]={s,parts,c,nota,enllac};
+}
+for(const x of document.querySelectorAll('[data-tex]'))x.innerHTML=T.kx(x.dataset.tex,x.className==='D');
+
+/* ── Fórmules: el LaTeX s'escriu en un quadre a sota de la frase, i la fórmula canvia a l'instant ── */
+const formula={atom:null},fe=nou('div','fedit');
+{
+  const l=nou('label','','LaTeX de la fórmula'),t=nou('textarea'),err=nou('p'),bs=nou('div'),ok=nou('button','','Fet'),del=nou('button','','Esborra la fórmula');
+  t.id='ftex';t.rows=1;t.spellcheck=false;t.autocapitalize='off';t.setAttribute('autocorrect','off');l.htmlFor='ftex';err.setAttribute('role','alert');ok.type=del.type='button';
+  bs.append(ok,del);fe.append(l,t,err,bs);
+  Object.assign(formula,{t,err});
+  t.addEventListener('input',()=>{
+    const {k,camp,atom}=formula,tex=t.value.trim(),d=atom.classList.contains('D');
+    err.textContent='';
+    if(!tex)return;
+    if(/(^|[^\\])\$/.test(tex)){err.textContent='Escriu la fórmula sense els signes $.';return}
+    if(window.katex)try{katex.renderToString(T.prep(tex),{displayMode:d,throwOnError:true,macros:{...T.MACROS},strict:'ignore'})}
+      catch(e){err.textContent='Aquest LaTeX encara no és correcte: '+e.message.replace(/^KaTeX parse error: /,'');return}
+    atom.dataset.src=d?'\\[\n'+tex+'\n\\]':'$'+tex+'$';atom.innerHTML=T.kx(tex,d);
+    canvia(k,T.ser(camp),camp);
+  });
+  t.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();const a=formula.atom;tancaFormula();a.focus()}});
+  ok.addEventListener('click',()=>{const a=formula.atom;tancaFormula();a.focus({preventScroll:true})});
+  del.addEventListener('click',()=>{const {k,camp,atom}=formula;tancaFormula();atom.remove();canvia(k,T.ser(camp),camp);camp.focus()});
+}
+function obreFormula(k,camp,atom){
+  tancaFormula();
+  Object.assign(formula,{k,camp,atom});atom.classList.add('act');
+  const x=T.tok(atom.dataset.src).find(t=>t.t==='m'||t.t==='D');
+  formula.t.value=x.tex.trim();formula.err.textContent='';camp.after(fe);formula.t.focus();
+}
+function tancaFormula(){if(formula.atom)formula.atom.classList.remove('act');formula.atom=null;fe.remove()}
+
+/* ── Comptador i filtre (s'aplica quan es marca, i no mentre s'escriu) ── */
+function compta(){
+  const n=canvis.size;
+  $('compta').textContent=n+(n===1?' frase canviada':' frases canviades');
+  for(const e of D.exercicis)exs[e.id].enllac.classList.toggle('amb',exs[e.id].parts.some(p=>p.claus.some(k=>canvis.has(k))));
+}
+function filtra(){
+  const f=$('filtre').checked;let visibles=0;
+  tancaFormula();
+  for(const k in llocs)for(const l of llocs[k])l.f.hidden=f&&!canvis.has(k);
+  for(const id in exs){
+    const e=exs[id];let hiHa=!!(coment[id]||'').trim();
+    for(const p of e.parts){const c=p.claus.some(k=>canvis.has(k));p.pista.hidden=f&&!c;p.enun.hidden=f;hiHa=hiHa||c}
+    e.s.hidden=f&&!hiHa;visibles+=hiHa;
+  }
+  $('index').hidden=f;$('cap').hidden=!f||visibles>0;
+}
+$('filtre').addEventListener('change',filtra);
+
+/* ── Desar: un document per frase canviada (canvis/<clau>) i per comentari (comentaris/<id>); mai dues escriptures alhora del mateix ── */
+let bd=null;
+const cua={},hora=()=>new Date().toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'});
+const pendents=()=>Object.values(cua).some(q=>q.pendent||q.escrivint);
+function desa(cami,dades){
+  const q=cua[cami]||(cua[cami]={});
+  q.dades=dades;q.pendent=true;
+  if(!bd){$('estat').textContent='Sense desar';return}
+  $('estat').textContent='Desant…';clearTimeout(q.t);
+  if(!q.escrivint)q.t=setTimeout(()=>escriu(cami),700);
+}
+async function escriu(cami){
+  const q=cua[cami];q.escrivint=true;q.pendent=false;
+  let espera=300;
+  try{
+    const d=bd.doc(cami);
+    if(q.dades)await d.set(q.dades);else await d.delete();
+    q.errors=0;
+  }catch(e){
+    q.errors=(q.errors||0)+1;espera=2000*q.errors;
+    if(q.errors<4)q.pendent=true;else{$('estat').textContent='No s’ha pogut desar';avisa()}
+  }
+  q.escrivint=false;
+  if(q.pendent)q.t=setTimeout(()=>escriu(cami),espera);
+  else if(!q.errors&&!pendents())$('estat').textContent='Desat a les '+hora();
+}
+addEventListener('visibilitychange',()=>{if(document.hidden&&bd)for(const c in cua){const q=cua[c];if(q.pendent&&!q.escrivint){clearTimeout(q.t);escriu(c)}}});
+
+/* ── Si no es pot desar, s'avisa abans de començar, i es diu com enviar els canvis ── */
+function avisa(){
+  const a=$('avis');if(!a.hidden)return;
+  a.append(nou('b','','Aquí no es poden desar els canvis.'),nou('div','','Si canvies alguna frase, abans de tancar la pàgina prem aquest botó i enganxa el text al xat.'));
+  const b=nou('button','','Copia tots els canvis');b.type='button';
+  b.addEventListener('click',async()=>{
+    const t=[...canvis].map(([k,s])=>`${k}\n− ${D.frases[k].s}\n+ ${s||'(esborrada)'}`).concat(Object.entries(coment).filter(c=>c[1].trim()).map(([id,c])=>`${id}, comentari: ${c}`)).join('\n\n')||'Cap canvi.';
+    try{await navigator.clipboard.writeText(t);b.textContent='Copiat. Enganxa-ho al xat.'}catch(e){const x=nou('textarea');x.value=t;x.rows=8;a.append(x);x.select()}
+  });
+  a.append(b);a.hidden=false;
+}
+
+/* ── Arrencada: el que hi ha desat, i les respostes de Claude (de_claude/<clau d'una frase o id d'un exercici>) ── */
+for(const k in llocs)pinta(k);
+(async()=>{
+  const temps=setTimeout(()=>{if(!bd)avisa()},15000);
+  try{bd=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){bd=null}
+  clearTimeout(temps);
+  if(!bd){$('estat').textContent='Sense desar';avisa();return}
+  $('avis').hidden=true;$('avis').textContent='';
+  const lliure=c=>!cua[c]||!(cua[c].pendent||cua[c].escrivint);           // el que s'està escrivint aquí mana sobre el que arriba
+  const falla=()=>{$('estat').textContent='No s’ha pogut llegir el que hi ha desat';avisa()};
+  let llest=false;
+  bd.collection('canvis').onSnapshot(s=>{
+    const desats=new Map(s.docs.map(d=>[d.id,d.data()]));
+    for(const k in llocs){
+      if(!lliure('canvis/'+k)||llocs[k].some(l=>l.camp===document.activeElement||l.camp.contains(formula.atom)))continue;
+      const v=desats.get(k),t=v&&v.original===D.frases[k].s?String(v.nou):undefined;   // d'una versió anterior de la frase: ja aplicat
+      if(t===canvis.get(k))continue;
+      if(t===undefined)canvis.delete(k);else canvis.set(k,t);
+      pinta(k);
+    }
+    if(!llest){llest=true;$('estat').textContent=pendents()?'Desant…':'Es desa sol'}
+  },falla);
+  bd.collection('comentaris').onSnapshot(s=>{
+    const desats=new Map(s.docs.map(d=>[d.id,d.data()]));
+    for(const id in exs)if(lliure('comentaris/'+id)&&document.activeElement!==exs[id].c){coment[id]=String((desats.get(id)||{}).text||'');exs[id].c.value=coment[id]}
+  },falla);
+  bd.collection('de_claude').onSnapshot(s=>{
+    const n=new Map(s.docs.map(d=>[d.id,d.data()]));
+    const posa=(el,v)=>{el.textContent='';el.hidden=!(v&&v.text);if(!el.hidden)el.append(nou('b','','Claude:'),document.createTextNode(String(v.text)))};
+    for(const k in llocs)posa(llocs[k][0].nota,n.get(k));
+    for(const id in exs)posa(exs[id].nota,n.get(id));
+  },falla);
+  for(const c in cua)if(cua[c].pendent)desa(c,cua[c].dades);               // el que s'ha escrit abans que la base de dades respongués
+})();
+}
+</script>
+</body>
+</html>

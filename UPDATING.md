@@ -30,7 +30,8 @@ A static website, published with Cloudflare Pages at `https://pau.step-quiz.net`
 ### Repository layout
 
 ```
-index.html                 the whole web app; the exercise list is the JS object EXERS
+index.html                 page shell only (header, footer, scripts); no data, no logic
+exercicis.js               CATEGORIES, EXERS (the exercise list), DEMOS and WEB (the object given to the app)
 config.js                  OPTATIUS (optional exercises), VIDEOS (YouTube IDs) and ETIQUETES (search-box tags)
 data/                      <id>-e.pdf, <id>-p.pdf, <id>-s.pdf for every exercise
 pistes/src/<id>.tex        LaTeX source of each hint
@@ -42,11 +43,13 @@ pistes/README.md           how David edits a hint by hand
 .devcontainer/install-latex.sh   installs TeX Live + poppler + qpdf (idempotent)
 .github/workflows/pistes.yml     on push to main touching pistes/src/**: rebuild all hints, commit changed PDFs
 .github/workflows/unzip-upload.yml  extracts ZIPs uploaded to _uploads/
+.github/workflows/proves.yml     runs the tests on push to main and after a ZIP; browser tests once a week
 .claude/hooks/session-start.sh   installs TeX Live in Claude Code cloud sessions
 .vscode/tasks.json         VS Code tasks: build the open hint / all hints
 pistes/editor/             the «Editor de pistes PAU» artifact: generator, template and docs
 procediments/              animated step-by-step procedures (shared engine + one page per procedure); see procediments/README.md
-ccss/, comu/               the CCSS twin site and the web app it uses; see ccss/README.md
+comu/                      the web app of both sites (repas.js, repas.css), its tests (comu/proves/) and the PDF cropping tool (comu/eines/retalls.py)
+ccss/                      the CCSS twin site; see ccss/README.md
 CLAUDE.md                  short project rules (Catalan)
 ```
 
@@ -54,7 +57,7 @@ CLAUDE.md                  short project rules (Catalan)
 
 1. **Never modify the content of `-e.pdf` or `-s.pdf`.** They are crops (page selection, plus at most a MediaBox/CropBox crop) of the official PDFs. Removing the blank answer-space page that follows a statement is allowed and preferred; David approved this.
 2. **Never edit a `-p.pdf` directly.** Edit `pistes/src/<id>.tex` and run `python3 pistes/build.py <id>`.
-3. **`EXERS` in `index.html` must match `data/` exactly.** Every id needs all three PDFs, and every PDF trio needs an `EXERS` entry.
+3. **`EXERS` in `exercicis.js` must match `data/` exactly.** Every id needs all three PDFs, and every PDF trio needs an `EXERS` entry.
 4. **Every hint fits on one page** and compiles without the warning `línia massa llarga`.
 5. **The build is deterministic** (fixed `SOURCE_DATE_EPOCH`). With the same TeX Live version, recompiling an unchanged `.tex` gives a byte-identical PDF, so `git status` shows only the hints that really changed. Another version changes the bytes of every PDF, although they look the same: in that case, commit only the hints you edited.
 
@@ -96,17 +99,17 @@ Examples: `ana-27j-q1`, `alg-27j-q2`, `pro-27j-q3`, `ana-27j-q4a`, `geo-27j-q4b`
 
 **Split exercise.** If an exercise mixes topics (for example probability in a) and b), analysis in c)), it may be split into two ids. Precedent: `pro-25s-q3ab` + `ana-25s-q3c`; both share the same `-e`/`-s` crop and each has its own hint. 2026 instead kept mixed exercises whole under the dominant topic (`pro-26j-q3` has a Bolzano part 3.3). **Ask David** which he prefers.
 
-### EXERS entry (in `index.html`)
+### EXERS entry (in `exercicis.js`)
 
 `EXERS` has four arrays: `algebra`, `geometria`, `analisi`, `probabilitat`. Add entries in chronological order (year, then June, June S5, September), next to the existing 2026 lines:
 
 ```js
-  {id:'ana-27j-q1',   any:'2027', conv:'Juny',        ref:'q1',   titol:'f(x)=…: monotonia, asímptotes i recta tangent'},
+    {id:'ana-27j-q1',   any:'2027', conv:'Juny',        ref:'q1',   titol:'f(x)=…: monotonia, asímptotes i recta tangent'},
 ```
 
 - `ref` is the `q…` part of the id.
 - `titol` is a short Catalan title describing the content (see existing lines for tone and length; Unicode maths symbols are fine: ², ℝ, π, λ, ≠).
-- The year range and the counters in the menu are computed automatically from `EXERS`. No other place in `index.html` needs editing for exercises (the separate `DEMOS` object lists the step-by-step procedures of `procediments/`).
+- The year range and the counters in the menu are computed automatically from `EXERS`. `index.html` is never edited for exercises. The separate `DEMOS` object lists the step-by-step procedures of `procediments/`.
 
 ---
 
@@ -154,6 +157,12 @@ def crop(src, dst, pages, boxes=None):
 
 crop('exam.pdf',  'data/ana-27j-q1-e.pdf', [2])
 crop('pauta.pdf', 'data/ana-27j-q1-s.pdf', [0, 1])
+```
+
+**Then remove the blank space** (answer space, correction grid, page number, side margins). It only changes the page boxes, prints how many files it changed and is safe to repeat:
+
+```bash
+python3 comu/eines/retalls.py data/*-27j-*-[es].pdf
 ```
 
 **Verify every crop visually**: `pdftoppm -r 70 -png data/<id>-e.pdf /tmp/x`, then look at the PNGs. Check that nothing is cut (figures, the point values `[x punts]`, the last line) and that nothing from the neighbouring exercise is included. In 2026 several earlier crops had to be redone for exactly these reasons.
@@ -222,10 +231,10 @@ python3 pistes/build.py --png /tmp/png ana-27j-q1 alg-27j-q2 ...
 
 ## 6. Other files to update
 
-1. **`index.html`**: one `EXERS` entry per new id (§2).
+1. **`exercicis.js`**: one `EXERS` entry per new id (§2).
 2. **`pistes/REVISIO.md`**: one row per new hint in the right category table, with lot `—` or a new lot code, origin like `2027 juny S1 Ex 1`, `Font = IA`, `Autor = IA`, `Estat = pendent`, notes `pista nova (juny 2027)`. Update the total in the first line («Seguiment de la revisió de les N pistes»).
 3. **`CLAUDE.md`**: update the exercise count («amb N exercicis de PAU»).
-4. **`config.js`**: `VIDEOS` maps ids to YouTube video IDs. David collects them from the channel «Matemàtiques amb Bogdan» (youtube.com/@matematiquesambbogdan394). **Never guess or reconstruct a video ID**: ask David to paste the URLs as text and copy them exactly (2026 lesson). `OPTATIUS` lists optional exercises; touch it only if David asks. `ETIQUETES` feeds the search box on the home page (it already searches title, year, session and id, and tolerates typos):  add an entry `id: {nota, mots}` for every new exercise that uses a topic its statement does not name. Official statements almost never say «Bolzano» («Justifiqueu que té una solució a l'interval…»); the official solution (`-s.pdf`) does, so `grep -il bolzano` on the text of the new `-s.pdf` files finds them. `nota` is shown under the title (e.g. «Teorema de Bolzano · apartat a)»); `mots` is searched only.
+4. **`config.js`**: `VIDEOS` maps ids to YouTube video IDs. David collects them from the channel «Matemàtiques amb Bogdan» (youtube.com/@matematiquesambbogdan394). **Never guess or reconstruct a video ID**: ask David to paste the URLs as text and copy them exactly (2026 lesson). `OPTATIUS` lists optional exercises; touch it only if David asks. `ETIQUETES` feeds the search box on the home page (it already searches title, year, session and id, and tolerates typos): add an entry `id: {nota, mots}` for **every** new exercise (`comprova-web.js` fails without it). `nota` names the topic of each part, because the statements almost never do (the official solution, `-s.pdf`, does: `grep -i bolzano` on its text); `mots` are extra words that are only searched. Copy the wording of the existing entries.
 5. **Do not touch** `-e`/`-s` of old exams, `pista.sty` or `build.py` unless needed.
 
 ---
@@ -246,7 +255,7 @@ Interpretation conventions learned in 2026:
 ### Option A: you have push access (cloud session)
 
 1. Work on a branch, never directly on `main`. Compile the hints yourself before committing: the Action only runs on `main`.
-2. Commit the new `data/*.pdf`, `pistes/src/*.tex`, `index.html`, `REVISIO.md`, `CLAUDE.md` and `config.js`, with a Catalan commit message.
+2. Commit the new `data/*.pdf`, `pistes/src/*.tex`, `exercicis.js`, `REVISIO.md`, `CLAUDE.md` and `config.js`, with a Catalan commit message.
 3. When David says so, open a PR and merge it (merge commit). Then check that the workflow *Compila les pistes* succeeded and that Cloudflare Pages has published the change (reload `https://pau.step-quiz.net`). *Compila les pistes* should not create a new commit: if it does, your local PDFs were not up to date.
 
 ### Option B: David uploads a ZIP
@@ -260,13 +269,14 @@ data/ana-27j-q1-s.pdf
 …
 pistes/src/ana-27j-q1.tex
 …
-index.html
+exercicis.js
+config.js
 pistes/REVISIO.md
 CLAUDE.md
 ```
 
 ```bash
-cd <repo> && zip -r /path/pau-2027-juny.zip data/*-27j* pistes/src/*-27j*.tex index.html pistes/REVISIO.md CLAUDE.md
+cd <repo> && zip -r /path/pau-2027-juny.zip data/*-27j* pistes/src/*-27j*.tex exercicis.js config.js pistes/REVISIO.md CLAUDE.md
 unzip -l /path/pau-2027-juny.zip      # check the paths before sending it
 ```
 
@@ -283,16 +293,7 @@ Repository setting this relies on: **Settings → Actions → General → Workfl
 ## 9. Final checks before telling David it is done
 
 ```bash
-python3 - <<'EOF'
-import re, os
-h = open('index.html', encoding='utf-8').read()
-ids = set(re.findall(r"id:'((?:ana|alg|geo|pro)-[0-9a-z]+-q[0-9a-z]+)'", h))
-trio = {f[:-6] for f in os.listdir('data') if f.endswith(('-e.pdf', '-p.pdf', '-s.pdf'))}
-print('EXERS:', len(ids), '| ids in data:', len(trio))
-print('missing PDFs:', sorted(i for i in ids if not all(os.path.exists(f'data/{i}-{k}.pdf') for k in 'eps')))
-print('PDFs not in EXERS:', sorted(trio - ids))
-print('.tex not in EXERS:', sorted({f[:-4] for f in os.listdir('pistes/src') if f.endswith('.tex')} - ids))
-EOF
+node comu/proves/comprova-web.js     # «Tot correcte»: EXERS, data/, pistes/src/ and config.js agree; every exercise has a label
 python3 pistes/build.py              # all hints: every line OK, no warnings
 git status --short                   # only the files you meant to change
 grep -l '``' pistes/src/*.tex        # must print nothing

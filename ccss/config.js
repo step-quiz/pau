@@ -25,6 +25,21 @@ const NOTA_OPTATIU = 'és de programació lineal, un tema que no surt a les orie
             → 'ana-24j-q1': 'dQw4w9WgXcQ'
    No s'ha d'endevinar mai cap ID: s'han de copiar de l'adreça. */
 const VIDEOS = {
+  // Vídeos de «Matemàtiques amb Bogdan» (Bogdan Crintea)
+  'alg-23s-q1':   '483eACwKi_8',
+  'alg-24i-q2':   'IEZKHrCp5OM',
+  'alg-24j-q4':   'rbAaXecIRkg',
+  'alg-25j-q1':   'vLC_wGEb2H8',
+  'ana-25j-q2':   '4rKFx5OZ8NQ',
+  'pro-24i-q5':   'HyVcQADf6HQ',
+  'pro-24i-q6':   'YODQEFmOF5k',
+  'pro-24j-q5':   'NNdpaFFL1ds',
+  'pro-24j-q6':   'VCh07YmMyZk',
+  'pro-24s-q5':   'K3hVUY5JTXU',
+  'pro-24s-q6':   'u2ThJPeXx6s',
+  'pro-25j-q3':   'CoPA9NIUrz4',
+  'tra-25j-q4a':  'm5A9S5YkZAM',
+  'tra-25j-q4b':  'putdOfkEmBY',
 };
 
 /* ── ETIQUETES DEL BUSCADOR ─────────────────────────────────────────

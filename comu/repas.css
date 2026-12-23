@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════════
    repas.css — Estil comú de les webs de repàs de la PAU
    ───────────────────────────────────────────────────────────────────
-   La fan servir les webs muntades amb repas.js (ara, ccss/). És la mateixa
-   imatge que l'index.html de l'arrel. Els colors de cada categoria no són
-   aquí: repas.js posa la variable --cat a cada peça a partir de la
-   configuració de la web (exercicis.js).
+   La fan servir les dues webs muntades amb repas.js: Matemàtiques (arrel) i
+   CCSS (ccss/). Els colors de cada categoria no són aquí: repas.js posa la
+   variable --cat a cada peça a partir de la configuració de la web
+   (exercicis.js).
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── PALETA (la de step-quiz.net) ──────────────────────────────────── */
@@ -256,6 +256,7 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
   font-family: var(--mono); font-size: .8rem; line-height: 1.5; color: #333; text-align: center;
 }
 .peu a { color: #333; }
+.peu img { vertical-align: middle; margin-right: 8px; border: 0; }
 
 /* Pantalles grans: el peu, fix a baix, com a step-quiz.net. En un mòbil ocuparia fins a una cinquena part de la pantalla. */
 @media (min-width: 700px) and (min-height: 560px) {

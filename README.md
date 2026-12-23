@@ -1,15 +1,16 @@
 # pau
 
 Recopilatori d'enunciats, pistes i solucions de proves PAU de Matemàtiques (2023–2026).
-Web estàtica: `index.html` (tota l'aplicació; la llista d'exercicis és l'objecte `EXERS`)
-i `config.js` (exercicis optatius i vídeos de YouTube).
+Web estàtica. `index.html` només és l'esquelet de la pàgina. Les dades són a `exercicis.js` (la llista
+d'exercicis, `EXERS`, i els procediments, `DEMOS`) i a `config.js` (exercicis optatius, vídeos de YouTube i
+etiquetes del buscador), i l'aplicació, a `comu/`.
 
 Hi ha **67 exercicis** (16 d'àlgebra, 31 d'anàlisi, 11 de geometria i 9 de probabilitat).
 Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 
 | Fitxer | Què és | D'on surt |
 |---|---|---|
-| `<id>-e.pdf` | Enunciat | Retall del PDF oficial (no se'n modifica el contingut) |
+| `<id>-e.pdf` | Enunciat | Retall del PDF oficial (no se'n modifica el contingut; l'espai en blanc es treu amb `comu/eines/retalls.py`) |
 | `<id>-s.pdf` | Solució / pauta | Retall del PDF oficial |
 | `<id>-p.pdf` | Pista | Generat amb `python3 pistes/build.py <id>` a partir de `pistes/src/<id>.tex` |
 
@@ -17,15 +18,16 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 
 `ccss/` és una segona web, bessona d'aquesta, per a **Matemàtiques Aplicades a les Ciències Socials**: 66 exercicis de
 la PAU (2023–2026) amb enunciat, pista i solució oficial, i procediments animats. Es publica a
-<https://pau.step-quiz.net/ccss/>. L'aplicació és a `comu/repas.js` i `comu/repas.css`; les dades, a `ccss/exercicis.js` i
-`ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a `procediments/`. Tot s'explica a
+<https://pau.step-quiz.net/ccss/>. Fa servir la mateixa aplicació que aquesta (`comu/repas.js` i `comu/repas.css`); les seves
+dades són a `ccss/exercicis.js` i `ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a `procediments/`. Tot s'explica a
 `ccss/README.md`.
 
 ## Documentació
 
 | Fitxer | Per a què |
 |---|---|
-| `ccss/README.md` | La web de CCSS: arquitectura, retalls dels PDF oficials, pistes, proves i com afegir-hi una convocatòria (en anglès) |
+| `comu/README.md` | L'aplicació de les dues webs: configuració, adreces, visor de PDF, buscador, proves i retalls dels PDF oficials (en anglès) |
+| `ccss/README.md` | La web de CCSS: dades, retalls dels PDF oficials, pistes, procediments propis i com afegir-hi una convocatòria (en anglès) |
 | `ccss/pistes/REVISIO.md` | Seguiment de la revisió de les pistes de CCSS, una fila per pista (en anglès) |
 | `CLAUDE.md` | Regles curtes del projecte i flux de revisió de pistes |
 | `UPDATING.md` | Com afegir una convocatòria nova (en anglès) |
@@ -87,9 +89,18 @@ node procediments/proves/comprova.js
 
 Comproven, entre altres coses, que cada línia de cada pas sigui una igualtat certa.
 
+## Proves de les webs
+
+```
+node comu/proves/comprova-web.js                       # dades i buscador de les dues webs (no cal instal·lar res)
+node comu/proves/prova-navegador.js <node_modules>     # les dues webs en un navegador, a l'ordinador i al mòbil (cal Playwright)
+```
+
 ## Automatitzacions
 
-- `.github/workflows/pistes.yml`: a `main`, quan canvia `pistes/src/**`, recompila les pistes i desa els PDF.
+- `.github/workflows/pistes.yml`: a `main`, quan canvia `pistes/src/**` o `ccss/pistes/src/**`, recompila les pistes i desa els PDF.
+- `.github/workflows/proves.yml`: passa les proves de càlcul a cada canvi de `main`, i les de navegador un cop per setmana.
+  Si alguna falla, GitHub envia un correu. No bloqueja la publicació.
 - `.github/workflows/unzip-upload.yml`: descomprimeix els ZIP pujats a `_uploads/`.
 - `.devcontainer/` (Codespaces) i `.claude/hooks/session-start.sh` (sessions de Claude al núvol) instal·len TeX Live.
 - `.vscode/tasks.json`: tasques per compilar la pista oberta o totes les pistes.

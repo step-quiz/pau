@@ -110,6 +110,7 @@ const DEMOS = {
   algebra: [
     ['../procediments/operacions-matrius.html#ccss', 'Operacions amb matrius'],
     ['../procediments/equacio-matricial.html#ccss',  'Equació matricial 2×2'],
+    ['procediments/sistema-text.html',               'D’un text a un sistema d’equacions'],
     ['../procediments/esglaonar.html#ccss',          'Esglaonar una matriu (Gauss)'],
     ['../procediments/sistema-sci.html#ccss',        'Sistema amb infinites solucions'],
   ],
@@ -125,9 +126,11 @@ const DEMOS = {
     ['../procediments/domini.html#ccss',             'Domini d’una funció'],
   ],
   probabilitat: [
+    ['procediments/taula.html',                      'Probabilitats amb una taula'],
     ['../procediments/probabilitat-total.html#ccss', 'Arbre de probabilitats i probabilitat total'],
     ['../procediments/bayes.html#ccss',              'Teorema de Bayes'],
     ['../procediments/binomial.html#ccss',           'Distribució binomial'],
+    ['procediments/normal.html',                     'Distribució normal'],
     ['procediments/interval.html',                   'Interval de confiança'],
   ],
 };

@@ -6,3 +6,6 @@ pistes/src/*.synctex.gz
 pistes/src/*.fls
 pistes/src/*.fdb_latexmk
 pistes/src/*.pdf
+
+# Python
+__pycache__/

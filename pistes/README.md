@@ -36,7 +36,7 @@ Amb aquest mètode no veus el PDF abans de publicar-lo. Per a canvis grans, mill
 
 ## Afegir una pista nova
 1. Copia una pista de la mateixa convocatòria com a plantilla, amb el nom `src/<id>.tex`.
-2. Afegeix l'exercici a l'objecte `EXERS` d'`index.html` i els PDF `-e` i `-s` a `data/`.
+2. Afegeix l'exercici a l'objecte `EXERS` d'`exercicis.js` i els PDF `-e` i `-s` a `data/`.
 3. Afegeix una fila a `REVISIO.md`.
 
 ## Compilar a mà

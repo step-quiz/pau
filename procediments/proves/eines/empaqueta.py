@@ -21,7 +21,7 @@ def js(name):
     assert '</script' not in s.lower()
     return s
 
-motor = js('motor.js').replace("href: '../index.html'", "href: 'https://pau.step-quiz.net/'")
+motor = js('motor.js').replace("href: desDeCcss ? '../ccss/index.html' : '../index.html'", "href: 'https://pau.step-quiz.net/'")
 assert "pau.step-quiz.net" in motor
 
 # Local scripts in the order the real page loads them (no hard-coded lists).

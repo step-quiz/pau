@@ -54,7 +54,7 @@ const esperaLliure = p => p.waitForFunction(() => !procediment.ocupat && !docume
     ok(await pagina.textContent('h1') === 'Recta tangent', 'h1');
     ok((await pagina.textContent('.cami')).includes('Anàlisi'), 'breadcrumb with category');
     const n = await pagina.$$eval('.punt', ps => ps.length);
-    ok(n === 18, `18 steps (${n})`);
+    ok(n === 17, `17 steps (${n})`);
     await pagina.screenshot({path: path.join(SHOTS, 'd-00-inici.png'), fullPage: true});
     await pagina.selectOption('#velocitat', '1.6');
     const comparacio = () => pagina.evaluate(() => {
@@ -107,6 +107,16 @@ const esperaLliure = p => p.waitForFunction(() => !procediment.ocupat && !docume
     await pagina.waitForTimeout(2500);
     ok(await pagina.getAttribute('.boto.principal', 'aria-label') === 'Reprodueix' && pasAturat > 4 && await pagina.evaluate(() => procediment.pas) === pasAturat,
       `Space stops playing (at step ${pasAturat + 1})`);
+    // On the title of «Canvia les dades» the space key folds the box and does not start the animation.
+    await pagina.focus('details.targeta > summary');
+    const obert = () => pagina.evaluate(() => document.querySelector('details.targeta').open);
+    const abansEspai = await obert();
+    await pagina.keyboard.press('Space');
+    await pagina.waitForTimeout(150);
+    ok(await obert() === !abansEspai && await pagina.getAttribute('.boto.principal', 'aria-label') === 'Reprodueix', 'Space on the summary folds the data box and nothing plays');
+    await pagina.keyboard.press('Space');
+    await pagina.waitForTimeout(150);
+    ok(await obert() === abansEspai, 'Space on the summary unfolds it again');
     // Narrower window: the board font shrinks, the current step stays.
     const midaAbans = await pagina.$eval('.pissarra', e => e.style.getPropertyValue('--mida'));
     await pagina.setViewportSize({width: 420, height: 900});

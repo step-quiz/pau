@@ -15,27 +15,17 @@ ccss/eines/retalla.py      official PDFs -> -e.pdf and -s.pdf. Table EXAMENS: wh
 ccss/pistes/src/<id>.tex   hint sources; pistaccss.sty = ../../pistes/src/pista.sty + CCSS header, tighter layout, \formulesinterval
 ccss/pistes/build.py       thin wrapper of ../../pistes/build.py (other folders, TEXINPUTS). Same options and warnings
 ccss/pistes/REVISIO.md     review tracker, one row per hint
+ccss/pistes/editor/        the artifact where David reviews the hints sentence by sentence, and the script that applies his changes
 ccss/procediments/         animated procedures that only make sense for CCSS (§7); the engine is ../procediments/
-ccss/proves/comprova-web.js     data coherence + hint lint + search box (plain Node, < 1 s)
 ccss/proves/comprova-procediments.js  the two CCSS procedures: step lint, truth of every line, results against an independent model
-ccss/proves/prova-navegador.js  Playwright: desktop, phone, phone without CDN, every DEMO
-comu/repas.js, repas.css   the web app itself, data-driven and shared (today only ccss/ uses it)
+comu/                      the web app of both sites, its tests and the cropping module (../comu/README.md)
 ```
 
 Do not duplicate what is shared: the hint style guide is `../pistes/ESTIL.md`, the procedure engine is `../procediments/`, the hint compiler is `../pistes/build.py`.
 
-## 2. Differences with the root site
+## 2. What it shares with the root site
 
-| | root `index.html` | `ccss/` + `comu/repas.js` |
-|---|---|---|
-| Code | one file, data inside | data in `exercicis.js`, app in `comu/` |
-| Address | none; browser «back» leaves the site | hash routes `#/`, `#/<category>`, `#/<id>`, `#/<id>/pistes\|solucio\|video`; back button and scroll position work; links can be shared |
-| PDF on phone/iPad | pdf.js, one page at a time | pdf.js 3.11.174 loaded on demand; every page stacked; redrawn on rotation (`ResizeObserver`); `tanca()` destroys the worker; `isEvalSupported: false`; if the CDN fails, a link to the PDF and the rest of the site still works |
-| PDF on desktop | iframe, all three PDFs requested at once | iframe, only the open tab is requested |
-| Marks «Fet» | `localStorage['pau-done']` | `localStorage['pau-ccss-done']` (same origin: never share the key) |
-| Exercise 4 | classified by topic | own category `transversal` (`tra-`): it mixes blocks on purpose |
-
-`Repas.inicia(WEB)` documents every configuration field in its JSDoc. `Repas.Cerca` is DOM-free (used by the tests).
+Both sites run the same app, `../comu/` (`../comu/README.md`: configuration, addresses, PDF viewer, search, tests). Particular to CCSS: its data files, the `localStorage` key `pau-ccss-done`, the category `transversal` for exercise 4 (`tra-`, because it mixes blocks on purpose; the root site files exercise 4 by topic), and the note that explains the optional exercises (`NOTA_OPTATIU`).
 
 ## 3. Exercise id
 
@@ -58,7 +48,7 @@ Do not duplicate what is shared: the hint style guide is `../pistes/ESTIL.md`, t
 
 Source: Canal Universitats → *PAU* → *Models d'exàmens d'anys anteriors* → *Matemàtiques Aplicades a les Ciències Socials*. The cloud sandbox cannot reach gencat.cat; in December 2026 a one-off GitHub Action on an orphan branch downloaded them. **Never commit the full PDFs to `main`.**
 
-`python3 ccss/eines/retalla.py <folder> [id…]` rebuilds the crops. It only selects pages and sets MediaBox/CropBox: blank margins on the four sides, answer space, the «Espai per a la correcció» grid, and, for exercise 1, the general exam instructions. Content is never edited. All pages of a crop have the same width, so the text keeps one scale; the side margins are cut because the text is then 17 % larger on a phone. Needs `pypdf`, `numpy`, `poppler`, `qpdf`.
+`python3 ccss/eines/retalla.py <folder> [id…]` rebuilds the crops. It selects the pages and leaves the cropping to `../comu/eines/retalls.py`, which only sets MediaBox/CropBox: blank margins on the four sides, answer space, the «Espai per a la correcció» grid, and, for exercise 1, the general exam instructions. Content is never edited. All pages of a crop have the same width, so the text keeps one scale; the side margins are cut because the text is then 17 % larger on a phone. Needs `pypdf`, `numpy`, `poppler`, `qpdf`.
 
 After cropping, look at every page (`pdftoppm -r 70 -png`), above all option B of exercise 4 (common introduction + option B, sometimes continued on page 9: `OPCIO_B_CONTINUA`).
 
@@ -69,33 +59,34 @@ Rules: `../pistes/ESTIL.md` (binding). CCSS specifics:
 - The preamble is `\usepackage{pistaccss}`. Statements are longer than in *Matemàtiques*, hence the smaller margins and list spacing. The page is 17.8 cm wide instead of A4, with the usual 16.4 cm line: without side margins the text is 18 % larger on a phone. One page, no warnings.
 - `\formulesinterval` prints the official formula block (normal quantiles and the three confidence intervals) that every exam since 2025 includes. Older exams print a *Nota* instead: copy it verbatim.
 - Recurring moves, worded the same way everywhere: price/quantity models («Prova-ho en primer lloc amb un número inventat»: work out one invented number, then «fes el mateix amb $x$»); «triple/doble» equations (invented number to place the factor); confidence intervals (meaning of each letter, choose the formula, then «si és a dins… / si és a fora…»); total probability and Bayes (tree, words in the fraction, theorem named last); closed intervals (compare with the endpoints).
-- All 66 hints were drafted by Claude in December 2026 and are **pending David's review** (`pistes/REVISIO.md`). Statements were compared word by word with the official PDFs.
-- `pistes.yml` must compile them too: see §8.
+- All 66 hints were drafted by Claude in December 2026 and are **pending David's review** (`pistes/REVISIO.md`), in lots of about 10 exercises, on the artifact «Pistes de CCSS, frase per frase»: read `pistes/editor/EDITOR-FRASES-PISTES.md` before touching any hint of an open lot. Statements were compared word by word with the official PDFs.
 
 ## 7. Animated procedures (DEMO)
 
 `DEMOS` in `exercicis.js` lists the address and title of each one. Read `../procediments/INSIGHTS.md` (David's rules) before touching any.
 
 - **Shared** (15): they stay in `../procediments/` and are linked with the hash `#ccss`. `motor.js` then points «← Repàs PAU» to `../ccss/index.html`; the hash survives address rewrites.
-- **Own** (`ccss/procediments/`): same engine, scripts loaded from `../../procediments/`; `../index.html` is already the CCSS home.
+- **Own** (`ccss/procediments/`): same engine, scripts loaded from `../../procediments/`; `../index.html` is already the CCSS home. The ones with `?p=<id>` have fixed problems (`Dades.problemesFixos`): invented statements, never the numbers of an exam, with the marked phrases written as `[id:phrase]`.
+- **Checker** (`ccss/proves/comprova-procediments.js`): one section per page, with its own model read from the statement by hand. A new problem needs its row in that model (`MODEL_…`), or the checker fails.
 
 | Page | Content |
 |---|---|
 | `ingressos.html?p=teatre` | Maximum income, profit or production when price and quantity change linearly. Six fixed problems with invented statements (`teatre`, `samarretes`, `cotxes`, `cirerers`, `bicicletes`, `cafe`; the last two with a unit cost). Reading phase with marked phrases; what $x$ is; one case with the invented number 3; the same rows with $x$ (the 3 morphs into $x$); product, polynomial, `f' = 0` with `Formules.resolEquacio`, `f'' < 0`; price, quantity and income for the solution in new rows at the bottom; answer in two sentences with the colours of the questions. Data as `Fraccio`; captions per problem, never assembled from articles. |
 | `interval.html?cas=sigma&n=36&m=495&d=12&c=95&r=500` | Confidence interval: `cas` = `sigma` (mean, σ known), `s` (mean, large sample) or `p` (proportion: `k` instead of `m` and `d`). Data with the meaning of each letter, $z_\gamma$ from the exam's probabilities, which formula and why, margin of error, interval, sentence, and whether an old value `r` is inside (number line, conclusion). $\hat p$ and the margin are rounded to four decimals and the endpoints use the rounded values, as by hand, so every «=» is exact. `valida` rejects small samples, groups under 5 and intervals that reach impossible values. |
-
-Next ones, if David agrees: normal distribution (standardising), from a text to a system of equations, probabilities from a contingency table.
+| `normal.html?p=bateries` | Normal distribution with the only two probabilities the exam prints: P(−1.96 ≤ Z ≤ 1.96) = 0.95 and P(−2.58 ≤ Z ≤ 2.58) = 0.99. Six fixed problems, one per shape of the region: between two values (`bateries`, `taronges`), one tail (`autobus` right, `arros` left), everything but one tail (`prova`), and a binomial approximated by a normal (`moneda`). Standardises each end, rewrites the probability with Z, paints the region under the bell (SVG), and gets a tail as half of 1 − 0.95. A new problem must have ends that standardise exactly to ±1.96 or ±2.58. |
+| `sistema-text.html?p=entrades` | From a text to a linear system. Five fixed problems (`entrades`, `forns`, `rebaixes`, `entrepans`: 3×3 by Gauss; `motxilles`: 2×2 by elimination), with the phrases the exam repeats: a total, an amount of money, «el doble», «tants com els altres dos junts», «10 més que», percentages, discounts. A phrase that compares two quantities is first tried with an invented number, so the factor goes on the right side. `traduccio` holds the reading steps; the solving comes from `Matrius.passosGauss` / `passosReduccio2`. The notes (invented number, price calculation) live inside the `array` of the system: an empty row in the middle of the board would leave a gap. |
+| `taula.html?p=esport` | Probabilities from a two-way table. Four fixed problems: `esport` and `cotxe` (counts, table filled from the text by subtraction; in `cotxe` the text gives «neither»), `idiomes` (3×3 table already given), `cinema` (probabilities, total 1). Each question paints the cells that count (green) and the total they are divided by (yellow); in a conditional probability the total is that of a row or a column. Also union, «one but not the other» and independence (one case true, one false). |
 
 ## 8. Tests and publishing
 
 ```bash
-node ccss/proves/comprova-web.js                                  # always
+node comu/proves/comprova-web.js                                  # always (both sites)
 KATEX=<katex>/dist node ccss/proves/comprova-procediments.js      # after touching ccss/procediments/ or the shared maths/formula modules
-node ccss/proves/prova-navegador.js <node_modules> [screenshots]  # after touching comu/, index.html or a DEMO; needs playwright; <node_modules> with pdfjs-dist@3.11.174 and katex@0.16.9
+node comu/proves/prova-navegador.js <node_modules> [screenshots]  # after touching comu/, index.html or a DEMO (both sites; see ../comu/README.md)
 python3 ccss/pistes/build.py                                      # after touching pistaccss.sty or pista.sty: every line «OK», no «avís»
 ```
 
-`.github/workflows/pistes.yml` recompiles the hints on `main`. It only covers `pistes/src/` until David pastes the version that also runs `ccss/pistes/build.py` (a ZIP cannot change `.github/`). Until then, always include the compiled `ccss/data/*-p.pdf`.
+`.github/workflows/pistes.yml` recompiles the hints of both sites on `main`, also after a ZIP. Still, include the compiled `ccss/data/*-p.pdf` in the ZIP, so the site is right before the workflow ends.
 
 GitHub's web upload takes files up to 25 MB. `ccss/data/` is about 37 MB: split it into two ZIPs.
 
@@ -103,5 +94,6 @@ GitHub's web upload takes files up to 25 MB. `ccss/data/` is about 37 MB: split 
 
 1. Get the official PDFs (exam and marking guide of each series) and add one line per series to `EXAMENS` in `retalla.py`: page offset, marking-guide pages per exercise, category per exercise. Run it with the new ids and look at every crop.
 2. `exercicis.js`: one `EXERS` entry per id, in chronological order. `config.js`: one `ETIQUETES` entry per id; `nota` names the topic of each part, because CCSS statements almost never do.
+   `VIDEOS` maps ids to YouTube ids, copied from the address and never guessed. The 14 there are by «Matemàtiques amb Bogdan» (<https://matematiquesambogdan.wordpress.com/2n-btx-matematiques-social/>, YouTube playlist `PLO1YturLBcHP4O4gpssVtNzPkS5ZYnexW`), matched by the title of each video; in December 2026 the playlist had none of 2026.
 3. Write `pistes/src/<id>.tex` (copy a recent one), compile with `--png`, look at the image, check every claim against the marking guide, add the row to `REVISIO.md`.
 4. Update the counts in this file, `../README.md` and `../CLAUDE.md`; run the tests.

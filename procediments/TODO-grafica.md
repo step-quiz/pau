@@ -32,7 +32,7 @@ Four function types: polynomial, rational, with radicals, other (exponential, lo
 
 ## 3. Design (agreed in my head, not yet confirmed in detail by David — reasonable defaults)
 
-Files: `procediments/grafica-funcio.js` (global `GraficaFuncio`) + `grafica-funcio.html`; add `['grafica-funcio', 'Gràfica d’una funció']` to `DEMOS.analisi` in `../index.html` (after `asimptotes`). Add it to: `comprova.js` (new section + the lists in «regles generals» and the KaTeX section), `frases/genera-editor-frases.js` (FITXERS + GLOBALS), a browser test `proves/navegador/prova-grafica.js` (copy `prova-asimptotes.js`), a mutation script `proves/mutacions/muta-grafica.py`, README (§1 table, address), INSIGHTS §0 counts.
+Files: `procediments/grafica-funcio.js` (global `GraficaFuncio`) + `grafica-funcio.html`; add `['procediments/grafica-funcio.html', 'Gràfica d’una funció']` to `DEMOS.analisi` in `../exercicis.js` (after `asimptotes`). Add it to: `comprova.js` (new section + the lists in «regles generals» and the KaTeX section), `frases/genera-editor-frases.js` (FITXERS + GLOBALS), a browser test `proves/navegador/prova-grafica.js` (copy `prova-asimptotes.js`), a mutation script `proves/mutacions/muta-grafica.py`, README (§1 table, address), INSIGHTS §0 counts.
 
 Board layout:
 - Row 0: `f(x) = …`. Each section starts with a **text row heading** (`§1. Domini i possibles asímptotes verticals`) with a new row class `apartat` (estil.css: bold, `var(--cat)`, a thin top rule, some top margin). Text rows don't take part in the font fit.

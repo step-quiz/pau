@@ -63,7 +63,7 @@ Student-facing text is Catalan; code comments are Catalan; this file is English.
 | `operacions-matrius.html`, `integrals-immediates.html`, `equacions-recta.html`, `domini.html`, `tecnica-derivacio.html`, `recta-tangent.html`, `extrems.html`, `creixement.html`, `optimitzacio.html`, `polinomi-condicions.html`, `bolzano.html`, `asimptotes.html`, `probabilitat-total.html`, `bayes.html`, `binomial.html`, `determinant.html`, `rang.html`, `sistema-sci.html`, `discussio.html`, `inversa.html`, `equacio-matricial.html`, `esglaonar.html`, `ruffini.html`, `pla.html`, `recta-plans.html`, `recta-pla.html`, `dues-rectes.html`, `distancies.html`, `projeccions.html`, `area-volum.html`, `perpendicular-comuna.html`, `primitiva.html`, `barrow.html`, `area-eix.html`, `area-corbes.html`, `area-parametre.html` | pages | — | Load the above and call `Motor.inicia(<Procedure>)`. |
 | `proves/comprova.js` | tests | no | `node procediments/proves/comprova.js` (§7). |
 | `proves/mutacions/muta-*.py` | tests | no | Mutation scripts: each injects realistic bugs, one at a time, into a temporary copy and requires `comprova.js` to fail (§7). |
-| `proves/navegador/prova-*.js` | tests | yes | Playwright browser tests per page, plus `prova-partides.js` (wrapped phrases mid-transition), `prova-index-demo.js` (DEMO menu of `../index.html`) and `mostra-esquemes.js` (screenshots of every sketch) (§7). |
+| `proves/navegador/prova-*.js` | tests | yes | Playwright browser tests per page, plus `prova-partides.js` (wrapped phrases mid-transition) and `mostra-esquemes.js` (screenshots of every sketch) (§7). The DEMO menus of both home pages are tested by `../comu/proves/prova-navegador.js`. |
 | `proves/eines/empaqueta.py` | tool | — | Bundles one page into a single self-contained HTML (for a Claude artifact preview). |
 | `frases/genera-editor-frases.js`, `frases/plantilla-editor-frases.html` | tool | — | Build the Claude artifact «Frases dels procediments», where David marks the caption changes he wants (all steps of all DEMO examples, with their boards). See `frases/EDITOR-FRASES.md`. |
 
@@ -203,7 +203,7 @@ Positions are measured on the real KaTeX output, so any TeX layout works. Rules 
 3. Create `nom.html` (copy `recta-tangent.html`; change the title, description and the procedure script/global).
 4. Add the procedure to `proves/comprova.js`: address cases, a data grid, the structural lint (`comprovaGuio`) and a truth check for every line.
 5. Run the tests; open the page and play every example (desktop and phone width).
-6. Link it from the site menu: add `['nom', 'Títol']` to the right category of the `DEMOS` object in `../index.html` (the DEMO button of each category card opens a dialog listing them). `prova-index-demo.js` fails if a page is missing there.
+6. Link it from the site menu: add `['procediments/nom.html', 'Títol']` to the right category of the `DEMOS` object in `../exercicis.js` (the DEMO button of each category card opens a dialog listing them). `../comu/proves/comprova-web.js` fails if a page is missing there.
    Also add it to `js/resolucio/pau.js` of the `step-quiz/operacions` repository (`PROCEDIMENTS_PAU`: file, block,
    title, search synonyms), so that it appears in the «Batxillerat · PAU» section of the Step Quiz portal
    (step-quiz.net/resolucio.html); that list is a copy of `DEMOS`.
@@ -230,7 +230,7 @@ python3 procediments/proves/mutacions/muta-equacions-recta.py # → 10/10
 python3 procediments/proves/mutacions/muta-tecnica-derivacio.py # → 5/5 (also Formules.derivadaDirecta)
 python3 procediments/proves/mutacions/muta-ruffini.py # → 8/8
 node procediments/proves/navegador/prova-barrow.js . <katex>/dist /tmp/shots   # → ALL BROWSER CHECKS PASSED
-node procediments/proves/navegador/prova-index-demo.js . /tmp/shots
+node comu/proves/prova-navegador.js <node_modules>   # both home pages: DEMO menus, every DEMO page starts, search, PDF viewer
 node procediments/proves/navegador/prova-swipe.js . <katex>/dist /tmp/shots   # touch swipe: next/previous step, and what must be ignored (CDP touch events)
 node procediments/proves/navegador/prova-operacions-matrius.js . <katex>/dist /tmp/shots   # also: c₁₁ flies from the working row into the matrix
 node procediments/proves/navegador/prova-integrals-immediates.js . <katex>/dist /tmp/shots

@@ -23,19 +23,15 @@ l'esquerra també es retallen, perquè al mòbil la lletra es vegi més gran.
 Per afegir una convocatòria: una línia a EXAMENS i executar-ho amb els ids nous.
 Requereix pypdf, numpy, pdftoppm, pdftotext (poppler) i qpdf.
 """
-import functools
 import os
-import re
-import subprocess
 import sys
-import tempfile
 from collections import namedtuple
 
-import numpy as np
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import RectangleObject
+CCSS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(CCSS), 'comu', 'eines'))
+from retalls import AIRE, desa, on_comenca, paraules, retalls, tinta  # noqa: E402  (les mides i els retalls, comuns a les dues webs)
 
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
+DATA = os.path.join(CCSS, 'data')
 
 # ── Els exàmens ────────────────────────────────────────────────────────────
 # codi: (PDF de l'enunciat, primera pàgina − 1, PDF de la pauta, {exercici: pàgines de la pauta}, categories)
@@ -70,94 +66,6 @@ EXAMENS = {
                    {'q1': 'ana', 'q2': 'alg', 'q3': 'pro', 'q4a': 'tra', 'q4b': 'tra'}),
 }
 OPCIO_B_CONTINUA = {'26j2', '26s'}      # l'opció B segueix a la pàgina 9
-
-AIRE = 14                               # punts en blanc que es deixen a cada costat
-FORAT = 90                              # un espai en blanc més alt que això és espai per respondre
-PEU = 800                               # el número de pàgina és per sota d'aquesta altura (punts des de dalt)
-
-
-# ── Mesures (punts des de dalt de la pàgina) ───────────────────────────────
-
-@functools.lru_cache(maxsize=None)
-def escrit(pdf, pagina):
-    """La pàgina a 1 píxel per punt: cert on hi ha alguna cosa escrita."""
-    out = subprocess.run(['pdftoppm', '-r', '72', '-gray', '-f', str(pagina), '-l', str(pagina), pdf],
-                         capture_output=True, check=True).stdout
-    m = re.match(rb'P5\s+(\d+)\s+(\d+)\s+255\s', out)
-    w, h = int(m[1]), int(m[2])
-    return np.frombuffer(out[m.end():], dtype=np.uint8).reshape(h, w) < 200
-
-
-def tinta(pdf, pagina):
-    """Files amb alguna cosa escrita."""
-    return np.where(escrit(pdf, pagina).any(axis=1))[0]
-
-
-def costats(pdf, pagina):
-    """(x0, x1): de la primera a l'última columna amb alguna cosa escrita a la pàgina, sense comptar-hi el
-    número de pàgina (és al peu, més enfora que el text)."""
-    columnes = np.where(escrit(pdf, pagina)[:PEU].any(axis=0))[0]
-    return float(columnes[0]), float(columnes[-1] + 1)
-
-
-def paraules(pdf, pagina):
-    """[(text, x0, y0, x1, y1), …] de la pàgina."""
-    out = subprocess.run(['pdftotext', '-bbox', '-f', str(pagina), '-l', str(pagina), pdf, '-'],
-                         capture_output=True, text=True, check=True).stdout
-    return [(m[5], float(m[1]), float(m[2]), float(m[3]), float(m[4])) for m in
-            re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', out)]
-
-
-def on_comenca(pars, *mots):
-    """Altura (dalt) de la primera línia que comença amb aquestes paraules seguides, o None."""
-    for i in range(len(pars) - len(mots) + 1):
-        if all(pars[i + k][0] == mots[k] for k in range(len(mots))):
-            return pars[i][2]
-    return None
-
-
-def retalls(pdf, pagina, des=0.0, fins=PEU):
-    """[(y0, y1), …]: els trossos escrits entre «des» i «fins», amb una mica d'aire. Un tros sense paraules
-    (la quadrícula per dibuixar-hi la regió factible) és espai per respondre i no surt."""
-    pars = paraules(pdf, pagina)
-    quadre = on_comenca(pars, 'Espai', 'per')              # «Espai per a la correcció» / «al corrector/a»
-    maxim = min(fins, (quadre - 9) if quadre else fins)
-    files = tinta(pdf, pagina)
-    files = files[(files >= des) & (files < maxim)]
-    if not len(files):
-        return []
-    grups = np.split(files, np.where(np.diff(files) > FORAT)[0] + 1)
-    trossos = []
-    for g in grups:
-        y0, y1 = max(des, g[0] - AIRE), min(maxim, g[-1] + AIRE)
-        if any(y0 <= p[2] and p[4] <= y1 + 1 for p in pars):
-            trossos.append((float(y0), float(y1)))
-    return trossos
-
-
-# ── Construcció ────────────────────────────────────────────────────────────
-
-def desa(peces, desti):
-    """peces: [(pdf, pàgina, y0, y1), …] → un PDF amb una pàgina per peça, totes de la mateixa amplada."""
-    w = PdfWriter()
-    lectors = {}
-    ample = 2 * AIRE + max(x1 - x0 for x0, x1 in (costats(pdf, pagina) for pdf, pagina, _, _ in peces))
-    for pdf, pagina, y0, y1 in peces:
-        r = lectors.setdefault(pdf, PdfReader(pdf))
-        p = w.add_page(r.pages[pagina - 1])
-        alt = float(p.mediabox.height)
-        esquerra = max(0.0, min(costats(pdf, pagina)[0] - AIRE, float(p.mediabox.width) - ample))
-        caixa = RectangleObject([esquerra, alt - y1, esquerra + ample, alt - y0])
-        for nom in ('mediabox', 'cropbox', 'trimbox', 'bleedbox', 'artbox'):
-            setattr(p, nom, caixa)
-        if '/Annots' in p:
-            del p['/Annots']
-    w.add_metadata({'/Title': os.path.basename(desti)[:-4], '/Author': 'Generalitat de Catalunya. Oficina d’Accés a la Universitat'})
-    with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as t:
-        w.write(t)
-    subprocess.run(['qpdf', '--object-streams=generate', '--recompress-flate', '--compression-level=9', '--deterministic-id',
-                    t.name, desti], check=True)
-    os.unlink(t.name)
 
 
 def enunciat(ex, q, codi, dir_):

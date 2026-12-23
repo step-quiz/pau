@@ -10,7 +10,7 @@ To build the same kind of pages for another subject, start from `graspable-formu
 ## 0. What exists (October 2026)
 
 - 37 animated step-by-step pages ("procediments") in the style of Graspable Math, all four categories complete: Àlgebra 9 («Regla de Ruffini», Dec 2026: factorising a degree 3–4 polynomial to the end, linked from the Step Quiz portal; diagonalisation replaced by «Esglaonar», Oct 2026; «Operacions amb matrius», 29 Oct 2026), Geometria 9 («Equacions de la recta», 29 Oct 2026), Anàlisi 16 (incl. «Tècnica de derivació», «Domini d'una funció», Oct 2026, 25 fixed problems (√(x² − 5x + 6) and √(−x² + 4x) added Nov 2026) with interval notation, a real-line SVG and sign tables;  5 on integrals/areas and «Gràfica d'una funció», Oct 2026; «Integrals immediates», 29 Oct 2026), Probabilitat 3.
-- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `index.html`). The CCSS site (`../ccss/`) links 15 of them with `#ccss` and has its own in `../ccss/procediments/`.
+- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `../exercicis.js`). The CCSS site (`../ccss/`) links 15 of them with `#ccss` and has its own in `../ccss/procediments/`.
 - ~10 000 lines of vanilla JS, no build step, no dependencies except KaTeX 0.16.9 from cdnjs.
 - Tests: `node procediments/proves/comprova.js` → «Tot correcte: ~15.2 M comprovacions» (~4 min). Plus mutation scripts and Playwright browser tests (§6).
 
@@ -39,7 +39,7 @@ Consequences you must respect:
 | Data in the address (`?f=x^3-4x&a=-2&b=2`, `?S=…`, `?p=<id>`), read raw from `location.search` | David shares links with students. A literal `+` must mean plus (URLSearchParams would turn it into a space); `^ / , ;` are kept readable when the engine rewrites the address. |
 | Two kinds of procedures: **editor** (arrows change integer data, `valida` rejects bad cases) and **fixed problems** (`editor: []`, `Dades.problemesFixos`, chips choose `?p=id`) | Editors when the method is uniform over a data family; fixed problems when each case needs its own story (optimisation, distances, projections, a parameter from an area). |
 | `valida` **rejects** cases the method cannot show exactly (irrational roots, cubic without integer root, parallel lines for the common perpendicular, …) with a Catalan sentence | Better to refuse than to show an approximate or incomplete procedure. |
-| Light theme only, site palette, category colour via `body[data-categoria]` | Matches `index.html` (no dark mode on the site). |
+| Light theme only, site palette, category colour via `body[data-categoria]` | Matches the site (`../comu/repas.css`; no dark mode). |
 
 ## 3. Pedagogical design rules (David's, distilled)
 
@@ -162,7 +162,7 @@ David writes short comments in Catalan, often from his phone, sometimes with a s
 | «afegeix un exemple», «aquest exemple no m'agrada» | `exemples` array (editor) or the problem data object (fixed problems) | checker picks examples up automatically in most sections |
 | «vull un procediment nou de …» | new `nom.js` + `nom.html` + checker section + mutations + browser test + `DEMOS` + docs (README §6) | propose the plan and the order first, wait for «endavant» |
 | «una variant d'aquest» (e.g. normal line inside tangent) | `modes` in the same procedure, not a new page | David asked for this explicitly once |
-| «enllaça-ho / afegeix-ho al menú» | `DEMOS` in `../index.html` | `prova-index-demo.js` |
+| «enllaça-ho / afegeix-ho al menú» | `DEMOS` in `../exercicis.js` | `../comu/proves/comprova-web.js` |
 | «al mòbil se superposa / surt de la pantalla» | `enLinies`/`ampleTex`, row split, or engine ghosts | reproduce at 375 and 330 px with Playwright first |
 
 **Step 2 — Locate fast.** `grep -n` the visible Catalan text (captions and labels are literal in the procedure file), or the TeX fragment, or the key. Each procedure exports `FILA` with named rows. The README table §1 says which helper owns which notation.
@@ -199,7 +199,7 @@ A cold-start session tends to ask the same questions before starting. The answer
    - **notation produced by a shared writer** (how a polynomial, a fraction, an integral, a matrix, a Sarrus product, a root is written) → the shared writer, so every page using it stays consistent — grep its callers and look at each one;
    - content of one procedure (a step, a caption, the order, an example, a sketch choice) → only that page.
    If a request about one page would be better as a shared change, do the shared change and say so in one line.
-3. **"Does DEMO include the menu in `index.html`?"** Yes: the `DEMOS` object, the button and the dialog are part of it. The rest of `index.html` (`EXERS`, PDFs) is the exercise system — out of scope unless asked.
+3. **"Does DEMO include the menu of the home page?"** Yes: the `DEMOS` object (`../exercicis.js`), the button and the dialog (`../comu/repas.js`) are part of it. The rest (`EXERS`, PDFs) is the exercise system — out of scope unless asked.
 4. **"What if a request breaks strict truth?"** Do not ask first: implement the closest *true* version that gives the same pedagogical effect — the question goes in the caption, or the unknown gets a name on the board (`I = \int_0^2 …` first, `I = 4` later); an approximation is written with `≈` beside the exact value. If the checker does not understand the new form, extend `textPla` / that section; never weaken or skip a check. Explain the choice in one line. Ask only if no true version exists.
 5. **Stale docs you notice** (README paragraphs, counts): just fix them in the same delivery; the house rule says docs follow the code.
 

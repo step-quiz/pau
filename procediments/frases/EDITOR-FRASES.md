@@ -93,13 +93,13 @@ Load the tools first: `Artifact` and `ArtifactData` (deferred: `ToolSearch` with
 ```bash
 npm pack katex@0.16.9 && tar xzf katex-0.16.9.tgz          # → package/dist (any folder; not in the repo)
 node procediments/frases/genera-editor-frases.js package/dist <out>
-# → «30 pàgines, 3148 passos, … fórmules comprovades» and <out>/index.html + <out>/frases.json
+# → «37 pàgines, 4791 passos, … fórmules comprovades» and <out>/index.html + <out>/frases.json
 ```
 **Single-page build** (one editor for one procedure, e.g. a conversation about `grafica-funcio` only): a third argument lists page ids,
 `node procediments/frases/genera-editor-frases.js package/dist <out> grafica-funcio`. The data are inlined in `<out>/index.html` as
 `<script type="application/json" id="dades-frases">` (no `frases.json`), so the page is one self-contained file: wrap it in
 `<!DOCTYPE html><html lang="ca"><head>…</html>` and publish it with `capabilities: {db: {}}` (a plain page cannot ship `frases.json`).
-It gets its **own** database, separate from the 30-page artifact. Without a root `index.html` (partial ZIP) the generator takes the
+It gets its **own** database, separate from the artifact with every page. Without the root `exercicis.js` (partial ZIP) the generator takes the
 menu title from each page's `<title>`.
 
 The generator stops if KaTeX cannot render any formula (the pages would show it in red). Publish with `Artifact`:

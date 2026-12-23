@@ -6,7 +6,8 @@
    categories, procediments DEMO, colors…) arriben a la configuració.
      Repas.inicia(configuració)      munta la web dins de <main>
      Repas.Cerca                     el buscador, sense DOM (per a les proves)
-   Ara la fa servir ccss/ (vegeu ccss/exercicis.js i ccss/README.md).
+   La fan servir la web de Matemàtiques (index.html i exercicis.js, a l'arrel) i la
+   de CCSS (ccss/).
 
    Adreces (el botó «enrere» del navegador funciona, i es poden compartir):
      #/                    inici

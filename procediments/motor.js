@@ -1124,7 +1124,7 @@ function inicia(proc, contenidor = document.getElementById('procediment')) {
     const t = e.target instanceof Element ? e.target : document.body;
     if (t.closest('input, select, textarea, [role="spinbutton"]')) return;
     if (e.key === ' ') {
-      if (t.closest('button, a')) return;           // l'espai ja prem el botó enfocat
+      if (t.closest('button, a, summary')) return;  // l'espai ja prem el botó, o plega el quadre, que té el focus
       e.preventDefault();
       reproductor.reprodueix();
     } else if (e.key === 'ArrowRight') {

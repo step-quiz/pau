@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const [REPO, KATEX, TPL, CORE, OUT] = process.argv.slice(2);
 global.katex = require(path.join(KATEX, '..'));
 require(path.resolve(CORE)); const T = globalThis.TexCore;
-const idx = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+const idx = fs.readFileSync(path.join(REPO, 'exercicis.js'), 'utf8');
 const a = idx.indexOf('const EXERS = {'), b = idx.indexOf('}; // fi EXERS');
 const EXERS = Function('return ' + idx.slice(a + 'const EXERS = '.length, b + 1))();
 const DATA = []; let nh = 0, nf = 0;

@@ -7,6 +7,8 @@ One row per hint of `ccss/pistes/src/<id>.tex` → `ccss/data/<id>-p.pdf`. Same 
 
 **First draft, 2026-12-22.** The 66 hints (132 parts) follow ESTIL.md as of that date. Done for every hint: statement compared word by word with the official PDF; one page and no build warnings; every page looked at; arithmetic of the invented examples checked; every exercise solved and every hint contrasted with the scored steps of the official marking guide. Not done: David's review.
 
+**Lot 1, open since 2026-12-23** (confidence intervals and normal distribution): `pro-24i-q6`, `pro-24j-q6`, `pro-24s-q6`, `pro-25i-q2`, `pro-25j-q3`, `pro-25s-q3`, `pro-26j-q3`, `pro-26j2-q2`, `pro-26s-q3`, `tra-25i-q4b`. David edits them on the artifact «Pistes de CCSS, frase per frase» (`editor/EDITOR-FRASES-PISTES.md`).
+
 Points to decide with David, because they repeat in many hints:
 
 1. Confidence intervals: the hint explains what each letter of the formula is and gives the rule «if the old value is inside the interval you cannot claim a change; if it is outside, you can, with 95 % confidence».
