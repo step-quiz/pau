@@ -286,7 +286,7 @@ arrel.Ingressos = Object.freeze({
   perDefecte: FIXOS.perDefecte,
   exemples: FIXOS.exemples,
   titolEditor: 'Tria un problema',
-  notaEditor: 'Tots es resolen igual: un cas amb un número inventat, el mateix amb x, la derivada igualada a zero i, al final, la resposta a la pregunta.',
+  notaEditor: 'Tots es resolen igual: un cas amb un número inventat, el mateix amb x, l\'equació f\'(x) = 0 i, al final, la resposta a la pregunta.',
   editor: [],
   PROBLEMES, FILA, INVENTAT,
   valida: FIXOS.valida, llegeixAdreca: FIXOS.llegeixAdreca, escriuAdreca: FIXOS.escriuAdreca,

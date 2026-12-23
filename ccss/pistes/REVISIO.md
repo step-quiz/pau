@@ -9,7 +9,9 @@ One row per hint of `ccss/pistes/src/<id>.tex` → `ccss/data/<id>-p.pdf`. Same 
 
 **Lot 1, reviewed 2026-12-23** (confidence intervals and normal distribution, 10 hints): 13 sentences changed by David on the artifact «Pistes de CCSS, frase per frase» (`editor/EDITOR-FRASES-PISTES.md`); the rest, approved.
 
-**Lot 2, open since 2026-12-23** (maximum income and profit): `ana-23j-q1`, `ana-23s-q2`, `ana-24i-q3`, `ana-24s-q1`, `ana-26j2-q3`, `ana-26s-q1`, `tra-25i-q4a`, `tra-25j-q4b`, `tra-26j2-q4a`, `tra-26j2-q4b`.
+**Lot 2, reviewed 2026-12-23** (maximum income and profit, 10 hints): 7 sentences changed by David, and one rule for every hint (`../../pistes/ESTIL.md`: «resol l'equació $f'(x) = 0$»); the rest, approved.
+
+**Lot 3, open since 2026-12-23** (probability, tables and cross-topic exercises): `pro-24i-q5`, `pro-24j-q5`, `pro-24s-q5`, `tra-25j-q4a`, `tra-25s-q4a`, `tra-25s-q4b`, `tra-26j-q4a`, `tra-26j-q4b`, `tra-26s-q4a`, `tra-26s-q4b`.
 
 Points to decide with David, because they repeat in many hints:
 
@@ -49,26 +51,26 @@ Points to decide with David, because they repeat in many hints:
 
 | ID | Exam | Source | Author | Status | Notes |
 |---|---|---|---|---|---|
-| `ana-23j-q1` | 2023 June, S1, Q1 | IA | IA | pendent |  |
+| `ana-23j-q1` | 2023 June, S1, Q1 | IA | IA | fet | **rev. 2026-12-23 (lot 2):** a) «simplifica la funció d'ingressos» (text del David); b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `ana-23j-q5` | 2023 June, S1, Q5 | IA | IA | pendent |  |
 | `ana-23j-q6` | 2023 June, S1, Q6 | IA | IA | pendent |  |
 | `ana-23j2-q1` | 2023 June, S5, Q1 | IA | IA | pendent |  |
 | `ana-23j2-q4` | 2023 June, S5, Q4 | IA | IA | pendent |  |
 | `ana-23j2-q6` | 2023 June, S5, Q6 | IA | IA | pendent |  |
-| `ana-23s-q2` | 2023 September, S2, Q2 | IA | IA | pendent |  |
+| `ana-23s-q2` | 2023 September, S2, Q2 | IA | IA | fet | **rev. 2026-12-23 (lot 2):** a) the function of the benefits («has de calcular… menys…», not «restar… menys…», and «que són»), «Recorda escriure…» (text del David); b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `ana-23s-q4` | 2023 September, S2, Q4 | IA | IA | pendent |  |
 | `ana-24i-q1` | 2024 June (incidències), S5, Q1 | IA | IA | pendent |  |
-| `ana-24i-q3` | 2024 June (incidències), S5, Q3 | IA | IA | pendent |  |
+| `ana-24i-q3` | 2024 June (incidències), S5, Q3 | IA | IA | fet | **rev. 2026-12-23 (lot 2):** b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `ana-24j-q1` | 2024 June, S1, Q1 | IA | IA | pendent |  |
 | `ana-24j-q3` | 2024 June, S1, Q3 | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
-| `ana-24s-q1` | 2024 September, S3, Q1 | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
-| `ana-24s-q3` | 2024 September, S3, Q3 | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
+| `ana-24s-q1` | 2024 September, S3, Q1 | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** a) «Per saber què va passar el dia 45», «coneixes el valor del benefici» (text del David); b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
+| `ana-24s-q3` | 2024 September, S3, Q3 | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) · «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) (2026-12-23) |
 | `ana-25i-q3` | 2025 June (incidències), S4, Ex 3 | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
 | `ana-25j-q2` | 2025 June, S1, Ex 2 | IA | IA | pendent |  |
-| `ana-25s-q1` | 2025 September, S3, Ex 1 | IA | IA | pendent |  |
+| `ana-25s-q1` | 2025 September, S3, Ex 1 | IA | IA | pendent | «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) (2026-12-23) |
 | `ana-26j-q1` | 2026 June, S1, Ex 1 | IA | IA | pendent |  |
-| `ana-26j2-q3` | 2026 June, S5, Ex 3 | IA | IA | pendent |  |
-| `ana-26s-q1` | 2026 September, S2, Ex 1 | IA | IA | pendent |  |
+| `ana-26j2-q3` | 2026 June, S5, Ex 3 | IA | IA | fet | **rev. 2026-12-23 (lot 2):** 3.3 «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule), with $I(x)$ because $f(x)$ is the number of clients |
+| `ana-26s-q1` | 2026 September, S2, Ex 1 | IA | IA | fet | **rev. 2026-12-23 (lot 2):** 1.2 «una funció racional» (text del David) |
 
 ## Probability and statistics
 
@@ -91,15 +93,15 @@ Points to decide with David, because they repeat in many hints:
 
 | ID | Exam | Source | Author | Status | Notes |
 |---|---|---|---|---|---|
-| `tra-25i-q4a` | 2025 June (incidències), S4, Ex 4 A | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
+| `tra-25i-q4a` | 2025 June (incidències), S4, Ex 4 A | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `tra-25i-q4b` | 2025 June (incidències), S4, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 1):** a) 1320 without a dot (text del David) |
 | `tra-25j-q4a` | 2025 June, S1, Ex 4 A | IA | IA | pendent |  |
-| `tra-25j-q4b` | 2025 June, S1, Ex 4 B | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
+| `tra-25j-q4b` | 2025 June, S1, Ex 4 B | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `tra-25s-q4a` | 2025 September, S3, Ex 4 A | IA | IA | pendent |  |
 | `tra-25s-q4b` | 2025 September, S3, Ex 4 B | IA | IA | pendent |  |
 | `tra-26j-q4a` | 2026 June, S1, Ex 4 A | IA | IA | pendent |  |
 | `tra-26j-q4b` | 2026 June, S1, Ex 4 B | IA | IA | pendent |  |
-| `tra-26j2-q4a` | 2026 June, S5, Ex 4 A | IA | IA | pendent | four-digit numbers without a dot (2026-12-23) |
-| `tra-26j2-q4b` | 2026 June, S5, Ex 4 B | IA | IA | pendent |  |
+| `tra-26j2-q4a` | 2026 June, S5, Ex 4 A | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** no changes |
+| `tra-26j2-q4b` | 2026 June, S5, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 2):** 4.1 «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `tra-26s-q4a` | 2026 September, S2, Ex 4 A | IA | IA | pendent |  |
 | `tra-26s-q4b` | 2026 September, S2, Ex 4 B | IA | IA | pendent |  |

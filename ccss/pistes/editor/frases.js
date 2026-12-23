@@ -16,6 +16,8 @@ const LOTS = [
     ids: ['pro-24i-q6', 'pro-24j-q6', 'pro-24s-q6', 'pro-25i-q2', 'pro-25j-q3', 'pro-25s-q3', 'pro-26j-q3', 'pro-26j2-q2', 'pro-26s-q3', 'tra-25i-q4b']},
   {nom: 'Ingressos i beneficis màxims',
     ids: ['ana-23j-q1', 'ana-23s-q2', 'ana-24i-q3', 'ana-24s-q1', 'ana-26j2-q3', 'ana-26s-q1', 'tra-25i-q4a', 'tra-25j-q4b', 'tra-26j2-q4a', 'tra-26j2-q4b']},
+  {nom: 'Probabilitat, taules i exercicis transversals',
+    ids: ['pro-24i-q5', 'pro-24j-q5', 'pro-24s-q5', 'tra-25j-q4a', 'tra-25s-q4a', 'tra-25s-q4b', 'tra-26j-q4a', 'tra-26j-q4b', 'tra-26s-q4a', 'tra-26s-q4b']},
 ];
 
 const fitxer = id => path.join(SRC, id + '.tex');
