@@ -168,10 +168,7 @@ function passos(v) {
   const g = F.guio(N_FILES);
 
   /* 1. La lectura de l'enunciat. */
-  const llegides = new Set();
-  const enunciat = () => F.enunciatMarcat(p.text, id => (llegides.has(id) ? MARQUES[id] : ''));
-  const llegeix = (ids, text) => { ids.forEach(id => llegides.add(id)); g.files[FILA.enunciat] = enunciat().tex; g.afegeix(text); };
-  const frase = id => enunciat().principal[id];
+  const {llegeix, frase} = F.lectura(g, FILA.enunciat, p.text, MARQUES);
   llegeix([], p.bin ? 'Llegeix l\'enunciat i busca dues coses: què et demanen i quines dades tens.'
     : 'Llegeix l\'enunciat i busca tres coses: què et demanen, quina és la mitjana i quina és la desviació típica.');
   llegeix(['o', 'q'], `Què et demanen? ${p.demanen}`);

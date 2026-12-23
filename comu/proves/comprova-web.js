@@ -90,6 +90,9 @@ function comprova(nom) {
     espera(!/``|(?<![\w}])''|"/.test(t), `${id}.tex: cometes que no són «»`);
     espera(!/\bdóna\b|\bvés\b|alçàri|alçada/i.test(pistes), `${id}.tex: «dona», «ves» i «altura»`);
     espera(!/\b(podem|tenim|veiem|obtenim|sabem)\b/.test(pistes), `${id}.tex: primera persona del plural`);
+    // ESTIL.md §5: el punt dels milers, sempre (també a l'enunciat); els anys i els decimals no en porten
+    const sense = t.replace(/^%.*$|\\pistainfo\{[^}]*\}/gm, '').match(/.{0,20}(?:(?<![\d.]|\d,|\{,\})(?!(?:19|20)\d\d(?!\d))\d{4,}|\d(?:\\,|\\ |~| )\d{3}(?!\d)).{0,12}/);
+    espera(!sense, `${id}.tex: falta el punt dels milers: «${sense}»`);
   }
 
   /* ── 4. DEMO: les pàgines existeixen, i les de procediments/ (d'aquesta web) hi són totes ── */

@@ -49,7 +49,7 @@ const fr = (a, b = 1) => new Fraccio(a, b);
 function texNum(v) {
   const s = v.signe() < 0 ? '-' : '';
   const a = v.abs();
-  return s + (a.esEnter() ? String(a.num) : `\\tfrac{${a.num}}{${a.den}}`);
+  return s + (a.esEnter() ? M.ambMilers(a.num) : `\\tfrac{${M.ambMilers(a.num)}}{${M.ambMilers(a.den)}}`);
 }
 
 /** Potència d'un racional amb exponent enter (també negatiu); null si no es pot. */

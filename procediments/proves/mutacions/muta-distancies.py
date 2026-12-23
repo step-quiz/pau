@@ -11,7 +11,7 @@ MUT=[
  ('distancies.js', "    const Ds = [dn, dn.oposada()].map(x => x.suma(p.pi.D));", "    const Ds = [dn, dn.oposada()].map(x => x.resta(p.pi.D));", 'D′ amb el signe de D canviat'),
  ('distancies.js', "    const ls = [dn, dn.oposada()].map(x => x.resta(b).quocient(a));", "    const ls = [dn, dn.oposada()].map(x => x.suma(b).quocient(a));", 'λ amb b canviat de signe'),
  ('distancies.js', "    const W = G.modul2(w), U = G.modul2(p.r.u);", "    const W = G.modul2(w), U = G.modul2(p.P);", 'divideix pel mòdul d\'un altre vector'),
- ('geometria.js', "  const num = (a.num === 1 ? '' : a.num) + `\\\\sqrt{${m}}`;", "  const num = (a.num === 1 ? '' : a.den) + `\\\\sqrt{${m}}`;", 'simplificació de l\'arrel equivocada'),
+ ('geometria.js', "  const num = (a.num === 1 ? '' : M.ambMilers(a.num))", "  const num = (a.num === 1 ? '' : M.ambMilers(a.den))", 'simplificació de l\'arrel equivocada'),
  ('distancies.js', "\\\\neq ${M.texNombre(k)} \\\\cdot ${M.texEntreParentesis(p.pi.D)}", "\\\\neq ${M.texNombre(k)} \\\\cdot ${M.texEntreParentesis(p.sigma.D)}", 'compara D₂ amb ell mateix'),
 ]
 det=0

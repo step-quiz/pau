@@ -6,7 +6,8 @@ Cold start: read `../CLAUDE.md` first. Both sites (*Matemàtiques*, repository r
 comu/repas.js              the app: home page, search box, exercise lists, exercise view, PDF viewer, address and scroll
 comu/repas.css             its style (step-quiz.net palette). Category colours come from the data, as the CSS variable --cat
 comu/proves/comprova-web.js      data coherence, hint lint and search box of both sites (plain Node, < 1 s)
-comu/proves/prova-navegador.js   both sites in Chromium: desktop, phone, simulated iPad, phone without CDN, every DEMO page (Playwright, ~30 s)
+comu/proves/prova-navegador.js   both sites in Chromium: desktop, phone, simulated iPad, phone without CDN, every step of every DEMO (Playwright, ~25 s per site)
+comu/proves/pagines.js           the procedure pages of a folder and the address of every example, read from the folder: no tool keeps its own list
 comu/eines/retalls.py      removes the blank space of the official PDFs (module and command)
 ```
 
@@ -41,7 +42,9 @@ node comu/proves/comprova-web.js [mates|ccss]
 node comu/proves/prova-navegador.js <node_modules> [screenshots] [mates|ccss]   # <node_modules> with pdfjs-dist@3.11.174 and katex@0.16.9
 ```
 
-`comprova-web.js` checks, for each site: ids, years and sessions agree; `EXERS` ↔ `data/` ↔ `pistes/src/` ↔ `config.js`; the format of every hint source; `DEMOS` lists every page of the site's `procediments/`; the search box. What is particular to each site is in the table `WEBS` at the top of both files.
+`comprova-web.js` checks, for each site: ids, years and sessions agree; `EXERS` ↔ `data/` ↔ `pistes/src/` ↔ `config.js`; the format of every hint source; `DEMOS` lists every page of the site's `procediments/`; the search box. The format rules of the hints include the dot of the thousands. What is particular to each site is in the table `WEBS` at the top of both files.
+
+`prova-navegador.js` walks every step of every DEMO (`miraPassos`): formulas KaTeX cannot draw, anything wider than the window, empty fields in the editor, a unit or a punctuation mark that could be left alone on the next line, and a formula of a text broken in two lines although it fits in one. The CCSS-only pages are tried with all their examples, also at phone width. Run the two sites at the same time (`… mates` and `… ccss`) to halve the wait.
 
 `.github/workflows/proves.yml` runs the calculation tests on every change of `main` and the browser tests once a week.
 

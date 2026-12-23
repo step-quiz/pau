@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const faltaElPunt = require('./milers.js');
 
 const DIR = path.join(__dirname, '..');
 for (const fitxer of ['mates.js', 'formules.js', 'dades.js', 'recta-tangent.js', 'extrems.js', 'creixement.js', 'optimitzacio.js', 'matrius.js', 'polinomi-condicions.js', 'bolzano.js', 'asimptotes.js', 'arbres.js', 'probabilitat-total.js', 'bayes.js', 'binomial.js', 'determinant.js', 'rang.js', 'sistema-sci.js', 'discussio.js', 'inversa.js', 'equacio-matricial.js', 'esglaonar.js', 'geometria.js', 'pla.js', 'recta-plans.js', 'recta-pla.js', 'dues-rectes.js', 'distancies.js', 'projeccions.js', 'area-volum.js', 'perpendicular-comuna.js', 'primitiva.js', 'barrow.js', 'grafiques.js', 'integrals.js', 'area-eix.js', 'area-corbes.js', 'area-parametre.js', 'grafica-funcio.js', 'domini.js', 'tecnica-derivacio.js', 'operacions-matrius.js', 'integrals-immediates.js', 'equacions-recta.js', 'ruffini.js']) {
@@ -89,9 +90,11 @@ function aleatori(llavor) {
  * entén: treu les claus, \mathbin, \mathrel, \left, \right i els espais;
  * \cdot → *, ^{…} → ^(…), ^{\prime} → ', \frac{a}{b} → ((a)/(b)),
  * \sqrt{a} → sqrt(a), \pm → ±, \text{o} → | (disjunció), \text{…} → «…».
+ * El punt dels milers se'n va: 1.250 → 1250.
  */
 function textPla(tex) {
   let i = 0;
+  tex = tex.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1');
   const grup = () => {
     if (tex[i] !== '{') return tex[i++];           // argument d'un sol caràcter
     i++;
@@ -493,6 +496,7 @@ function comprovaGuio(passos, nFiles, nom) {
     const B = new Set(llista);
     comprova(B.size === llista.length, () => `${on}: claus repetides (${llista.filter((k, j) => llista.indexOf(k) !== j)})`);
     comprova(llista.every(k => /^[A-Za-z][A-Za-z0-9]*$/.test(k)), () => `${on}: clau no vàlida`);
+    for (const t of pas.files.concat(pas.text)) if (t) comprova(!faltaElPunt(t), () => `${on}: ${faltaElPunt(t)}`);
     if (anterior) {
       comprova(anterior.files.join('\n') !== pas.files.join('\n') || anterior.classes.join() !== pas.classes.join(), () => `${on}: idèntic a l'anterior`);
     }
@@ -1371,8 +1375,8 @@ function comprovaEsquemes(problema, model, llista) {
   comprova(mides(inicial).every(m => m.classe === 'et' && m.text === (m.f === 1 ? m.l : m.f + m.l)), () => `${nom}: una mida de l'esquema no és la seva lletra`);
   const pi = fr(355, 113), optim = model.optim(pi);
   const valorDe = {[model.v]: optim.valor(), [model.w]: model.W(optim, pi).valor()};
-  const llegeix = t => {               // «10», «≈ 31,8», «27π»: el nombre i la tolerància
-    const aprox = t.includes('≈'), net = t.replace('≈', '').replace(',', '.').trim();
+  const llegeix = t => {               // «10», «≈ 31,8», «1.600», «27π»: el nombre i la tolerància
+    const aprox = t.includes('≈'), net = t.replace('≈', '').replace(/\.(?=\d{3}(?!\d))/g, '').replace(',', '.').trim();
     const m = /^(-?[\d.]+)(π?)$/.exec(net);
     if (!m) return null;
     const dec = (m[1].split('.')[1] || '').length;
@@ -8019,6 +8023,7 @@ seccio('regles generals de totes les pàgines', () => {
       });
       // Els textos (enunciat i explicacions): les fórmules, ben tancades (un nombre parell de «$»).
       for (const t of textos) comprova((t.match(/\$/g) || []).length % 2 === 0, () => `${nom}: un «$» sense parella: «${t.slice(0, 90)}»`);
+      for (const t of [P.enunciat, P.resum]) if (t) comprova(!faltaElPunt(t(v)), () => `${nom}, enunciat o resum: ${faltaElPunt(t(v))}`);
       // Punts sense «=», i cap fórmula que digui «X» o «H» per a un punt a geometria.
       if (geometria) for (const t of textos) {
         comprova(!/\$[^$]*(^|[^\\a-zA-Z{])[A-Z](_\{?[^}= ]*\}?)?'?\s*=\s*\((?!x)[^$]*\$/.test(t.replace(/\\overrightarrow\{[^}]*\}|\\vec\{[^}]*\}/g, 'v')), () => `${nom}: un punt escrit amb «=» al text: «${t.slice(0, 90)}»`);

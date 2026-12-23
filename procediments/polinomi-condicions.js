@@ -183,7 +183,7 @@ const PROBLEMES = Object.freeze([
     id: 'beneficis', nom: 'Beneficis d\'una botiga',
     text: `Els beneficis d'una botiga, [u:en milers d'euros], segueixen la funció ${F3}, on $x$ són els anys que fa que va obrir. `
       + 'Troba $a$, $b$, $c$ i $d$ sabent que [1:el dia que va obrir no tenia beneficis], que [2:el segon any els beneficis van tenir '
-      + 'un màxim relatiu de $20\\,000$ €] i que [3:el tercer any hi va haver un punt d\'inflexió].',
+      + 'un màxim relatiu de $20.000$ €] i que [3:el tercer any hi va haver un punt d\'inflexió].',
     dades: [
       {frase: '1', condicions: [{ordre: 0, x: 0, valor: 0,
         text: 'El dia que va obrir és $x = 0$, i «no tenia beneficis» vol dir que en tenia $0$: $f(0) = 0$.'}]},
@@ -191,7 +191,7 @@ const PROBLEMES = Object.freeze([
         {ordre: 1, x: 2, valor: 0, extrem: 'maxim',
           text: 'Aquesta frase amaga dues dades (×2). La primera: el segon any, $x = 2$, hi ha un màxim relatiu, i per tant la derivada hi val $0$: $f\'(2) = 0$.'},
         {ordre: 0, x: 2, valor: 20, avis: 'u',
-          text: 'La segona: el valor del màxim. Compte amb les unitats! $f$ dona els beneficis en milers d\'euros, i $20\\,000$ € són $20$ milers d\'euros: $f(2) = 20$, i no $20\\,000$.'},
+          text: 'La segona: el valor del màxim. Compte amb les unitats! $f$ dona els beneficis en milers d\'euros, i $20.000$ € són $20$ milers d\'euros: $f(2) = 20$, i no $20.000$.'},
       ]},
       {frase: '3', condicions: [{ordre: 2, x: 3, valor: 0, inflexio: true,
         text: 'El tercer any, $x = 3$, hi ha un punt d\'inflexió: la segona derivada hi val $0$, $f\'\'(3) = 0$.'}]},

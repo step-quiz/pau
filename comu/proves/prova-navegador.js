@@ -5,6 +5,7 @@
 'use strict';
 const {chromium, devices} = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
+const {carregaPagines, adreces} = require('./pagines.js');
 
 const ARREL = path.resolve(__dirname, '..', '..');
 
@@ -24,9 +25,8 @@ const WEBS = {
     video: ['pro-25j-q3', 'CoPA9NIUrz4'], senseVideo: 'ana-24j-q1',
     cerques: [['bayes', 10], ['bayess', 10], ['interval de confiança', 8], ['ingressos', 8], ['matrius', 8], ['gauss', 10], ['2024', 15], ['binomial', 2], ['programació lineal', 3], ['optimització', 5], ['asímptota', 2]],
     llarg: ['tra-26s-q4b', 3], sis: ['ana-24j-q1', 'ana-24j-q3', 'alg-24j-q2', 'pro-24j-q5', 'pro-24j-q6'],
-    // els procediments que només són de CCSS: es miren pas a pas
-    propis: ['ingressos.html?p=teatre', 'ingressos.html?p=cafe', 'interval.html', 'interval.html?cas=p&n=300&k=100&c=99&r=40',
-      'normal.html?p=bateries', 'normal.html?p=moneda', 'sistema-text.html?p=forns', 'sistema-text.html?p=entrepans', 'taula.html?p=idiomes', 'taula.html?p=cinema'],
+    // els procediments que només són de CCSS, amb tots els seus exemples (llegits de la carpeta): també es miren al mòbil
+    propis: carregaPagines(path.join(ARREL, 'ccss/procediments')).flatMap(adreces),
   },
 };
 const local = (paquet, fitxer) => process.argv[2] && fs.existsSync(path.join(process.argv[2], paquet, fitxer)) ? path.join(process.argv[2], paquet) : null;
@@ -64,6 +64,40 @@ async function pagina(context, {pdfjs = true} = {}) {
   const p = await context.newPage();
   p.on('pageerror', e => espera(false, 'error de JavaScript: ' + e.message));
   return p;
+}
+/**
+ * Repassa tots els passos d'un DEMO obert (s'executa a la pàgina) i torna què hi ha malament: fórmules que KaTeX no dibuixa, coses
+ * que surten per la dreta, caselles de l'editor buides, unitats o signes de puntuació que podrien quedar sols a la línia de sota, i
+ * fórmules d'un text partides en dues línies tot i que hi caben senceres.
+ */
+function miraPassos() {
+  const UNITAT = '(?:€|%|k?g|[ck]?m[²³]?|h|minuts?|hores?|dies|anys|punts?|euros|litres?)(?![\\p{L}\\d])';
+  const separada = new RegExp(`\\d ${UNITAT}`, 'u'), capAqui = new RegExp(`^(?: ${UNITAT}|[.,;:?!)»])`, 'u'), mal = [];
+  const diu = (que, el) => mal.push(`${que}: «${el.textContent.trim().slice(0, 60)}»`);
+  procediment.senseInici();
+  for (let i = 0; i < procediment.total; i++) {
+    procediment.salta(i);
+    const abans = mal.length;
+    document.querySelectorAll('.katex-error').forEach(e => diu('KaTeX no dibuixa', e));
+    if (document.documentElement.scrollWidth > innerWidth) mal.push(`${document.documentElement.scrollWidth - innerWidth} px surten per la dreta`);
+    for (const e of document.querySelectorAll('[role=spinbutton]')) if (e.offsetParent && !e.textContent.trim()) mal.push(`casella buida: ${e.getAttribute('aria-label')}`);
+    const textos = document.createTreeWalker(document.getElementById('procediment'), NodeFilter.SHOW_TEXT);
+    for (let n = textos.nextNode(); n; n = textos.nextNode()) {
+      if (n.parentElement.closest('.katex, svg, select, .junts') || getComputedStyle(n.parentElement).whiteSpace === 'nowrap') continue;
+      const formula = n.previousSibling && n.previousSibling.classList && n.previousSibling.classList.contains('katex');
+      if (separada.test(n.data) || (formula && capAqui.test(n.data))) diu('es pot separar', n.parentElement);
+    }
+    for (const f of document.querySelectorAll('.text-pas .katex, .enunciat .katex, .fila.text .katex, .nota .katex, .resum .katex, .avis .katex')) {
+      const trossos = [...f.querySelectorAll('.base')].map(t => t.getBoundingClientRect());
+      if (!f.offsetParent || Math.max(...trossos.map(t => t.top)) < Math.min(...trossos.map(t => t.bottom)) - 1) continue;   // tota en una línia
+      let columna = f.parentElement;
+      while (getComputedStyle(columna).display.startsWith('inline')) columna = columna.parentElement;
+      const e = getComputedStyle(columna), lloc = columna.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight);
+      if (trossos.reduce((s, t) => s + t.width, 0) < lloc) diu('fórmula partida en dues línies', f);
+    }
+    if (mal.length > abans) return [`pas ${i + 1}: ${mal.slice(abans).join(' · ')}`];
+  }
+  return mal;
 }
 const captura = (p, nom) => (CAPTURES ? p.screenshot({path: path.join(CAPTURES, `${nomWeb}-${nom}.png`)}) : null);
 const text = (p, sel) => p.locator(sel).first().innerText();
@@ -208,31 +242,29 @@ async function prova(b, nom) {
     await p.locator('.targeta h2').first().click();
     espera(!await p.locator('dialog').evaluate(d => d.open) && await p.locator('.targeta').count() === 4, 'la targeta, sola, no obre res');
 
-    // cada DEMO arrenca, i el botó «← Repàs PAU» torna a la seva web
+    // cada DEMO arrenca, tots els passos es veuen bé, i el botó «← Repàs PAU» torna a la seva web
     if (KATEX) {
       for (const href of await p.evaluate(() => Object.values(DEMOS).flat().map(d => d[0]))) {
         await p.goto(URL_WEB + href);
         espera(await p.evaluate(() => typeof procediment === 'object' && procediment.total > 0), href + ' arrenca');
         espera(await p.locator('.avis').evaluate(a => !a.textContent.trim()).catch(() => true), href + ' no dona cap avís');
         espera(await p.locator('a.torna').evaluate(a => a.pathname) === web.torna, `${href} torna a ${web.torna}`);
+        const mal = await p.evaluate(miraPassos);
+        espera(!mal.length, `${href}, ${mal}`);
       }
     } else console.log('  (sense katex: no s\'obre cap DEMO)');
     await c.close();
 
-    // els procediments propis, pas a pas, a l'ordinador i al mòbil: KaTeX no falla i res no surt per la dreta
-    if (KATEX && web.propis.length) for (const viewport of [{width: 1280, height: 680}, {width: 390, height: 780}]) {
+    // els procediments propis, amb tots els exemples, a l'ordinador i al mòbil (alhora)
+    if (KATEX) await Promise.all([{width: 1280, height: 680}, {width: 390, height: 780}].map(async viewport => {
       const d = await b.newContext({viewport}), pag = await pagina(d);
       for (const a of web.propis) {
         await pag.goto(URL_WEB + 'procediments/' + a);
-        const total = await pag.evaluate(() => { procediment.senseInici(); return procediment.total; });
-        for (let i = 0; i < total; i++) {
-          const [malament, sobra] = await pag.evaluate(k => { procediment.salta(k);
-            return [document.querySelectorAll('.katex-error').length, document.documentElement.scrollWidth - innerWidth]; }, i);
-          espera(!malament && sobra <= 0, `${a} (${viewport.width} px), pas ${i + 1}: ${malament} errors de KaTeX, ${sobra} px de més`);
-        }
+        const mal = await pag.evaluate(miraPassos);
+        espera(!mal.length, `${a} (${viewport.width} px), ${mal}`);
       }
       await d.close();
-    }
+    }));
   }
 
   console.log(`${nom}: mòbil` + (PDFJS ? '' : ' (sense pdfjs-dist: el visor no es comprova)'));

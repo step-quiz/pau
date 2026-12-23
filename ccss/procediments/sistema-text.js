@@ -167,8 +167,8 @@ const perId = FIXOS.perId;
 /* ── 3. PASSOS ─────────────────────────────────────────────────────── */
 
 /** Files de la pissarra. */
-const FILA = Object.freeze({enunciat: 0, incognites: 1, sistema: 2, gauss: 3, esglaonat: 4, valors: 5, calcul: 6, resposta: 7});
-const N_FILES = 8;
+const FILA = Object.freeze({enunciat: 0, incognites: 1, sistema: 2, gauss: 3, esglaonat: 4, calcul: 5, resposta: 6});
+const N_FILES = 7;
 
 /** Les línies de sota les equacions: «Si x = 10, llavors z = 20» (['x', 10, 'z', 20]) o un càlcul o més (en TeX). */
 function liniesNota(nota) {
@@ -184,16 +184,11 @@ function passos(v) {
   const g = F.guio(N_FILES);
 
   /* 1. La lectura i les incògnites. */
-  const marca = {};
-  const enunciat = () => F.enunciatMarcat(p.text, id => marca[id] || '');
-  const marcaFrases = (ids, m) => { ids.forEach(id => { marca[id] = m; }); g.files[FILA.enunciat] = enunciat().tex; };
-  const frase = id => enunciat().principal[id];
-  marcaFrases([], '');
-  g.afegeix('Llegeix l\'enunciat sencer. Després, busca què et demanen.');
-  marcaFrases(['o'], 'objectiu');
-  g.afegeix(`Què et demanen? ${p.demanen}`);
+  const {llegeix, pinta: pintaFrases, frase} = F.lectura(g, FILA.enunciat, p.text, {o: 'objectiu'});
+  llegeix([], 'Llegeix l\'enunciat sencer. Després, busca què et demanen.');
+  llegeix(['o'], `Què et demanen? ${p.demanen}`);
   const llegenda = fins => F.filaText(p.incognites.slice(0, fins).map((t, j) => `${F.frase(`I${j + 1}`, `$${LLETRES[j]}$`)}: ${t}`).join('\n'));
-  marcaFrases(LLETRES.slice(0, N).filter(l => p.text.includes(`[${l}:`)), 'pregunta');
+  pintaFrases(LLETRES.slice(0, N).filter(l => p.text.includes(`[${l}:`)), 'pregunta');
   g.files[FILA.incognites] = llegenda(1);
   g.afegeix(`Posa nom a cada quantitat que et demanen. Una incògnita sempre és un nombre: $x$ és el ${p.incognites[0]}.`, {cursor: {arrossega: frase('x'), fins: 'I1'}});
   g.files[FILA.incognites] = llegenda(N);
@@ -204,14 +199,14 @@ function passos(v) {
   let nota = [];
   const pinta = clau => { g.files[FILA.sistema] = `${clau ? '\\left\\{' : ''}\\begin{array}{l} ${linies.filter(Boolean).concat(nota).join(' \\\\[6pt] ')} \\end{array}${clau ? '\\right.' : ''}`; };
   p.traduccio.forEach(t => {
-    if (t.frases) marcaFrases(t.frases, 'condicio');
+    if (t.frases) pintaFrases(t.frases, 'condicio');
     if (t.nota) nota = liniesNota(t.nota);
     else {
       linies[t.eq] = t.tex;
       if (t.de === null) nota = [];                                     // l'equació ja és a punt: el número inventat, fora
     }
     pinta(false);
-    g.afegeix(t.text, {cursor: t.de === null ? {clic: t.a} : t.clic ? {clic: t.de} : {arrossega: marca[t.de] ? frase(t.de) : t.de, fins: t.a}});
+    g.afegeix(t.text, {cursor: t.de === null ? {clic: t.a} : t.clic ? {clic: t.de} : {arrossega: frase(t.de) || t.de, fins: t.a}});
   });
   nota = [];
   pinta(true);
@@ -233,12 +228,15 @@ function passos(v) {
     g.files[FILA.esglaonat] = Mt.texSistema(B, {P: 'H'});
     g.afegeix('La matriu ja està esglaonada. Escriu les seves files com a equacions.');
 
-    // Cap amunt: z, y, x. Cada valor trobat, requadrat i a la seva fila (David); els càlculs, a sota.
+    // Cap amunt: z, y, x. Cada valor trobat, requadrat i a la seva línia (David); el càlcul del següent, a sobre, com a sistema-sci.js.
+    // Tot va en una sola fila: el valor que es fa servir no surt mai de la pissarra, i la z, que no té cap càlcul, no deixa cap forat.
     const trobats = [];
-    const troba = i => {
-      trobats.push(K(`V${i}`, `\\boxed{${LLETRES[i]} = ${n(valors[i])}}`));
-      g.files[FILA.valors] = `\\begin{array}{l} ${trobats.join(' \\\\[8pt] ')} \\end{array}`;
+    let calcul = [];
+    const escriu = () => {
+      const blocs = [calcul, trobats].filter(l => l.length).map(l => l.join(' \\\\[8pt] '));
+      g.files[FILA.calcul] = `\\begin{array}{l} ${blocs.join(' \\\\[12pt] ')} \\end{array}`;
     };
+    const troba = i => { trobats.push(K(`V${i}`, `\\boxed{${LLETRES[i]} = ${n(valors[i])}}`)); escriu(); };
     const ORD = ['primera', 'segona', 'tercera'];
     for (const i of [2, 1, 0]) {
       const [c, d] = [B[i][i], B[i][3]], v = LLETRES[i];
@@ -252,11 +250,10 @@ function passos(v) {
         continue;
       }
       const terme = j => (B[i][j].signe() < 0 ? ' - ' : ' + ') + (B[i][j].abs().igual(1) ? '' : `${n(B[i][j].abs())} \\cdot `) + n(valors[j]);
-      const linia = K(`C${i}a`, `${Mt.termeVar(c, v, true)}${altres.map(terme).join('')} = ${n(d)}`);
-      const calcul = l => { g.files[FILA.calcul] = `\\begin{array}{l} ${l.join(' \\\\[8pt] ')} \\end{array}`; };
-      calcul([linia]);
+      calcul = [K(`C${i}a`, `${Mt.termeVar(c, v, true)}${altres.map(terme).join('')} = ${n(d)}`)];
+      escriu();
       g.afegeix(`Substitueix ${altres.map(j => `$${LLETRES[j]} = ${n(valors[j])}$`).join(' i ')} a la ${ORD[i]} equació.`, {cursor: {arrossega: `V${altres[0]}`, fins: `C${i}a`}});
-      if (!c.igual(1)) calcul([linia, K(`C${i}b`, `${Mt.termeVar(c, v, true)} = ${n(resta)}`)]);
+      if (!c.igual(1)) calcul.push(K(`C${i}b`, `${Mt.termeVar(c, v, true)} = ${n(resta)}`));
       troba(i);
       const passa = altres.length > 1 ? 'Passa els nombres a l\'altre costat' : 'Passa el nombre a l\'altre costat';
       g.afegeix(`${passa}${c.igual(1) ? '' : ` i divideix per $${n(c)}$`}: $${valor}$.`, {cursor: {clic: `C${i}a`}});

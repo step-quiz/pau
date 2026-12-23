@@ -267,7 +267,7 @@ function passos(v) {
     termes[termes.length - 1] += R(t + 'r', igualOAprox(x.aprox)) + K(t + 'v', x.tex);
     pinta();
     const uns = (j === 0 ? ` i $${p}^{0} = 1$` : '') + (j === v.n ? ` i $${q}^{0} = 1$` : '');
-    g.afegeix(`$\\binom{${v.n}}{${j}} = ${combinatori(v.n, j)}$${uns}. Opera: $P(X = ${j}) ${igualOAprox(x.aprox)} ${x.tex}$`
+    g.afegeix(`$\\binom{${v.n}}{${j}} = ${M.ambMilers(combinatori(v.n, j))}$${uns}. Opera: $P(X = ${j}) ${igualOAprox(x.aprox)} ${x.tex}$`
       + (x.aprox ? ' (arrodonit).' : '.'));
   }
 

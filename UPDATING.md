@@ -41,11 +41,11 @@ pistes/ESTIL.md            style guide for hints (English; hints in Catalan) - M
 pistes/REVISIO.md          review tracker: one row per hint (lot, id, origin, source, author, status, notes)
 pistes/README.md           how David edits a hint by hand
 .devcontainer/install-latex.sh   installs TeX Live + poppler + qpdf (idempotent)
-.github/workflows/pistes.yml     on push to main touching pistes/src/**: rebuild all hints, commit changed PDFs
+.github/workflows/pistes.yml     on push to main touching pistes/src/** or ccss/pistes/src/**: rebuild the hints of both sites, commit changed PDFs
 .github/workflows/unzip-upload.yml  extracts ZIPs uploaded to _uploads/
 .github/workflows/proves.yml     runs the tests on push to main and after a ZIP; browser tests once a week
 .claude/hooks/session-start.sh   installs TeX Live in Claude Code cloud sessions
-.vscode/tasks.json         VS Code tasks: build the open hint / all hints
+.vscode/tasks.json         VS Code tasks: build the open hint (of either site) / all the hints of Matemàtiques / all the hints of CCSS
 pistes/editor/             the «Editor de pistes PAU» artifact: generator, template and docs
 procediments/              animated step-by-step procedures (shared engine + one page per procedure); see procediments/README.md
 comu/                      the web app of both sites (repas.js, repas.css), its tests (comu/proves/) and the PDF cropping tool (comu/eines/retalls.py)

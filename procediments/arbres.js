@@ -173,7 +173,7 @@ function valorDe(p) {
 /** La dada tal com la diu l'enunciat: «70\,\%» o «\dfrac{3}{5}». */
 const font = p => (p.endsWith('%') ? `${p.slice(0, -1)}\\,\\%` : `\\dfrac{${p.split('/')[0]}}{${p.split('/')[1]}}`);
 /** Una fracció en TeX, amb \dfrac. */
-const texFraccio = v => (v.esEnter() ? String(v.num) : `${v.signe() < 0 ? '-' : ''}\\dfrac{${Math.abs(v.num)}}{${v.den}}`);
+const texFraccio = v => (v.esEnter() ? M.ambMilers(v.num) : `${v.signe() < 0 ? '-' : ''}\\dfrac{${M.ambMilers(Math.abs(v.num))}}{${M.ambMilers(v.den)}}`);
 
 /**
  * L'arbre complet, amb tots els valors (Fraccio): {primer: [{e, v, tex, branca}],

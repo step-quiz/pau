@@ -82,11 +82,11 @@ filter, and the notice when nothing can be saved.
 
 ## 7. The same page for the CCSS procedures
 
-`ccss/procediments/frases.js` builds «Procediments de CCSS, frase per frase» with this template: statements and captions of the five own procedures, each step with
+`ccss/procediments/frases/frases.js` builds «Procediments de CCSS, frase per frase» with this template: statements and captions of all the own procedures (read from the folder), each step with
 its board (folded). Artifact: https://claude.ai/artifact/VGfVec4UyEEYb5njmDzhZw (slug `e4efc302-ca68-4007-a018-8214eade073e`); same collections. State on 23 December 2026: delivered, not reviewed yet.
 
 ```bash
-node ccss/procediments/frases.js <katex>/dist <out>/index.html      # «26 problemes, 441 frases…»
+node ccss/procediments/frases/frases.js <katex>/dist <out>/index.html      # «39 problemes, 640 frases…»
 ```
 
 - **Repeated sentences appear once.** Two sentences are the same if they agree once formulas and numbers are masked: they come from the same line of code. A repeated

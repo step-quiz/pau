@@ -19,8 +19,8 @@ Per a cada exercici `<id>` (per exemple `ana-26j-q1`), `data/` té tres PDF:
 `ccss/` és una segona web, bessona d'aquesta, per a **Matemàtiques Aplicades a les Ciències Socials**: 66 exercicis de
 la PAU (2023–2026) amb enunciat, pista i solució oficial, i procediments animats. Es publica a
 <https://pau.step-quiz.net/ccss/>. Fa servir la mateixa aplicació que aquesta (`comu/repas.js` i `comu/repas.css`); les seves
-dades són a `ccss/exercicis.js` i `ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a `procediments/`. Tot s'explica a
-`ccss/README.md`.
+dades són a `ccss/exercicis.js` i `ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a
+`procediments/`. Tot s'explica a `ccss/README.md`.
 
 ## Documentació
 
@@ -104,7 +104,7 @@ node comu/proves/prova-navegador.js <node_modules>     # les dues webs en un nav
   Si alguna falla, GitHub envia un correu. No bloqueja la publicació.
 - `.github/workflows/unzip-upload.yml`: descomprimeix els ZIP pujats a `_uploads/`.
 - `.devcontainer/` (Codespaces) i `.claude/hooks/session-start.sh` (sessions de Claude al núvol) instal·len TeX Live.
-- `.vscode/tasks.json`: tasques per compilar la pista oberta o totes les pistes.
+- `.vscode/tasks.json`: tasques per compilar la pista oberta (de qualsevol de les dues webs), totes les de Matemàtiques o totes les de CCSS.
 
 <!-- atribucio-centre:inici -->
 

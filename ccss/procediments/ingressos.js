@@ -11,7 +11,7 @@
      2. què és la x: no és el preu, sinó el nombre de canvis;
      3. un cas amb un número inventat (x = 3): preu, quantitat i ingressos;
      4. el mateix amb x en lloc de 3: la funció, com a polinomi;
-     5. f'(x) = 0 i f''(x) < 0: el màxim;
+     5. f'(x) = 0 i el signe de la derivada abans i després: el màxim;
      6. el preu, la quantitat i els ingressos amb la x trobada, i la resposta.
 
    Dades d'un problema: A és el primer factor (el preu) i B el segon (la
@@ -22,8 +22,8 @@
    Claus: E… frases de l'enunciat; C… el cas (x = 3); A…, G…, B… el preu,
    el guany i la quantitat; F… el producte amb números; L… I(x); a…, b…
    els dos parèntesis; t…, s… els quatre productes; p… el polinomi; D, d, q
-   la derivada; e… l'equació; S… la segona derivada; U…, V…, W…, R… el
-   preu, el guany, la quantitat i els ingressos amb la x trobada.
+   la derivada; e… l'equació; S…, T… el signe de la derivada abans i després
+   de la solució; U…, V…, W…, R… el preu, el guany, la quantitat i els ingressos amb la x trobada.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -153,9 +153,9 @@ const MARQUES = Object.freeze({o: 'objectiu', r: 'pregunta', i: 'valor', p: 'con
 /* ── 2. PASSOS ─────────────────────────────────────────────────────── */
 
 /** Files de la pissarra. */
-const FILA = Object.freeze({enunciat: 0, que: 1, cas: 2, a: 3, guany: 4, b: 5, funcio: 6, derivada: 7, equacio: 8, treball: 9, segona: 10,
-  finalA: 11, finalG: 12, finalB: 13, finalF: 14, resposta: 15});
-const N_FILES = 16;
+const FILA = Object.freeze({enunciat: 0, que: 1, cas: 2, a: 3, guany: 4, b: 5, funcio: 6, derivada: 7, equacio: 8, treball: 9, abans: 10, despres: 11,
+  finalA: 12, finalG: 13, finalB: 14, finalF: 15, resposta: 16});
+const N_FILES = 17;
 
 const nomFila = (P, nom) => K(P + 'n', `\\text{${nom}}`) + R(P + 'q', '=');
 /** «30 - 2 · 3» o, si el pas és 1, «24 - 3»: base + pas·valor, amb números. */
@@ -175,10 +175,7 @@ function passos(v) {
   const P1 = cost ? 'G' : 'A';                                             // la fila d'on surt
 
   /* 1. La lectura de l'enunciat. */
-  const llegides = new Set();
-  const enunciat = () => F.enunciatMarcat(p.text, id => (llegides.has(id) ? MARQUES[id] : ''));
-  const llegeix = (ids, text) => { ids.forEach(id => llegides.add(id)); g.files[FILA.enunciat] = enunciat().tex; g.afegeix(text); };
-  const frase = id => enunciat().principal[id];
+  const {llegeix, frase} = F.lectura(g, FILA.enunciat, p.text, MARQUES);
   llegeix([], 'Llegeix l\'enunciat a poc a poc i busca tres coses: què et demanen, què saps i què canvia.');
   llegeix(['r', 'o', 'i'], `Què et demanen? ${p.demanen}`);
   llegeix(cost ? ['p', 'q', 'k'] : ['p', 'q'], `Què saps? ${p.saps}`);
@@ -239,7 +236,7 @@ function passos(v) {
     {fusiona: {pc2: ['t3'], pc1: ['t1', 't2'], pc0: ['t0']}, cursor: {clic: 't2'}});
 
   /* 5. El màxim. */
-  const d1 = M.derivaTermes(termes), d2 = M.derivaTermes(d1);
+  const d1 = M.derivaTermes(termes);
   const D = F.membreEsquerre('D', f, 'x', 1);
   g.files[FILA.derivada] = D + F.derivadaIndicada('d', termes);
   g.afegeix(`Un màxim només pot ser on la derivada val $0$. Per tant, deriva $${f}(x)$.`, {cursor: {clic: 'LF'}});
@@ -251,10 +248,19 @@ function passos(v) {
   const [sol] = F.resolEquacio(g, {fila: FILA.equacio, treball: FILA.treball, P: 'e', termes: d1, lila: true,
     text: `Substitueix $${f}'(x)$ per la seva expressió.`, final: s => `La solució és $x = ${M.texNombre(s[0].valor)}$. Encara no és la resposta: falta saber si és un màxim.`});
   const x = sol.valor;
-  g.files[FILA.segona] = F.membreEsquerre('S', f, 'x', 2) + K('Sv', n(d2[0].c));
-  g.afegeix(`Per saber-ho, torna a derivar: $${f}''(x) = ${n(d2[0].c)}$.`, {cursor: {clic: 'DF'}});
-  g.files[FILA.segona] += R('Sw', '<') + K('Sz', '0');
-  g.afegeix(`La segona derivada és negativa: en $x = ${n(x)}$ hi ha un màxim relatiu. És l'únic punt crític, i per tant és el valor més gran de la funció.`);
+  // El signe de la derivada a cada costat de la solució, com a les pistes i a les pautes oficials (David, 23/12/2026).
+  const [tAbans, tDespres] = [x.resta(1), x.suma(1)];
+  const signe = (S, t) => {
+    const val = M.valorTermes(d1, t);
+    return F.membreEsquerre(S, f, n(t), 1) + F.substituit(S, d1, t) + R(S + 'r', '=') + K(S + 'R', n(val)) + R(S + 'w', val.signe() > 0 ? '>' : '<') + K(S + 'z', '0');
+  };
+  g.files[FILA.abans] = signe('S', tAbans);
+  g.afegeix(`Per saber-ho, mira el signe de la derivada abans i després de $x = ${n(x)}$. Abans, tria per exemple $x = ${n(tAbans)}$: surt positiva.`, {cursor: {clic: 'DF'}});
+  g.files[FILA.despres] = signe('T', tDespres);
+  g.afegeix(`Després, tria per exemple $x = ${n(tDespres)}$: surt negativa.`, {cursor: {clic: 'DF'}});
+  g.files[FILA.abans] += '\\quad' + K('Sk', '\\text{creix}');
+  g.files[FILA.despres] += '\\quad' + K('Tk', '\\text{decreix}');
+  g.afegeix(`Si la derivada és positiva, la funció creix; si és negativa, decreix. Creix fins a $x = ${n(x)}$ i després decreix: en $x = ${n(x)}$ hi ha el màxim.`);
 
   /* 6. La resposta: es torna a les expressions de l'apartat 4, ara amb la x bona. */
   const ax = valorEn(A, x), gx = valorEn(guany, x), bx = valorEn(B, x), fx = gx.producte(bx);

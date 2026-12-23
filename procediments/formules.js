@@ -55,7 +55,8 @@ const CLAU_VALIDA = /^[A-Za-z][A-Za-z0-9]*$/;
 // per veure d'on surt cada terme d'una suma.
 // actual: lila, el que s'està calculant ara (p. ex. P(X = 4) a la pregunta i a la seva línia).
 // solucio: lila, les solucions trobades d'una equació.
-const MARQUES = new Set(['mes', 'menys', 'tria', 'cami0', 'cami1', 'cami2', 'actual', 'solucio']);
+// pregunta/valor: els dos tons de lila de les dues preguntes d'un enunciat, a la seva resposta.
+const MARQUES = new Set(['mes', 'menys', 'tria', 'cami0', 'cami1', 'cami2', 'actual', 'solucio', 'pregunta', 'valor']);
 
 /** Símbol amb clau, i potser amb una marca: \htmlData{k=a11,marca=mes}{m}. */
 function clau(k, tex, marca = '') {
@@ -618,6 +619,23 @@ function enunciatMarcat(text, marca) {
   return {tex: filaText(resultat), principal};
 }
 
+/**
+ * La lectura d'un enunciat com aquest, a la fila «fila» del guió «g»: les frases es van pintant a mesura que es
+ * llegeixen, i es queden pintades. «marques»: {id: marca}, el color de cada frase.
+ *   const lectura = Formules.lectura(g, 0, p.text, {o: 'objectiu', c: 'condicio'});
+ *   lectura.llegeix(['o'], 'Què et demanen? …');   // pinta les frases «o» i afegeix el pas
+ *   lectura.pinta(['c']);                          // les pinta, i prou (amb un segon argument, d'un altre color)
+ *   lectura.frase('c')                             // la clau de la frase «c», per arrossegar-la (undefined si no hi és)
+ */
+function lectura(g, fila, text, marques = {}) {
+  const color = {}, {principal} = enunciatMarcat(text, () => '');
+  const pinta = (ids, marca) => {
+    ids.forEach(id => { color[id] = marca || marques[id]; });
+    g.files[fila] = enunciatMarcat(text, id => color[id] || '').tex;
+  };
+  return {pinta, llegeix(ids, textPas) { pinta(ids); g.afegeix(textPas); }, frase: id => principal[id]};
+}
+
 
 /* ── 6. FILES LLARGUES: EN DIVERSES LÍNIES ─────────────────────────── */
 
@@ -650,7 +668,7 @@ function ampleTex(tex) {
   t = t.replace(/\\[A-Za-z]+|\\./g, o => { ample += o in AMPLE_ORDRE ? AMPLE_ORDRE[o] : 10; return ''; });
   for (const c of t.replace(/[{}\s]/g, '')) {
     ample += /[mw]/.test(c) ? 14.5 : /[A-Za-z]/.test(c) ? 9 : /\d/.test(c) ? 8.5 : /[()\[\]]/.test(c) ? 6.5
-      : c === '|' ? 4 : c === ',' ? 4 : /[+-]/.test(c) ? 16 : /[=<>]/.test(c) ? 20 : 9;
+      : /[|,.]/.test(c) ? 4 : /[+-]/.test(c) ? 16 : /[=<>]/.test(c) ? 20 : 9;
   }
   return Math.round(ample * 1.08);
 }
@@ -729,7 +747,7 @@ arrel.Formules = Object.freeze({
   derivadaIndicada, derivadaBaixada, derivadaFeta, derivadaDirecta,
   integralIndicada, integralRegla, integralFeta, mesC, passosIntegral,
   equacio, resolPolinomi, resolEquacio, marcaSolucio, tatxaSolucio, textSolucions, tatxa,
-  filaText, frase, enunciatMarcat,
+  filaText, frase, enunciatMarcat, lectura,
   ampleTex, enLinies,
   guio,
 });

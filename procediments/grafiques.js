@@ -23,8 +23,8 @@ const AMPLE = 300, ALT = 170, MARGE = 14;
 const nombre = x => { const f = M.Fraccio.de(x); return f.num / f.den; };
 const valor = (termes, x) => termes.reduce((s, t) => s + nombre(t.c) * x ** t.n, 0);
 const arrodoneix = x => Math.round(x * 10) / 10;
-/** «−3/2»: un nombre per escriure a l'eix. */
-const etiqueta = m => { const f = M.Fraccio.de(m); return (f.num < 0 ? '−' : '') + Math.abs(f.num) + (f.den > 1 ? '/' + f.den : ''); };
+/** «−3/2», «1.000»: un nombre per escriure a l'eix. */
+const etiqueta = m => { const f = M.Fraccio.de(m); return (f.num < 0 ? '−' : '') + M.ambMilers(Math.abs(f.num)) + (f.den > 1 ? '/' + M.ambMilers(f.den) : ''); };
 
 /**
  * La gràfica. «corbes»: [{termes, nom}] (una o dues); «zones»: [{l, r, dalt, baix, classe}] amb
@@ -85,9 +85,10 @@ function finestra(punts) {
  *   x, y:       la finestra, [mínim, màxim]
  *   asimptotes: [{v: x}] verticals, [{h: y}] horitzontals, [{m, n}] obliqües y = mx + n (discontínues);
  *               amb «text», el rètol de la recta (p. ex. «Equació: x = 1»)
- *   punts:      [{x, y}] els punts de la taula (rodonets)
+ *   punts:      [{x, y}] els punts de la taula (rodonets); amb «obert», un punt que no és de la gràfica (blanc per dins)
  *   corba:      fals → només els eixos, les asímptotes i els punts
  *   marquesX:   opcional, [{x, text}] les marques de l'eix x (si no, els enters, cada 1, 2 o 5 unitats)
+ *   alt:        opcional, l'alçada del dibuix (300), si a la pissarra hi ha d'haver més coses
  * El resum final (David, 24/11/2026), opcional:
  *   creixement: [{a, b, positiu}] la corba és verda on creix (positiu) i vermella on decreix
  *   concavitat: [{a, b, positiu}] franges de fons: blaves amb ∪ (positiva), taronja amb ∩ (negativa)
@@ -95,8 +96,8 @@ function finestra(punts) {
  *               toparia amb la corba, un altre rètol o la vora, se'n tria una altra posició)
  */
 function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], punts = [], corba = true, marquesX = null,
-  creixement = null, concavitat = null, etiquetes = []}) {
-  const W = 420, H = 300, M = 16;
+  alt = 300, creixement = null, concavitat = null, etiquetes = []}) {
+  const W = 420, H = alt, M = 16;
   const X = x => arrodoneix(M + (x - xmin) / (xmax - xmin) * (W - 2 * M));
   const Y = y => arrodoneix(M + (ymax - y) / (ymax - ymin) * (H - 2 * M));
   const marge = (ymax - ymin) * 2;                    // fora de la finestra la corba es retalla, però no gaire lluny
@@ -195,7 +196,7 @@ function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], pun
   }
   const trac = Object.entries(camins).map(([c, {d}]) => `<path class="${c}" d="${d}"/>`).join('');
   svg += `<g clip-path="url(#finestra-esbos)">${rectes}${trac}</g>`;
-  for (const p of punts) if (p.x >= xmin && p.x <= xmax && p.y >= ymin && p.y <= ymax) svg += `<circle class="punt-esbos" cx="${X(p.x)}" cy="${Y(p.y)}" r="3.6"/>`;
+  for (const p of punts) if (p.x >= xmin && p.x <= xmax && p.y >= ymin && p.y <= ymax) svg += `<circle class="punt-esbos${p.obert ? ' obert' : ''}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.obert ? 4.4 : 3.6}"/>`;
   // Els rètols de les asímptotes.
   const caixa = (x, y, anc, text, alt = 15) => {
     const w = 7.4 * [...text].length, x1 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x;

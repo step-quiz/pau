@@ -244,7 +244,7 @@ const PROBLEMES = Object.freeze([
   },
   {
     id: 'pista', nom: 'Pista d\'atletisme',
-    figura: {dibuix: 'pista', lletres: {x: 100, r: 22}, final: {x: 100, r: 100 / Math.PI}, textos: {x: '100', r: '≈ 31,8', '2r': '≈ 63,7'}, valor: 'A ≈ 6366 m²'},
+    figura: {dibuix: 'pista', lletres: {x: 100, r: 22}, final: {x: 100, r: 100 / Math.PI}, textos: {x: '100', r: '≈ 31,8', '2r': '≈ 63,7'}, valor: 'A ≈ 6.366 m²'},
     lectura: {
       text: 'Una pista d\'atletisme té forma de rectangle amb un semicercle a cada extrem, i [c*:la corda interior fa $400$ m]. '
         + 'Volem que [o*:el camp rectangular del mig tingui l\'àrea més gran possible]. [p*:Quines mides ha de tenir?] [q*:Quina és aquesta àrea?]',
@@ -275,10 +275,10 @@ const PROBLEMES = Object.freeze([
     },
     segona: {tex: '-4\\pi', text: 'Per saber si és un màxim, calcula la segona derivada.', valor: 'A\'\'\\left(\\dfrac{100}{\\pi}\\right) = -4\\pi'},
     altra: {calcul: 'x = 200 - \\pi \\cdot \\dfrac{100}{\\pi} = 100', resposta: 'x = 100', text: 'Calcula la longitud de les rectes: $x = 200 - \\pi r$.'},
-    optim: {calcul: 'A\\left(\\dfrac{100}{\\pi}\\right) = 2 \\cdot \\dfrac{100}{\\pi} \\cdot 100 = \\dfrac{20000}{\\pi}', resposta: 'A = \\dfrac{20000}{\\pi}',
+    optim: {calcul: 'A\\left(\\dfrac{100}{\\pi}\\right) = 2 \\cdot \\dfrac{100}{\\pi} \\cdot 100 = \\dfrac{20.000}{\\pi}', resposta: 'A = \\dfrac{20.000}{\\pi}',
       text: 'Calcula l\'àrea màxima: $A = 2r \\cdot x$.'},
     resposta: ['Els semicercles han de tenir radi $\\frac{100}{\\pi} \\approx 31{,}8$ m, i les rectes, $100$ m. El camp fa $100$ m per $\\frac{200}{\\pi} \\approx 63{,}7$ m.',
-      'L\'àrea màxima és $\\frac{20000}{\\pi} \\approx 6366$ m².'],
+      'L\'àrea màxima és $\\frac{20.000}{\\pi} \\approx 6.366$ m².'],
   },
   {
     id: 'cartell', nom: 'Cartell amb marges',
@@ -326,7 +326,7 @@ const PROBLEMES = Object.freeze([
   },
   {
     id: 'finca', nom: 'Finca al costat d\'un camí',
-    figura: {dibuix: 'finca', lletres: {x: 26, y: 31}, final: {x: 40, y: 20}, textos: {x: '40', y: '20'}, valor: 'C = 1600 €'},
+    figura: {dibuix: 'finca', lletres: {x: 26, y: 31}, final: {x: 40, y: 20}, textos: {x: '40', y: '20'}, valor: 'C = 1.600 €'},
     lectura: {
       text: 'Volem tancar una finca rectangular de [c*:$800$ m²] que toca un camí. La tanca del costat del camí costa $30$ €/m, '
         + 'i la dels altres tres costats, $10$ €/m. [p*:Quines mides] fan que la tanca [o*:costi tan poc com sigui possible]? [q*:Quant costarà?]',
@@ -345,29 +345,29 @@ const PROBLEMES = Object.freeze([
     ],
     substitucio: {tex: '20x + 40 \\cdot \\dfrac{800}{x}', text: 'Substitueix $y$ a la funció: ara el cost només depèn de $x$.'},
     simplifica: [
-      {tex: '20x + \\dfrac{32000}{x}', text: 'Fes el producte: $40 \\cdot 800 = 32000$.'},
-      {tex: '\\dfrac{20x^{2} + 32000}{x}', text: 'Fes denominador comú: així posteriorment la derivaràs com un quocient.'},
+      {tex: '20x + \\dfrac{32.000}{x}', text: 'Fes el producte: $40 \\cdot 800 = 32.000$.'},
+      {tex: '\\dfrac{20x^{2} + 32.000}{x}', text: 'Fes denominador comú: així posteriorment la derivaràs com un quocient.'},
     ],
     domini: {tex: 'x > 0', text: 'El domini: el costat ha de ser positiu, $x > 0$ (i llavors l\'altre costat també ho és).'},
-    derivada: {quocient: '\\dfrac{40x \\cdot x - (20x^{2} + 32000) \\cdot 1}{x^{2}}', text: 'Deriva-la amb la regla del quocient, $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$, amb $u = 20x^2 + 32000$ i $v = x$.',
-      tex: '\\dfrac{20x^{2} - 32000}{x^{2}}', simplifica: 'Simplifica el numerador: $40x^2 - 20x^2 - 32000 = 20x^2 - 32000$.'},
+    derivada: {quocient: '\\dfrac{40x \\cdot x - (20x^{2} + 32.000) \\cdot 1}{x^{2}}', text: 'Deriva-la amb la regla del quocient, $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$, amb $u = 20x^2 + 32.000$ i $v = x$.',
+      tex: '\\dfrac{20x^{2} - 32.000}{x^{2}}', simplifica: 'Simplifica el numerador: $40x^2 - 20x^2 - 32.000 = 20x^2 - 32.000$.'},
     equacio: {
       manual: [
-        {tex: '\\dfrac{20x^{2} - 32000}{x^{2}} = 0', text: 'Substitueix $C\'(x)$ per la seva expressió.'},
-        {tex: '20x^{2} - 32000 = 0', text: 'Una fracció val $0$ només si el numerador és $0$.'},
-        {tex: 'x^{2} = 1600', text: 'Passa el $-32000$ a l\'altre costat i divideix per $20$.'},
+        {tex: '\\dfrac{20x^{2} - 32.000}{x^{2}} = 0', text: 'Substitueix $C\'(x)$ per la seva expressió.'},
+        {tex: '20x^{2} - 32.000 = 0', text: 'Una fracció val $0$ només si el numerador és $0$.'},
+        {tex: 'x^{2} = 1.600', text: 'Passa el $-32.000$ a l\'altre costat i divideix per $20$.'},
         {tex: 'x = \\pm 40', text: 'Fes l\'arrel quadrada: hi ha dues solucions.'},
         {tex: 'x = 40', text: 'Pel context del problema, $x = -40$ no serveix: un costat no pot ser negatiu.'},
       ],
       candidat: '40',
     },
-    segona: {quocient: '\\dfrac{40x \\cdot x^{2} - (20x^{2} - 32000) \\cdot 2x}{x^{4}}', text: 'Per saber si és un mínim, calcula la segona derivada, també amb la regla del quocient.',
-      tex: '\\dfrac{64000}{x^{3}}', simplifica: 'Simplifica: el numerador és $40x^3 - 40x^3 + 64000x = 64000x$; divideix-lo, i també el denominador, per $x$.',
-      valor: 'C\'\'(40) = \\dfrac{64000}{40^{3}} = 1'},
+    segona: {quocient: '\\dfrac{40x \\cdot x^{2} - (20x^{2} - 32.000) \\cdot 2x}{x^{4}}', text: 'Per saber si és un mínim, calcula la segona derivada, també amb la regla del quocient.',
+      tex: '\\dfrac{64.000}{x^{3}}', simplifica: 'Simplifica: el numerador és $40x^3 - 40x^3 + 64.000x = 64.000x$; divideix-lo, i també el denominador, per $x$.',
+      valor: 'C\'\'(40) = \\dfrac{64.000}{40^{3}} = 1'},
     altra: {calcul: 'y = \\dfrac{800}{40} = 20', resposta: 'y = 20', text: 'Calcula l\'altre costat: $y = \\frac{800}{x}$.'},
-    optim: {calcul: 'C(40) = 20 \\cdot 40 + \\dfrac{32000}{40} = 1600', resposta: 'C = 1600', text: 'Calcula el cost mínim.'},
+    optim: {calcul: 'C(40) = 20 \\cdot 40 + \\dfrac{32.000}{40} = 1.600', resposta: 'C = 1.600', text: 'Calcula el cost mínim.'},
     resposta: ['La finca ha de fer $40$ m (els costats perpendiculars al camí) per $20$ m (el costat del camí).',
-      'El cost mínim de la tanca és $1600$ €.'],
+      'El cost mínim de la tanca és $1.600$ €.'],
   },
   {
     id: 'parabola', nom: 'Rectangle sota una paràbola',
@@ -528,9 +528,9 @@ const PROBLEMES = Object.freeze([
     segona: {quocient: '\\dfrac{3\\sqrt{x^{2} + 9} - x \\cdot \\frac{3x}{\\sqrt{x^{2} + 9}}}{9 \\cdot (x^{2} + 9)}',
       text: 'Per saber si és un mínim, calcula la segona derivada: el $-\\frac{1}{5}$ desapareix, i $\\frac{x}{3\\sqrt{x^2 + 9}}$ es deriva amb la regla del quocient.',
       substitueix: 'Substitueix $x = \\frac{9}{4}$ a la segona derivada, sense simplificar-la: $x^2 + 9 = \\frac{81}{16} + 9 = \\frac{225}{16}$ i $\\sqrt{x^2 + 9} = \\frac{15}{4}$. '
-        + 'El numerador és $3 \\cdot \\frac{15}{4} - \\frac{9}{4} \\cdot \\frac{3 \\cdot \\frac{9}{4}}{\\frac{15}{4}} = \\frac{45}{4} - \\frac{81}{20} = \\frac{36}{5}$ i el denominador, $9 \\cdot \\frac{225}{16} = \\frac{2025}{16}$. '
-        + 'Surt $\\frac{36}{5} : \\frac{2025}{16} = \\frac{64}{1125}$.',
-      valor: 't\'\'\\left(\\dfrac{9}{4}\\right) = \\dfrac{3 \\cdot \\frac{15}{4} - \\frac{9}{4} \\cdot \\frac{3 \\cdot \\frac{9}{4}}{\\frac{15}{4}}}{9 \\cdot \\frac{225}{16}} = \\dfrac{\\frac{36}{5}}{\\frac{2025}{16}} = \\dfrac{64}{1125}'},
+        + 'El numerador és $3 \\cdot \\frac{15}{4} - \\frac{9}{4} \\cdot \\frac{3 \\cdot \\frac{9}{4}}{\\frac{15}{4}} = \\frac{45}{4} - \\frac{81}{20} = \\frac{36}{5}$ i el denominador, $9 \\cdot \\frac{225}{16} = \\frac{2.025}{16}$. '
+        + 'Surt $\\frac{36}{5} : \\frac{2.025}{16} = \\frac{64}{1.125}$.',
+      valor: 't\'\'\\left(\\dfrac{9}{4}\\right) = \\dfrac{3 \\cdot \\frac{15}{4} - \\frac{9}{4} \\cdot \\frac{3 \\cdot \\frac{9}{4}}{\\frac{15}{4}}}{9 \\cdot \\frac{225}{16}} = \\dfrac{\\frac{36}{5}}{\\frac{2.025}{16}} = \\dfrac{64}{1.125}'},
     altra: {calcul: 'y = \\sqrt{\\left(\\dfrac{9}{4}\\right)^{2} + 9} = \\dfrac{15}{4}', resposta: 'y = \\dfrac{15}{4}', text: 'Calcula el tram nedant: $y = \\sqrt{x^2 + 9}$.'},
     optim: {calcul: 't\\left(\\dfrac{9}{4}\\right) = \\dfrac{5}{4} + \\dfrac{3}{4} = 2', resposta: 't = 2',
       text: 'Calcula el temps mínim: nedant, $\\frac{15}{4} : 3 = \\frac{5}{4}$ h; caminant, $\\left(6 - \\frac{9}{4}\\right) : 5 = \\frac{3}{4}$ h.'},

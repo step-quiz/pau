@@ -18,7 +18,7 @@ Rules for writing and reviewing the hints (`pistes/src/<id>.tex`, compiled to `d
 
    The exception is a minimal worked example (one row, one element, one term) that shows the move and leaves the rest to the student.
 4. **Coherence with the official solution** (`data/<id>-s.pdf`). The hint leads to a method the pauta accepts. It never contradicts the pauta. It does not make the student lose a step the pauta scores separately (§7.5).
-5. **Fidelity to the statement.** The statement reproduced in the hint PDF is the official one, verbatim. `UPDATING.md` §5 explains how to handle figures and notes.
+5. **Fidelity to the statement.** The statement reproduced in the hint PDF is the official one, verbatim, with one exception: the dot of the thousands (§5). `UPDATING.md` §5 explains how to handle figures and notes.
 6. **David's words are final.** When David suggests a wording during review, use it verbatim. Deviate only to fix a mathematical inaccuracy or a typographic defect, change as little as possible, and say so in the reply. Precedent: `alg-23j-q4` a), where «En el càlcul,» was added so that $(2+\lambda)^3$ is not read as the whole determinant.
 7. **Hints written by David.** If *Autor = David* in `REVISIO.md`, correct errors only, unless David says otherwise. If a hint contains text marked «text del David», keep his move.
 
@@ -62,6 +62,7 @@ Pedagogical failure modes. Each 🟠 proposal names one; the review page shows i
 ## 5. Notation and layout
 
 - Vectors: `\vec{PQ}`, `\vec{n}`. Cross product: `\times`. Dot product: `\cdot`. Since 2026-10-24, `pista.sty` makes `\vec` with two or more letters (`\vec{AB}`) an `\overrightarrow`, so the arrow spans the whole name; one letter (`\vec{n}`, `\vec{v}_{r}`) keeps the usual accent. Always write `\vec{…}`: never `\overrightarrow` by hand, and keep subscripts outside (`\vec{v}_{r}`).
+- **Thousands always with a dot, everywhere** (David, 2026-12-23: «escriu el punt dels milers SEMPRE i A TOT ARREU»): `1.299`, `f(1.000)`, `36.000`, `1.000\,\text{MW}`. Also in the reproduced statement, even where the official PDF prints a space (`8\,000`) or nothing. Not for years or decimals. `comu/proves/comprova-web.js` checks it.
 - Decimal comma: `2{,}5`. Percentages: `16\,\%`. Units with a thin space: `10\,\text{m}`, `2{,}5\,\euro/\text{m}`.
 - Matrices: `pmatrix`. Augmented matrix: `A^{'}`. Systems: `\left.\begin{array}{r} … \end{array}\right\}`.
 - **In hint text, matrices go in display math** (`\[ … \]`), not inline in running text: an inline `pmatrix` breaks the line spacing. Statements keep the official layout.

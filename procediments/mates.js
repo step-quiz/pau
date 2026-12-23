@@ -167,8 +167,8 @@ class Radical {
   /** «\sqrt{3}», «-2\sqrt{3}», «\frac{5\sqrt{3}}{4}», «1 + \sqrt{2}»; un racional, com texNombre. */
   tex() {
     if (this.b.esZero()) return texNombre(this.a);
-    const b = this.b.abs(), arrel = (b.num === 1 ? '' : b.num) + `\\sqrt{${this.r}}`;
-    const radical = b.den === 1 ? arrel : `\\frac{${arrel}}{${b.den}}`;
+    const b = this.b.abs(), arrel = (b.num === 1 ? '' : ambMilers(b.num)) + `\\sqrt{${ambMilers(this.r)}}`;
+    const radical = b.den === 1 ? arrel : `\\frac{${arrel}}{${ambMilers(b.den)}}`;
     if (this.a.esZero()) return (this.b.signe() < 0 ? '-' : '') + radical;
     return `${texNombre(this.a)} ${this.b.signe() < 0 ? '-' : '+'} ${radical}`;
   }
@@ -572,12 +572,15 @@ function arrelsRacionals(llista) {
 
 /* ── 5. ESCRIPTURA ─────────────────────────────────────────────────── */
 
-/** Nombre en TeX: «-3», «\frac{1}{2}», «-\frac{1}{2}». */
+/** El punt dels milers, sempre i a tot arreu (David, 23/12/2026): 1234567 → «1.234.567», 1250 → «1.250». Només per a enters. */
+const ambMilers = enter => String(enter).replace(/\B(?=(\d{3})+$)/g, '.');
+
+/** Nombre en TeX: «-3», «1.250», «\frac{1}{2}», «-\frac{1}{2}». */
 function texNombre(v) {
   if (v instanceof Radical) return v.tex();
   v = Fraccio.de(v);
-  if (v.esEnter()) return String(v.num);
-  return (v.num < 0 ? '-' : '') + `\\frac{${Math.abs(v.num)}}{${v.den}}`;
+  if (v.esEnter()) return ambMilers(v.num);
+  return (v.num < 0 ? '-' : '') + `\\frac{${ambMilers(Math.abs(v.num))}}{${ambMilers(v.den)}}`;
 }
 
 /** Nombre en TeX, entre parèntesis si és negatiu o fraccionari: «(-2)». */
@@ -625,11 +628,11 @@ function decimalsDe(x) {
   return d === 1 ? k + Math.max(k2, k5) : null;
 }
 
-/** Les xifres de |x| arrodonit a «dec» decimals, amb coma: «0{,}375». */
+/** Les xifres de |x| arrodonit a «dec» decimals, amb coma, i amb el punt dels milers: «0{,}375», «1.250{,}5». */
 function xifres(x, dec) {
   const n = Math.round(Math.abs(x.num) * 10 ** dec / x.den);
   const s = String(n).padStart(dec + 1, '0');
-  return dec ? `${s.slice(0, -dec)}{,}${s.slice(-dec)}` : s;
+  return dec ? `${ambMilers(s.slice(0, -dec))}{,}${s.slice(-dec)}` : ambMilers(s);
 }
 
 /**
@@ -655,7 +658,7 @@ arrel.Mates = Object.freeze({
   Fraccio, Radical, ErrorLectura, mcd,
   llegeix, llegeixNombre, avalua, polinomi,
   termes, coeficientsDe, sumaPolinomis, producteDePolinomis, derivaTermes, integraTermes, valorTermes, arrelExacta, arrelsRacionals,
-  texNombre, texEntreParentesis, texPolinomi, textPolinomi, formaDecimal, texDecimal,
+  ambMilers, texNombre, texEntreParentesis, texPolinomi, textPolinomi, formaDecimal, texDecimal,
 });
 
 })(globalThis);

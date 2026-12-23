@@ -76,8 +76,10 @@ button{font:inherit; color:inherit}
 }
 .enunciat{margin:0; max-width:68ch; font-size:15px}
 .enunciat .katex{font-size:1.05em}
-/* Una fórmula dins d'un text mai es parteix en dues línies (David: «això no ha de passar mai»): salta sencera a la línia següent */
-.enunciat .katex, .fila.text .katex, .text-pas .katex, .avis .katex{white-space:nowrap}
+/* Una fórmula dins d'un text mai es parteix en dues línies (David: «això no ha de passar mai»), ni se separa del que porta enganxat:
+   la unitat («24 €»), un punt, un parèntesi. Va dins d'una caixa (motor.js, textAmbFormules) que salta sencera a la línia següent.
+   Només si és més ampla que tota la columna (n'hi ha poquíssimes) es parteix per dins, pel = o pel +, abans que sortir de la pàgina. */
+.junts{display:inline-block; max-width:100%}
 .avis{
   margin:0; padding:10px 14px; border-radius:8px; font-size:.9rem;
   background:#fff7ea; border:1px solid #f1d3a8; color:#7a4510;
@@ -209,6 +211,7 @@ button{font:inherit; color:inherit}
 .fila.figura svg.esbos text.petit{font-size:15px}   /* l'esbós té una finestra més ampla (420): les marques, com a les altres gràfiques */
 .fila.figura .asimptota{stroke:#64748b; stroke-width:1.3; stroke-dasharray:6 4; fill:none}   /* esbós d'una funció */
 .fila.figura .punt-esbos{fill:var(--cat); stroke:#fff; stroke-width:1.2}
+.fila.figura .punt-esbos.obert{fill:#fff; stroke:var(--cat); stroke-width:2.2}   /* un punt que no és de la gràfica (ccss/procediments/continuitat.js) */
 /* La recta real amb conjunts (domini.js): una línia per conjunt; punt tancat = l'extrem hi pertany, obert = no hi pertany. */
 .fila.figura g.conj-cond{--c:var(--cat)}
 .fila.figura g.conj-dom{--c:#15803d}
@@ -217,6 +220,10 @@ button{font:inherit; color:inherit}
 .fila.figura .pt-tancat{fill:var(--c); stroke:var(--c); stroke-width:2}
 .fila.figura .pt-obert{fill:#fff; stroke:var(--c); stroke-width:2.6}
 .fila.figura text[text-anchor=middle]{font-style:normal}
+/* La recta partida per les solucions d'una inequació, amb el signe de cada tros (ccss/procediments/inequacio.js) */
+.fila.figura .signes text{font:17px var(--lletra)}
+.fila.figura .signes text.signe{font-size:28px}
+.fila.figura .signes text.prova{fill:#64748b}   /* el valor que s'hi prova: gris, perquè no es confongui amb les solucions */
 /* Marques dins de les fórmules (\htmlData{k=…,marca=…}): els productes de Sarrus, un menor triat… */
 .katex [data-marca="mes"]{background:rgba(16,185,129,.30); box-shadow:0 0 0 3px rgba(16,185,129,.30); border-radius:2px}
 .katex [data-marca="menys"]{background:rgba(220,38,38,.22); box-shadow:0 0 0 3px rgba(220,38,38,.22); border-radius:2px}
@@ -328,7 +335,7 @@ button{font:inherit; color:inherit}
 .valor{
   height:34px; min-width:46px; padding:0 6px; border-radius:8px;
   display:inline-flex; align-items:center; justify-content:center;
-  font-family:KaTeX_Main, 'Times New Roman', serif; font-size:16px; font-variant-numeric:tabular-nums;
+  font-family:KaTeX_Main, 'Times New Roman', serif; font-size:16px; font-variant-numeric:tabular-nums; white-space:nowrap;
   background:var(--cat-fons);
 }
 .fletxes{display:inline-flex; border:1px solid var(--border); border-radius:9px; background:var(--surface); overflow:hidden}
@@ -401,9 +408,6 @@ button{font:inherit; color:inherit}
   .velocitat{order:0; margin-left:auto}          /* a la mateixa línia que els botons */
   .punts{flex-basis:100%; order:1}               /* els punts, a tota l'amplada de la columna */
   .punt{width:21px}
-  /* Una fórmula més ampla que la columna (poques: p. ex. la resposta de la perpendicular comuna) es parteix pel = o pel +,
-     abans que fer sortir la pàgina de la finestra; si hi cap, no es parteix mai. */
-  .text-pas .katex, .enunciat .katex{white-space:normal}
 }
 
 /* ── PANTALLA PETITA (igual que MIDA.pantallaPetita de motor.js) ───── */
@@ -413,8 +417,6 @@ button{font:inherit; color:inherit}
   .targeta{padding:16px}
   .editor-fila{gap:8px 10px; font-size:16px}
   .text-pas{font-size:15px}
-  /* Al mòbil (secundari, David), una fórmula llarga del text del pas no hi cap sencera: es pot partir (pel =) abans que fer sortir la pàgina de la pantalla */
-  .text-pas .katex{white-space:normal}
 }
 @media (prefers-reduced-motion: reduce){
   .cursor, .torna, .boto{transition:none}

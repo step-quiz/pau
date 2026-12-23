@@ -20,8 +20,8 @@
      6. el valor antic és dins o fora? La conclusió.
 
    Arrodoniment: p̂ i E s'escriuen amb 4 decimals com a màxim («≈» si no són
-   exactes) i els extrems es calculen amb aquests valors, com es fa a mà: cada
-   «=» és una igualtat certa. Ho comprova ccss/proves/comprova-procediments.js.
+   exactes); E es calcula amb la p̂ escrita, i els extrems, amb la p̂ i la E
+   escrites, com es fa a mà: cada «=» és una igualtat certa. Ho comprova ccss/proves/comprova-procediments.js.
    Claus: Dn, Dm, Dd, Dz les dades; Z… la probabilitat; F… la fórmula; M… el
    marge d'error; I… l'interval; R… les frases.
    ═══════════════════════════════════════════════════════════════════ */
@@ -30,7 +30,7 @@
 
 const M = arrel.Mates;
 const F = arrel.Formules;
-const {Fraccio} = M;
+const {Fraccio, ambMilers} = M;
 const {clau: K, op: O, rel: R} = F;
 
 
@@ -61,10 +61,10 @@ const enter = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
 function valida(v) {
   if (!CASOS.includes(v.cas)) return 'Tria quin interval vols: d\'una mitjana o d\'una proporció.';
   if (!CONFIANCES[v.c]) return 'La confiança ha de ser del 95 % o del 99 %.';
-  if (!enter(v.n, 2, MAX.n)) return `La mida de la mostra ha d'anar de 2 a ${MAX.n}.`;
+  if (!enter(v.n, 2, MAX.n)) return `La mida de la mostra ha d'anar de 2 a ${ambMilers(MAX.n)}.`;
   if (v.cas !== 'sigma' && v.n < MINIM_GRAN) return `Aquesta fórmula només serveix si la mostra és gran: posa una mida n de ${MINIM_GRAN} o més.`;
   if (v.cas === 'p') {
-    if (!enter(v.k, 0, v.n)) return `A la mostra només hi ha ${v.n} persones: k no pot ser més gran.`;
+    if (!enter(v.k, 0, v.n)) return `A la mostra només hi ha ${ambMilers(v.n)} persones: k no pot ser més gran.`;
     if (v.k < 5 || v.n - v.k < 5) return 'Amb tan poca gent en un dels dos grups, la fórmula no és fiable: n\'hi ha d\'haver 5 o més a cada grup.';
     if (!enter(v.rp, 0, 100)) return 'El percentatge antic ha d\'anar de 0 a 100.';
     const {baix, dalt} = calcula(v);
@@ -106,42 +106,40 @@ function escriuAdreca(v) {
 /** Els textos de cada cas: l'enunciat, què vol dir cada lletra i les conclusions. */
 const TEXTOS = Object.freeze({
   sigma: {
-    enunciat: v => `Una màquina omple paquets de sucre. El pes segueix una distribució normal, amb una desviació típica de $${v.d}$ g. En una mostra de $${v.n}$ paquets, `
+    enunciat: v => `Una màquina omple paquets de sucre. El pes segueix una distribució normal, amb una desviació típica de $${v.d}$ g. En una mostra de $${ambMilers(v.n)}$ paquets, `
       + `la mitjana ha estat de $${v.m}$ g. Construeix un interval de confiança del $${CONFIANCES[v.c].pc}\\,\\%$ per al pes mitjà de tots els paquets. `
       + `Quan es va ajustar la màquina, la mitjana era de $${v.r}$ g: a partir de l'interval, pots afirmar que la màquina s'ha desajustat?`,
-    mostra: v => `La mida de la mostra és el nombre de paquets que s'han pesat: $n = ${v.n}$.`,
+    mostra: v => `La mida de la mostra és el nombre de paquets que s'han pesat: $n = ${ambMilers(v.n)}$.`,
     desviacio: 'desviació típica de tots els paquets',
     formula: 'Busques una mitjana, i coneixes la desviació típica $\\sigma$ de tota la població. De les tres fórmules de l\'examen, és aquesta.',
     parametre: 'el pes mitjà de tots els paquets', unitat: ' g',
     fora: 'la màquina s\'ha desajustat', dins: 'la màquina s\'hagi desajustat', antic: v => `$${v.r}$ g`,
   },
   s: {
-    enunciat: v => `S'ha preguntat a $${v.n}$ alumnes quants minuts tarden a arribar a l'institut. La mitjana ha estat de $${v.m}$ minuts, amb una desviació típica de $${v.d}$ minuts. `
+    enunciat: v => `S'ha preguntat a $${ambMilers(v.n)}$ alumnes quants minuts tarden a arribar a l'institut. La mitjana ha estat de $${v.m}$ minuts, amb una desviació típica de $${v.d}$ minuts. `
       + `Construeix un interval de confiança del $${CONFIANCES[v.c].pc}\\,\\%$ per al temps mitjà de tot l'alumnat. `
       + `Fa uns anys, la mitjana era de $${v.r}$ minuts: a partir de l'interval, pots afirmar que ha canviat?`,
-    mostra: v => `La mida de la mostra és el nombre d'alumnes preguntats: $n = ${v.n}$.`,
+    mostra: v => `La mida de la mostra és el nombre d'alumnes preguntats: $n = ${ambMilers(v.n)}$.`,
     desviacio: 'desviació típica de la mostra',
     formula: 'Busques una mitjana, i la desviació típica $s$ surt de la mostra, que és gran. De les tres fórmules de l\'examen, és aquesta.',
     parametre: 'el temps mitjà de tot l\'alumnat', unitat: ' minuts',
     fora: 'la mitjana ha canviat', dins: 'la mitjana hagi canviat', antic: v => `$${v.r}$ minuts`,
   },
   p: {
-    enunciat: v => `En una enquesta a $${v.n}$ persones, $${v.k}$ estan a favor d'un carril bici nou. Construeix un interval de confiança del $${CONFIANCES[v.c].pc}\\,\\%$ `
+    enunciat: v => `En una enquesta a $${ambMilers(v.n)}$ persones, $${ambMilers(v.k)}$ estan a favor d'un carril bici nou. Construeix un interval de confiança del $${CONFIANCES[v.c].pc}\\,\\%$ `
       + `per a la proporció de persones que hi estan a favor a tota la ciutat. Fa uns anys, hi estava a favor el $${v.rp}\\,\\%$: a partir de l'interval, pots afirmar que aquesta proporció ha canviat?`,
-    mostra: v => `La mida de la mostra és el nombre de persones preguntades: $n = ${v.n}$.`,
+    mostra: v => `La mida de la mostra és el nombre de persones preguntades: $n = ${ambMilers(v.n)}$.`,
     formula: 'Busques una proporció, i la mostra és gran. De les tres fórmules de l\'examen, és aquesta.',
     parametre: 'la proporció de persones a favor a tota la ciutat', unitat: '',
     fora: 'la proporció ha canviat', dins: 'la proporció hagi canviat', antic: v => `$${v.rp}\\,\\%$`,
   },
 });
 
-/** Un nombre i la seva unitat no se separen a final de línia. */
-const junts = text => text.replace(/\$ (g|minuts)\b/g, '$\u00a0$1');
-const enunciat = v => junts(TEXTOS[v.cas].enunciat(v));
+const enunciat = v => TEXTOS[v.cas].enunciat(v);
 function resum(v) {
   const c = `${CONFIANCES[v.c].pc}\\,\\%`;
-  if (v.cas === 'p') return `n = ${v.n},\\ \\ k = ${v.k},\\ \\ ${c}`;
-  return `n = ${v.n},\\ \\ \\bar{x} = ${v.m},\\ \\ ${v.cas === 'sigma' ? '\\sigma' : 's'} = ${v.d},\\ \\ ${c}`;
+  if (v.cas === 'p') return `n = ${ambMilers(v.n)},\\ \\ k = ${ambMilers(v.k)},\\ \\ ${c}`;
+  return `n = ${ambMilers(v.n)},\\ \\ \\bar{x} = ${v.m},\\ \\ ${v.cas === 'sigma' ? '\\sigma' : 's'} = ${v.d},\\ \\ ${c}`;
 }
 
 
@@ -155,11 +153,12 @@ function arrodonit(x, exacte = null) {
 }
 const signeIgual = aprox => (aprox ? '\\approx' : '=');
 
-/** Tot el que calcula el procediment, amb els valors tal com s'escriuen. */
+/** Tot el que calcula el procediment, amb els valors tal com s'escriuen: també E, amb la p̂ arrodonida que es veu a la pissarra,
+    perquè qui refaci el càlcul amb la calculadora hi trobi exactament el mateix. */
 function calcula(v) {
   const {valor: z} = CONFIANCES[v.c];
   const centre = v.cas === 'p' ? arrodonit(v.k / v.n) : {x: new Fraccio(v.m), tex: String(v.m), aprox: false};
-  const p = v.k / v.n;
+  const p = centre.x.valor();
   const E = arrodonit(v.cas === 'p' ? z * Math.sqrt(p * (1 - p) / v.n) : z * v.d / Math.sqrt(v.n));
   const baix = centre.x.resta(E.x), dalt = centre.x.suma(E.x);
   const antic = v.cas === 'p' ? new Fraccio(v.rp, 100) : new Fraccio(v.r);
@@ -208,16 +207,16 @@ function passos(v) {
   const pinta = () => {
     g.files[FILA.dades] = `\\begin{array}{ll} ${linies.map(([tex, que]) => `${tex} & \\quad\\textcolor{#64748b}{\\small\\text{${que}}}`).join(' \\\\[6pt] ')} \\end{array}`;
   };
-  linies.push([K('Dn', 'n') + R('Dnq', '=') + K('Dnv', String(v.n)), 'mida de la mostra']);
+  linies.push([K('Dn', 'n') + R('Dnq', '=') + K('Dnv', ambMilers(v.n)), 'mida de la mostra']);
   pinta();
   g.afegeix('Escriu les dades, i al costat què vol dir cada lletra. ' + T.mostra(v));
   if (prop) {
-    linies.push([K('Dm', lletra) + R('Dmq', '=') + K('Dmf', `\\frac{${v.k}}{${v.n}}`), 'proporció de la mostra']);
+    linies.push([K('Dm', lletra) + R('Dmq', '=') + K('Dmf', `\\frac{${ambMilers(v.k)}}{${ambMilers(v.n)}}`), 'proporció de la mostra']);
     pinta();
-    g.afegeix(`La proporció de la mostra, $\\hat{p}$, és la part de les persones preguntades que hi està a favor: $${v.k}$ de $${v.n}$.`, {cursor: {clic: 'Dnv'}});
+    g.afegeix(`La proporció de la mostra, $\\hat{p}$, és la part de les persones preguntades que hi està a favor: $${ambMilers(v.k)}$ de $${ambMilers(v.n)}$.`, {cursor: {clic: 'Dnv'}});
     linies[1][0] += R('Dmr', signeIgual(c.centre.aprox)) + K('Dmv', c.centre.tex);
     pinta();
-    g.afegeix(`Divideix: $${v.k} : ${v.n} ${signeIgual(c.centre.aprox)} ${c.centre.tex}$` + (c.centre.aprox ? ', arrodonit a quatre decimals.' : '.'), {cursor: {clic: 'Dmf'}});
+    g.afegeix(`Divideix: $${ambMilers(v.k)} : ${ambMilers(v.n)} ${signeIgual(c.centre.aprox)} ${c.centre.tex}$` + (c.centre.aprox ? ', arrodonit a quatre decimals.' : '.'), {cursor: {clic: 'Dmf'}});
   } else {
     linies.push([K('Dm', lletra) + R('Dmq', '=') + K('Dmv', c.centre.tex), 'mitjana de la mostra']);
     pinta();
@@ -250,9 +249,9 @@ function passos(v) {
   /* 4. El marge d'error: el tros que es repeteix. */
   g.files[FILA.marge] = K('Me', 'E') + R('Mq', '=') + K('Mz', Z) + O('Md', '\\cdot') + K('Mt', tros);
   g.afegeix('Als dos costats hi ha el mateix tros: a l\'esquerra es resta i a la dreta se suma. Calcula\'l a part. És el marge d\'error, $E$.', {cursor: {arrossega: 'Ft', fins: 'Mt'}});
-  const trosN = prop ? arrelP(c.centre.tex, `(1 - ${c.centre.tex})`, String(v.n)) : `\\dfrac{${v.d}}{\\sqrt{${v.n}}}`;
+  const trosN = prop ? arrelP(c.centre.tex, `(1 - ${c.centre.tex})`, ambMilers(v.n)) : `\\dfrac{${v.d}}{\\sqrt{${ambMilers(v.n)}}}`;
   g.files[FILA.marge] = K('Me', 'E') + R('Mq', '=') + K('Mz', conf.z) + O('Md', '\\cdot') + K('Mt', trosN);
-  g.afegeix(`Substitueix cada lletra pel seu valor: $${Z} = ${conf.z}$, $n = ${v.n}$ i ${prop ? `$\\hat{p} ${signeIgual(c.centre.aprox)} ${c.centre.tex}$` : `$${sigma} = ${v.d}$`}.`,
+  g.afegeix(`Substitueix cada lletra pel seu valor: $${Z} = ${conf.z}$, $n = ${ambMilers(v.n)}$ i ${prop ? `$\\hat{p} ${signeIgual(c.centre.aprox)} ${c.centre.tex}$` : `$${sigma} = ${v.d}$`}.`,
     {cursor: {arrossega: 'Dzv', fins: 'Mz'}});
   g.files[FILA.marge] += R('Mr', signeIgual(c.E.aprox)) + K('Mv', c.E.tex);
   g.afegeix(`Fes el càlcul amb la calculadora: $E ${signeIgual(c.E.aprox)} ${c.E.tex}$` + (c.E.aprox ? ', arrodonit a quatre decimals.' : '.'), {cursor: {clic: 'Mt'}});
@@ -273,7 +272,7 @@ function passos(v) {
 
   /* 6. El valor antic: dins o fora. */
   g.files[FILA.recta] = recta(v, c);
-  g.afegeix(`Per respondre la pregunta, mira on és el valor antic, ${junts(T.antic(v))}${prop ? `, és a dir, $${M.texDecimal(c.antic)}$` : ''}: és ${c.dins ? 'dins' : 'fora'} de l'interval.`);
+  g.afegeix(`Per respondre la pregunta, mira on és el valor antic, ${T.antic(v)}${prop ? `, és a dir, $${M.texDecimal(c.antic)}$` : ''}: és ${c.dins ? 'dins' : 'fora'} de l'interval.`);
   const conclusio = c.dins
     ? `El valor antic és dins de l'interval: és un valor possible. Per tant, no pots afirmar que ${T.dins}.`
     : `El valor antic és fora de l'interval. Per tant, pots afirmar que ${T.fora}, amb una confiança del ${conf.pc} %.`;
@@ -304,11 +303,11 @@ arrel.Interval = Object.freeze({
     {valor: 'p', nom: 'Una proporció'},
   ]},
   editor: [
-    {etiqueta: 'n =', camps: [camp('n', 'mida de la mostra', 2, MAX.n)]},
+    {etiqueta: 'n =', camps: [camp('n', 'mida de la mostra', 2, MAX.n, '', ambMilers)]},
     {etiqueta: '\\bar{x} =', camps: [camp('m', 'mitjana de la mostra', 0, MAX.m)], modes: MITJANA},
     {etiqueta: '\\sigma =', camps: [camp('d', 'desviació típica', 1, MAX.d)], modes: ['sigma']},
     {etiqueta: 's =', camps: [camp('d', 'desviació típica de la mostra', 1, MAX.d)], modes: ['s']},
-    {etiqueta: 'k =', camps: [camp('k', 'persones a favor', 0, MAX.n)], modes: ['p']},
+    {etiqueta: 'k =', camps: [camp('k', 'persones a favor', 0, MAX.n, '', ambMilers)], modes: ['p']},
     {etiqueta: '\\text{confiança:}', camps: [camp('c', 'nivell de confiança', 0, CONFIANCES.length - 1, '', i => `${CONFIANCES[i].pc} %`)]},
     {etiqueta: '\\text{valor antic:}', camps: [camp('r', 'mitjana antiga', 0, MAX.r)], modes: MITJANA},
     {etiqueta: '\\text{valor antic:}', camps: [camp('rp', 'percentatge antic', 0, 100, '', r => `${r} %`)], modes: ['p']},

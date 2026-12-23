@@ -1,18 +1,25 @@
 {
   // Tasques de VS Code / Codespaces: menú Terminal → Run Task…
+  // «Pista oberta» serveix per a les dues webs: fa servir el build.py de la carpeta del fitxer obert (pistes/ o ccss/pistes/).
   "version": "2.0.0",
   "tasks": [
     {
       "label": "Pista oberta → data/<id>-p.pdf",
       "type": "shell",
-      "command": "python3 pistes/build.py ${fileBasenameNoExtension}",
+      "command": "python3 \"${fileDirname}/../build.py\" \"${fileBasenameNoExtension}\"",
       "problemMatcher": [],
       "group": "build"
     },
     {
-      "label": "Totes les pistes → data/*-p.pdf",
+      "label": "Totes les pistes de Matemàtiques → data/*-p.pdf",
       "type": "shell",
       "command": "python3 pistes/build.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Totes les pistes de CCSS → ccss/data/*-p.pdf",
+      "type": "shell",
+      "command": "python3 ccss/pistes/build.py",
       "problemMatcher": []
     }
   ]

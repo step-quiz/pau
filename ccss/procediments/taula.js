@@ -190,14 +190,11 @@ const N_FILES = 8;
 function passos(v) {
   const p = perId(v.p);
   const g = F.guio(N_FILES);
-  const marca = {};
-  const enunciat = () => F.enunciatMarcat(p.text, id => marca[id] || '');
-  const pintaEnunciat = () => { g.files[FILA.enunciat] = enunciat().tex; };
-  const frase = id => enunciat().principal[id];
+  const {pinta, frase} = F.lectura(g, FILA.enunciat, p.text, COLOR);
   const totes = new Set([...p.files.map((_, i) => String(i)), 't'].flatMap(i => [...p.columnes.map((_, j) => String(j)), 't'].map(j => i + j)));
 
   /* 1. La taula. */
-  pintaEnunciat();
+  pinta([]);
   if (!p.omple) g.files[FILA.taula] = texTaula(p, totes);
   g.afegeix(p.inici);
   const plenes = new Set(p.omple ? [] : totes);
@@ -205,7 +202,7 @@ function passos(v) {
     const marques = {};
     o.caselles.forEach(c => { plenes.add(c); marques[c] = 'actual'; });
     (o.restes || []).flat().forEach(c => { if (!marques[c]) marques[c] = 'mes'; });
-    if (o.de) { marca[o.de] = 'condicio'; pintaEnunciat(); }
+    if (o.de) pinta([o.de], 'condicio');
     g.files[FILA.taula] = texTaula(p, plenes, marques);
     g.afegeix(o.text, o.de ? {cursor: {arrossega: frase(o.de), fins: 'T' + o.caselles[0]}} : o.restes ? {cursor: {clic: 'T' + o.restes[0][0]}} : {});
   });
@@ -217,7 +214,7 @@ function passos(v) {
 
   /* 3. Les preguntes. */
   p.preguntes.forEach(t => {
-    if (t.frase) { marca[t.frase] = COLOR[t.frase]; pintaEnunciat(); }
+    if (t.frase) pinta([t.frase]);
     const marques = {};
     (t.entre || []).forEach(c => { marques[c] = 'tria'; });
     (t.compten || []).forEach(c => { marques[c] = 'mes'; });

@@ -314,8 +314,8 @@ function arrelQuadrada(q) {
 function texArrel({c, m}) {
   if (m === 1) return M.texNombre(c);
   const a = c.abs();
-  const num = (a.num === 1 ? '' : a.num) + `\\sqrt{${m}}`;
-  return (c.signe() < 0 ? '-' : '') + (a.den === 1 ? num : `\\dfrac{${num}}{${a.den}}`);
+  const num = (a.num === 1 ? '' : M.ambMilers(a.num)) + `\\sqrt{${M.ambMilers(m)}}`;
+  return (c.signe() < 0 ? '-' : '') + (a.den === 1 ? num : `\\dfrac{${num}}{${M.ambMilers(a.den)}}`);
 }
 /** «\sqrt{2^2 + (-1)^2 + 2^2}»: el mòdul d'un vector, amb els quadrats escrits. */
 const texModul = v => `\\sqrt{${v.map(x => `${M.texEntreParentesis(x)}^2`).join(' + ')}}`;

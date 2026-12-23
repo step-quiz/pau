@@ -92,11 +92,23 @@ const escapa = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
 /** Fórmula TeX en línia. */
 const formula = tex => katex.renderToString(tex, OPCIONS_TEXT);
 
+/**
+ * El que no se separa mai quan un text es parteix en línies: una fórmula (David: «això no ha de passar mai»), un nombre i la seva
+ * unitat («1.850 €», «$24$ kg»), i una fórmula i el signe de puntuació o el parèntesi que hi toca (David, 23/12/2026). Darrere d'una
+ * fórmula de KaTeX, l'espai que no es parteix (\u00a0) no serveix de res: la fórmula i el que hi va enganxat van dins d'una caixa,
+ * «.junts» (estil.css), que salta sencera a la línia següent.
+ */
+const UNITAT = '(?:(?:€|k?g|[ckm]?m[²³]?|h|L)(?:\\/\\p{L}+[²³]?)?|%|minuts?|hores?|dies|anys|punts?|euros|litres?)(?![\\p{L}\\d])';
+const NOMBRE_I_UNITAT = new RegExp(`(\\d) (?=${UNITAT})`, 'gu');
+const FORMULA_I_VEINS = new RegExp(`([(«]*)\\$([^$]+)\\$((?: ${UNITAT})?[.,;:?!)»]*)`, 'gu');
+
 /** «Text amb $fórmules$» → HTML. */
 function textAmbFormules(text) {
-  return text.split(/(\$[^$]+\$)/).map(tros =>
-    (tros.length > 2 && tros.startsWith('$') && tros.endsWith('$')) ? formula(tros.slice(1, -1)) : escapa(tros).replace(/\n/g, '<br>')
-  ).join('');
+  const pla = t => escapa(t).replace(NOMBRE_I_UNITAT, '$1\u00a0').replace(/\n/g, '<br>');
+  return text.split(FORMULA_I_VEINS).map((tros, i, tot) => {   // text, (el que toca la fórmula per davant, la fórmula, el que la toca per darrere), text…
+    if (i % 4 === 0) return pla(tros);
+    return i % 4 === 2 ? `<span class="junts">${pla(tot[i - 1])}${formula(tros)}${pla(tot[i + 1])}</span>` : '';
+  }).join('');
 }
 
 /**
@@ -255,9 +267,9 @@ function construeixPagina(proc, contenidor) {
       element('details', {class: 'targeta', open: ''}, [
         element('summary', {}, [element('h2', {id: 'titol-editor', text: proc.titolEditor || 'Canvia les dades'})]),
         r.editor, r.resum, r.errorEditor, r.exemples,
-        element('p', {class: 'nota', text: proc.editor.length
+        element('p', {class: 'nota', html: textAmbFormules(proc.editor.length
           ? 'Toca ↑ o ↓ sota cada nombre, o mantén la fletxa premuda. ' + (proc.notaEditor ? proc.notaEditor + ' ' : '') + 'L\'animació es torna a generar sola.'
-          : proc.notaEditor || ''}),
+          : proc.notaEditor || '')}),
       ]),
       ]),
     ]),
@@ -921,7 +933,7 @@ function creaReproductor(r, pissarra, cursor, temps) {
  */
 function creaEditor(r, proc, enCanviar) {
   const valors = {};
-  const camps = {};
+  const camps = [];      // {def, terme, valor, puja, baixa}. Una llista: dos camps poden tenir el mateix id (la σ i la s de l'interval, una a cada variant)
 
   /** Fletxa: cada toc fa un pas; si es manté premuda, es repeteix. */
   function fletxa(text, nom, fer) {
@@ -944,17 +956,17 @@ function creaEditor(r, proc, enCanviar) {
   function creaCamp(def) {
     const valor = element('span', {class: 'valor', tabindex: '0', role: 'spinbutton', 'aria-label': def.nom,
       'aria-valuemin': def.min, 'aria-valuemax': def.max});
-    const puja = fletxa('↑', 'Puja 1: ' + def.nom, () => canvia(def.id, 1));
-    const baixa = fletxa('↓', 'Baixa 1: ' + def.nom, () => canvia(def.id, -1));
+    const puja = fletxa('↑', 'Puja 1: ' + def.nom, () => canvia(def, 1));
+    const baixa = fletxa('↓', 'Baixa 1: ' + def.nom, () => canvia(def, -1));
     valor.addEventListener('keydown', e => {
       const d = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[e.key];
-      if (d) { e.preventDefault(); canvia(def.id, d); }
+      if (d) { e.preventDefault(); canvia(def, d); }
     });
     const terme = element('span', {class: 'terme'}, [
       element('span', {class: 'columna'}, [valor, element('span', {class: 'fletxes'}, [puja, baixa])]),
       def.sufix ? element('span', {class: 'sufix', html: formula(def.sufix)}) : null,
     ]);
-    camps[def.id] = {def, terme, valor, puja, baixa};
+    camps.push({def, terme, valor, puja, baixa});
     return terme;
   }
 
@@ -967,7 +979,7 @@ function creaEditor(r, proc, enCanviar) {
   if (modes) {
     const grup = element('div', {class: 'modes', role: 'group', 'aria-label': modes.nom});
     for (const o of modes.opcions) {
-      const b = element('button', {class: 'mode', type: 'button', text: o.nom});
+      const b = element('button', {class: 'mode', type: 'button', html: textAmbFormules(o.nom)});
       b.addEventListener('click', () => {
         if (valors[modes.id] === o.valor) return;
         valors[modes.id] = o.valor;
@@ -997,7 +1009,7 @@ function creaEditor(r, proc, enCanviar) {
       for (const {b, valor} of botonsMode) b.setAttribute('aria-pressed', String(valors[modes.id] === valor));
       for (const {el, modes: m} of files) el.hidden = Boolean(m) && !m.includes(valors[modes.id]);
     }
-    for (const {def, terme, valor, puja, baixa} of Object.values(camps)) {
+    for (const {def, terme, valor, puja, baixa} of camps) {
       const v = valors[def.id];
       valor.textContent = def.mostra ? def.mostra(v, valors) : mostrat(def, v);   // un camp pot triar com es veu (p. ex. «0,25» o «25 %»)
       valor.setAttribute('aria-valuenow', v);
@@ -1007,11 +1019,10 @@ function creaEditor(r, proc, enCanviar) {
     }
   }
 
-  function canvia(id, d) {
-    const def = camps[id].def;
-    const v = Math.max(def.min, Math.min(def.max, valors[id] + d));
-    if (v === valors[id]) return;
-    valors[id] = v;
+  function canvia(def, d) {
+    const v = Math.max(def.min, Math.min(def.max, valors[def.id] + d));
+    if (v === valors[def.id]) return;
+    valors[def.id] = v;
     pinta();
     enCanviar(Object.assign({}, valors));
   }
@@ -1019,7 +1030,7 @@ function creaEditor(r, proc, enCanviar) {
   return {
     /** Posa uns valors a l'editor, sense avisar de cap canvi. */
     posa(nous) {
-      for (const id of Object.keys(camps)) valors[id] = nous[id];
+      for (const {def} of camps) valors[def.id] = nous[def.id];
       if (modes) valors[modes.id] = nous[modes.id];
       pinta();
     },
@@ -1057,7 +1068,7 @@ function inicia(proc, contenidor = document.getElementById('procediment')) {
   const mostraAvis = text => { r.avis.textContent = text || ''; r.avis.hidden = !text; };
   // Sense editor (p. ex. problemes fixos), no hi ha res a resumir: els exemples ja diuen què es veu.
   r.editor.hidden = r.resum.hidden = !proc.editor.length;
-  const mostraResum = valors => { if (proc.editor.length) r.resum.innerHTML = 'Queda ' + formula(proc.resum(valors)) + '.'; };
+  const mostraResum = valors => { if (proc.editor.length) r.resum.innerHTML = textAmbFormules(`Queda $${proc.resum(valors)}$.`); };
 
   const botonsExemple = [];   // [{boto, valors}]: el de les dades actuals queda marcat
   const iguals = (a, b) => Object.keys(a).every(k => a[k] === b[k]);

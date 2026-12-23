@@ -171,7 +171,7 @@ function passos(v) {
   g.files[FILA.solucio] = K('Sl', '(x,\\ y,\\ z)') + R('Sq', '=') + K('Sv', `\\left(${comps.join(',\\ ')}\\right)`) + ',\\quad ' + K('Sp', '\\lambda \\in \\mathbb{R}');
   g.classes[FILA.solucio] = 'final';
   g.afegeix('Finalment, la resposta és que el conjunt de solucions: $(x,\\ y,\\ z)$ s\'expressa en funció del paràmetre $\\lambda$. Cada valor de $\\lambda$ dona una solució diferent. Per això n\'hi ha infinites.');
-  const num = c => (c.esEnter() ? M.texNombre(c) : `${c.signe() < 0 ? '-' : ''}\\dfrac{${Math.abs(c.num)}}{${c.den}}`);
+  const num = c => (c.esEnter() ? M.texNombre(c) : `${c.signe() < 0 ? '-' : ''}\\dfrac{${M.ambMilers(Math.abs(c.num))}}{${M.ambMilers(c.den)}}`);
   const punt = [0, 1, 2].map(j => valor[j][0]), vector = [0, 1, 2].map(j => valor[j][1]);
   g.files[FILA.recta] = K('Ll', '(x,\\ y,\\ z)') + R('Lq', '=') + K('Lp', `\\left(${punt.map(num).join(',\\ ')}\\right)`) + ' + ' + K('Lv', `\\lambda \\left(${vector.map(num).join(',\\ ')}\\right)`);
   g.classes[FILA.recta] = 'final';

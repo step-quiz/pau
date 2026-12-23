@@ -704,7 +704,7 @@ function texAmpliada(S, {P = '', marca = () => '', X = null} = {}) {
 
 /** «F_2 + (-2)F_1», «3F_3 + (-2)F_2», «-2F_3 + 4F_2»: a·Fᵢ + b·Fⱼ, sempre com a suma. */
 function texCombinacio(a, i, b, j) {
-  const coef = (c, primer) => (c === 1 ? '' : c === -1 ? (primer ? '-' : '(-1)') : c < 0 && !primer ? `(${c})` : String(c));
+  const coef = (c, primer) => (c === 1 ? '' : c === -1 ? (primer ? '-' : '(-1)') : c < 0 && !primer ? `(${M.ambMilers(c)})` : M.ambMilers(c));
   return `${coef(a, true)}F_${i + 1} + ${coef(b, false)}F_${j + 1}`;
 }
 
