@@ -21,7 +21,7 @@
 #  · També es pot llançar a mà: Actions → «Extract and commit zip uploads» →
 #    Run workflow (processa els ZIP que hi hagi a _uploads/).
 #
-# Extra de pau: si el ZIP porta fonts de pistes (pistes/src/, pistes/build.py),
+# Extra de pau: si el ZIP porta fonts de pistes (pistes/src/, pistes/build.py, o les de ccss/),
 # llança pistes.yml, que recompila els PDF de les pistes. Sense això, no es
 # recompilarien.
 name: Extract and commit zip uploads
@@ -99,7 +99,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --name-only HEAD~1 HEAD | grep -Eq '^(pistes/src/.*|pistes/build\.py|\.devcontainer/install-latex\.sh)$'; then
+          if git diff --name-only HEAD~1 HEAD | grep -Eq '^((ccss/)?pistes/src/.*|(ccss/)?pistes/build\.py|\.devcontainer/install-latex\.sh)$'; then
             gh workflow run pistes.yml --ref "$GITHUB_REF_NAME"
             echo "S'ha llançat pistes.yml."
           else

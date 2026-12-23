@@ -1,5 +1,6 @@
-# Compila les pistes (pistes/src/*.tex -> data/*-p.pdf) cada vegada que es
-# modifica una pista a la branca main, i desa els PDF que hagin canviat.
+# Compila les pistes de les dues webs (pistes/src/*.tex -> data/*-p.pdf i
+# ccss/pistes/src/*.tex -> ccss/data/*-p.pdf) cada vegada que se'n modifica una
+# a la branca main, i desa els PDF que hagin canviat.
 # Com que la compilació és determinista, si cap pista no ha canviat no es fa cap commit.
 name: Compila les pistes
 
@@ -9,6 +10,8 @@ on:
     paths:
       - 'pistes/src/**'
       - 'pistes/build.py'
+      - 'ccss/pistes/src/**'
+      - 'ccss/pistes/build.py'
       - '.devcontainer/install-latex.sh'
       - '.github/workflows/pistes.yml'
   workflow_dispatch:   # també es pot executar a mà: pestanya Actions → Compila les pistes → Run workflow
@@ -29,14 +32,17 @@ jobs:
       - name: Instal·la TeX Live
         run: bash .devcontainer/install-latex.sh
 
-      - name: Compila totes les pistes
+      - name: Compila totes les pistes de Matemàtiques
         run: python3 pistes/build.py
+
+      - name: Compila totes les pistes de CCSS
+        run: python3 ccss/pistes/build.py
 
       - name: Desa els PDF que hagin canviat
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/*-p.pdf
+          git add data/*-p.pdf ccss/data/*-p.pdf
           if git diff --cached --quiet; then
             echo "Cap PDF de pista ha canviat."
           else
