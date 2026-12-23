@@ -1,14 +1,16 @@
 # Artifact «Pistes de CCSS, frase per frase» (sentence-by-sentence hint review)
 
 > **Who this is for.** A Claude session that has to read David's changes to the CCSS hints, apply them to `ccss/pistes/src/*.tex`, or add the next
-> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: lot 1 delivered, not reviewed yet.
+> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: lot 1 reviewed and applied; lot 2 delivered, not reviewed yet.
 
 ## 1. What it is
 
 A private claude.ai artifact with one editable field per **sentence** of each hint, under the text of its statement. The 66 hints are Claude's drafts;
 David reviews them in lots of about 10 exercises, starting with the topic Matemàtiques does not have (confidence intervals and the normal distribution).
 
-- **Artifact:** https://claude.ai/artifact/2hhhDe4Q8VxsoQsA7u8qxp (slug `0dc7f7b8-fb60-458f-804a-0e82c2f9cbbd`; private, same account).
+- **One artifact per lot** (so the replies to a reviewed lot stay readable), private, same account:
+  - lot 1, confidence intervals and normal distribution: https://claude.ai/artifact/2hhhDe4Q8VxsoQsA7u8qxp (slug `0dc7f7b8-fb60-458f-804a-0e82c2f9cbbd`);
+  - lot 2, maximum income and profit: https://claude.ai/artifact/FEduazrbis5TfXtR2fSUsk (slug `73475ad3-40c8-4238-95e4-931c266051b3`).
 - **Capabilities:** `{db: {}}`, default rules. Collections: `canvis`, `comentaris` (written by the page) and `de_claude` (written by Claude).
 - Built from this folder: `frases.js` (generator and applier; `LOTS` lists the exercises of each lot) and `plantilla-frases.html` (the page). It reuses
   `pistes/editor/wysiwyg/tex-core.js` (LaTeX ⇄ editable HTML) and loads KaTeX 0.16.9 from cdnjs.
@@ -57,8 +59,8 @@ node ccss/pistes/editor/frases.js genera package/dist <out>/index.html [lot]
 # → «Lot 1: 10 exercicis, 108 frases (94 de diferents), 158 fórmules correctes»; it stops at an unknown LaTeX command or a formula KaTeX rejects
 ```
 
-Publish `<out>/index.html` on the same artifact (same link; `capabilities` are kept). **Next lot:** add an entry to `LOTS`, build it, and publish it over
-the reviewed one: the keys carry the exercise id, so nothing collides.
+After applying a lot, publish its rebuilt page on its own artifact (same link; `capabilities` are kept). **Next lot:** add an entry to `LOTS`, build it, and
+create a new artifact with `capabilities: {db: {}}` and the title «Pistes de CCSS, frase per frase (lot N)»; add it to the list in §1.
 
 Before publishing, test the page with a `window.claude` that has a fake `db` (David's rule: no variable or function of the page may be called `claude`):
 every untouched field must serialise to its original (`TexCore.ser(field) === D.frases[key].s`); typing, formulas, paste, «Torna a l'original», reload,

@@ -28,6 +28,7 @@ dades són a `ccss/exercicis.js` i `ccss/config.js`. Els procediments que servei
 |---|---|
 | `comu/README.md` | L'aplicació de les dues webs: configuració, adreces, visor de PDF, buscador, proves i retalls dels PDF oficials (en anglès) |
 | `ccss/README.md` | La web de CCSS: dades, retalls dels PDF oficials, pistes, procediments propis i com afegir-hi una convocatòria (en anglès) |
+| `ccss/ADAPTATION.md` | Com i per què es va construir la web de CCSS a partir d'aquesta, i com repetir-ho per a una altra matèria (en anglès) |
 | `ccss/pistes/REVISIO.md` | Seguiment de la revisió de les pistes de CCSS, una fila per pista (en anglès) |
 | `CLAUDE.md` | Regles curtes del projecte i flux de revisió de pistes |
 | `UPDATING.md` | Com afegir una convocatòria nova (en anglès) |

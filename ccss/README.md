@@ -1,6 +1,6 @@
 # ccss/ — PAU revision site for «Matemàtiques Aplicades a les Ciències Socials» (CCSS)
 
-Twin of the root site (*Matemàtiques*, científic-tecnològic), published at `https://pau.step-quiz.net/ccss/` by the same Cloudflare Pages project (static, no build). Cold start: read `../CLAUDE.md` first, then this file. Student-facing text, commit messages and replies to David are in Catalan; Markdown is in English.
+Twin of the root site (*Matemàtiques*, científic-tecnològic), published at `https://pau.step-quiz.net/ccss/` by the same Cloudflare Pages project (static, no build). Cold start: read `../CLAUDE.md` first, then this file; `ADAPTATION.md` tells how and why it was built. Student-facing text, commit messages and replies to David are in Catalan; Markdown is in English.
 
 66 exercises (22 algebra, 20 analysis, 12 probability and statistics, 12 cross-topic), June 2023 – September 2026, 12 exam series.
 
@@ -17,7 +17,7 @@ ccss/pistes/build.py       thin wrapper of ../../pistes/build.py (other folders,
 ccss/pistes/REVISIO.md     review tracker, one row per hint
 ccss/pistes/editor/        the artifact where David reviews the hints sentence by sentence, and the script that applies his changes
 ccss/procediments/         animated procedures that only make sense for CCSS (§7); the engine is ../procediments/
-ccss/proves/comprova-procediments.js  the two CCSS procedures: step lint, truth of every line, results against an independent model
+ccss/proves/comprova-procediments.js  the CCSS procedures: step lint, truth of every line, results against an independent model
 comu/                      the web app of both sites, its tests and the cropping module (../comu/README.md)
 ```
 
@@ -59,7 +59,8 @@ Rules: `../pistes/ESTIL.md` (binding). CCSS specifics:
 - The preamble is `\usepackage{pistaccss}`. Statements are longer than in *Matemàtiques*, hence the smaller margins and list spacing. The page is 17.8 cm wide instead of A4, with the usual 16.4 cm line: without side margins the text is 18 % larger on a phone. One page, no warnings.
 - `\formulesinterval` prints the official formula block (normal quantiles and the three confidence intervals) that every exam since 2025 includes. Older exams print a *Nota* instead: copy it verbatim.
 - Recurring moves, worded the same way everywhere: price/quantity models («Prova-ho en primer lloc amb un número inventat»: work out one invented number, then «fes el mateix amb $x$»); «triple/doble» equations (invented number to place the factor); confidence intervals (meaning of each letter, choose the formula, then «si és a dins… / si és a fora…»); total probability and Bayes (tree, words in the fraction, theorem named last); closed intervals (compare with the endpoints).
-- All 66 hints were drafted by Claude in December 2026 and are **pending David's review** (`pistes/REVISIO.md`), in lots of about 10 exercises, on the artifact «Pistes de CCSS, frase per frase»: read `pistes/editor/EDITOR-FRASES-PISTES.md` before touching any hint of an open lot. Statements were compared word by word with the official PDFs.
+- Four-digit numbers go without a dot in the hints (1299, 1320; David, lot 1), five digits with it (36.000). The statements keep the official form.
+- All 66 hints were drafted by Claude in December 2026; **David is reviewing them** (state in `pistes/REVISIO.md`), in lots of about 10 exercises, on the artifact «Pistes de CCSS, frase per frase»: read `pistes/editor/EDITOR-FRASES-PISTES.md` before touching any hint of an open lot. Statements were compared word by word with the official PDFs.
 
 ## 7. Animated procedures (DEMO)
 
