@@ -11,7 +11,9 @@ One row per hint of `ccss/pistes/src/<id>.tex` → `ccss/data/<id>-p.pdf`. Same 
 
 **Lot 2, reviewed 2026-12-23** (maximum income and profit, 10 hints): 7 sentences changed by David, and one rule for every hint (`../../pistes/ESTIL.md`: «resol l'equació $f'(x) = 0$»); the rest, approved.
 
-**Lot 3, open since 2026-12-23** (probability, tables and cross-topic exercises): `pro-24i-q5`, `pro-24j-q5`, `pro-24s-q5`, `tra-25j-q4a`, `tra-25s-q4a`, `tra-25s-q4b`, `tra-26j-q4a`, `tra-26j-q4b`, `tra-26s-q4a`, `tra-26s-q4b`.
+**Lot 3, reviewed 2026-12-23** (probability, tables and cross-topic exercises, 10 hints): 9 sentences changed by David; the rest, approved.
+
+**Lot 4, open since 2026-12-23** (all the remaining analysis hints, 14): every `ana-` still `pendent`. After it, only algebra is left (22 hints, lots 5 and 6).
 
 Points to decide with David, because they repeat in many hints:
 
@@ -76,11 +78,11 @@ Points to decide with David, because they repeat in many hints:
 
 | ID | Exam | Source | Author | Status | Notes |
 |---|---|---|---|---|---|
-| `pro-24i-q5` | 2024 June (incidències), S5, Q5 | IA | IA | pendent |  |
+| `pro-24i-q5` | 2024 June (incidències), S5, Q5 | IA | IA | fet | **rev. 2026-12-23 (lot 3):** no changes |
 | `pro-24i-q6` | 2024 June (incidències), S5, Q6 | IA | IA | fet | **rev. 2026-12-23 (lot 1):** a) «Fes servir la fórmula que et proporcionen.» and «Et cal saber…»; b) the question about the width (text del David) |
-| `pro-24j-q5` | 2024 June, S1, Q5 | IA | IA | pendent |  |
+| `pro-24j-q5` | 2024 June, S1, Q5 | IA | IA | fet | **rev. 2026-12-23 (lot 3):** a) «o bé tots dos», «creus que has de restar» (text del David) |
 | `pro-24j-q6` | 2024 June, S1, Q6 | IA | IA | fet | **rev. 2026-12-23 (lot 1):** a) «es refereix al valor…»; b) same two sentences as `pro-24i-q6`, and the last one (text del David) |
-| `pro-24s-q5` | 2024 September, S3, Q5 | IA | IA | pendent |  |
+| `pro-24s-q5` | 2024 September, S3, Q5 | IA | IA | fet | **rev. 2026-12-23 (lot 3):** no changes |
 | `pro-24s-q6` | 2024 September, S3, Q6 | IA | IA | fet | **rev. 2026-12-23 (lot 1):** a) «les obtens de l'enunciat»; b) «on apareguin» (text del David, without the colon after the verb) |
 | `pro-25i-q2` | 2025 June (incidències), S4, Ex 2 | IA | IA | fet | **rev. 2026-12-23 (lot 1):** b) «que és $0{,}15$» (text del David) |
 | `pro-25j-q3` | 2025 June, S1, Ex 3 | IA | IA | fet | **rev. 2026-12-23 (lot 1):** no changes |
@@ -95,13 +97,13 @@ Points to decide with David, because they repeat in many hints:
 |---|---|---|---|---|---|
 | `tra-25i-q4a` | 2025 June (incidències), S4, Ex 4 A | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
 | `tra-25i-q4b` | 2025 June (incidències), S4, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 1):** a) 1320 without a dot (text del David) |
-| `tra-25j-q4a` | 2025 June, S1, Ex 4 A | IA | IA | pendent |  |
+| `tra-25j-q4a` | 2025 June, S1, Ex 4 A | IA | IA | fet | **rev. 2026-12-23 (lot 3):** no changes |
 | `tra-25j-q4b` | 2025 June, S1, Ex 4 B | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** b) «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
-| `tra-25s-q4a` | 2025 September, S3, Ex 4 A | IA | IA | pendent |  |
-| `tra-25s-q4b` | 2025 September, S3, Ex 4 B | IA | IA | pendent |  |
-| `tra-26j-q4a` | 2026 June, S1, Ex 4 A | IA | IA | pendent |  |
-| `tra-26j-q4b` | 2026 June, S1, Ex 4 B | IA | IA | pendent |  |
+| `tra-25s-q4a` | 2025 September, S3, Ex 4 A | IA | IA | fet | **rev. 2026-12-23 (lot 3):** b) «quin és el cost per cada 100 km» (text del David) |
+| `tra-25s-q4b` | 2025 September, S3, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 3):** a) «Per calcular la probabilitat»; b) «quin és el cost per cada 100 km» (text del David) |
+| `tra-26j-q4a` | 2026 June, S1, Ex 4 A | IA | IA | fet | **rev. 2026-12-23 (lot 3):** 4.1 «a la primera pregunta», «a la segona pregunta», «Per tant, en aquest cas…» (text del David) |
+| `tra-26j-q4b` | 2026 June, S1, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 3):** 4.1 the same wording as `tra-26j-q4a`, so the twin hints match |
 | `tra-26j2-q4a` | 2026 June, S5, Ex 4 A | IA | IA | fet | four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 2):** no changes |
 | `tra-26j2-q4b` | 2026 June, S5, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 2):** 4.1 «resol l'equació $f'(x) = 0$» instead of «iguala la derivada a zero» (David's rule) |
-| `tra-26s-q4a` | 2026 September, S2, Ex 4 A | IA | IA | pendent |  |
-| `tra-26s-q4b` | 2026 September, S2, Ex 4 B | IA | IA | pendent |  |
+| `tra-26s-q4a` | 2026 September, S2, Ex 4 A | IA | IA | fet | **rev. 2026-12-23 (lot 3):** no changes |
+| `tra-26s-q4b` | 2026 September, S2, Ex 4 B | IA | IA | fet | **rev. 2026-12-23 (lot 3):** 4.1 «Hauràs de resoldre una equació…»; the maximum with $f'(t) = 0$, without naming the quotient rule (text del David) |

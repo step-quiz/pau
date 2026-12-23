@@ -1,7 +1,8 @@
 # Artifact «Pistes de CCSS, frase per frase» (sentence-by-sentence hint review)
 
 > **Who this is for.** A Claude session that has to read David's changes to the CCSS hints, apply them to `ccss/pistes/src/*.tex`, or add the next
-> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: lots 1 and 2 reviewed and applied; lot 3 delivered, not reviewed yet.
+> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: lots 1–3 reviewed and applied; lot 4 delivered, not reviewed yet;
+> lots 5 and 6 (the 22 algebra hints) not built.
 
 ## 1. What it is
 
@@ -11,7 +12,8 @@ David reviews them in lots of about 10 exercises, starting with the topic Matem�
 - **One artifact per lot** (so the replies to a reviewed lot stay readable), private, same account:
   - lot 1, confidence intervals and normal distribution: https://claude.ai/artifact/2hhhDe4Q8VxsoQsA7u8qxp (slug `0dc7f7b8-fb60-458f-804a-0e82c2f9cbbd`);
   - lot 2, maximum income and profit: https://claude.ai/artifact/FEduazrbis5TfXtR2fSUsk (slug `73475ad3-40c8-4238-95e4-931c266051b3`);
-  - lot 3, probability, tables and cross-topic exercises: https://claude.ai/artifact/NWAeHH3Q1h5Ur2TLfyKfp8 (slug `ae226c7b-60fb-45e1-bb6e-c6d99dd1b4d5`).
+  - lot 3, probability, tables and cross-topic exercises: https://claude.ai/artifact/NWAeHH3Q1h5Ur2TLfyKfp8 (slug `ae226c7b-60fb-45e1-bb6e-c6d99dd1b4d5`);
+  - lot 4, analysis: https://claude.ai/artifact/Ab8YZEBtigEhJjH6TFFpGG (slug `4da62f70-b9c6-46ca-977f-bf5052a667a1`).
 - **Capabilities:** `{db: {}}`, default rules. Collections: `canvis`, `comentaris` (written by the page) and `de_claude` (written by Claude).
 - Built from this folder: `frases.js` (generator and applier; `LOTS` lists the exercises of each lot) and `plantilla-frases.html` (the page). It reuses
   `pistes/editor/wysiwyg/tex-core.js` (LaTeX ⇄ editable HTML) and loads KaTeX 0.16.9 from cdnjs.
