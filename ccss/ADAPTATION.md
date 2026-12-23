@@ -85,7 +85,7 @@ Layout: statements are longer, but the rule «one page per hint» stands, so `pi
 `\formulesinterval` prints the formula block that every exam includes since 2025. If a hint overflows by a line, lower `\geometry{bottom=…}` in that file only (`pro-26j-q3`).
 
 **Status: drafts until David reviews them.** He does it in lots of about 10, on artifacts where every sentence is an editable field: `pistes/editor/EDITOR-FRASES-PISTES.md`; tracker in `pistes/REVISIO.md`.
-Lots 1 (intervals, normal), 2 (income and profit) and 3 (probability, tables) are applied; lot 4 (analysis) is open; algebra is left.
+Lots 1 (intervals, normal), 2 (income and profit), 3 (probability, tables) and 4 (analysis) are applied; lots 5 and 6 (algebra) are open.
 
 ## 7. Animated procedures
 
@@ -128,6 +128,6 @@ The procedure checker was itself tested with mutations: 28 small bugs injected i
 
 ## 11. Open points
 
-- Review of hint lots 4–6, and of the captions of the five CCSS procedures.
+- Review of hint lots 5 and 6, and of the captions of the five CCSS procedures.
 - The iPad viewer has not been tried on a real iPad.
 - 2026 exercises have no video.

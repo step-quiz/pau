@@ -10,8 +10,7 @@ const CORE = path.join(CCSS, '../pistes/editor/wysiwyg/tex-core.js');
 require(CORE);
 const T = globalThis.TexCore;
 
-/** Els lots. En queden dos, els d'àlgebra (22 pistes): sis en total. */
-const N_LOTS = 6;
+/** Els lots: entre tots, les 66 pistes. */
 const LOTS = [
   {nom: 'Intervals de confiança i distribució normal',
     ids: ['pro-24i-q6', 'pro-24j-q6', 'pro-24s-q6', 'pro-25i-q2', 'pro-25j-q3', 'pro-25s-q3', 'pro-26j-q3', 'pro-26j2-q2', 'pro-26s-q3', 'tra-25i-q4b']},
@@ -21,6 +20,10 @@ const LOTS = [
     ids: ['pro-24i-q5', 'pro-24j-q5', 'pro-24s-q5', 'tra-25j-q4a', 'tra-25s-q4a', 'tra-25s-q4b', 'tra-26j-q4a', 'tra-26j-q4b', 'tra-26s-q4a', 'tra-26s-q4b']},
   {nom: 'Anàlisi: funcions, derivades i optimització',
     ids: ['ana-23j-q5', 'ana-23j-q6', 'ana-23j2-q1', 'ana-23j2-q4', 'ana-23j2-q6', 'ana-23s-q4', 'ana-24i-q1', 'ana-24j-q1', 'ana-24j-q3', 'ana-24s-q3', 'ana-25i-q3', 'ana-25j-q2', 'ana-25s-q1', 'ana-26j-q1']},
+  {nom: 'Sistemes d’equacions',
+    ids: ['alg-23j-q3', 'alg-23j2-q3', 'alg-23s-q1', 'alg-24i-q2', 'alg-24j-q2', 'alg-24s-q2', 'alg-25i-q1', 'alg-25j-q1', 'alg-25s-q2', 'alg-26j-q2', 'alg-26j2-q1', 'alg-26s-q2']},
+  {nom: 'Matrius, percentatges i programació lineal',
+    ids: ['alg-23j-q2', 'alg-23j-q4', 'alg-23j2-q2', 'alg-23j2-q5', 'alg-23s-q3', 'alg-23s-q5', 'alg-23s-q6', 'alg-24i-q4', 'alg-24j-q4', 'alg-24s-q4']},
 ];
 
 const fitxer = id => path.join(SRC, id + '.tex');
@@ -84,7 +87,8 @@ const SIGNES = {',': '\u202f', ' ': ' ', '%': '%', '&': '&amp;', '#': '#', euro:
 /* Les llistes, les taules i els altres blocs no poden anar dins d'un <p>: es guarden a part i es posen al seu lloc al final. */
 const blocs = [];
 const bloc = h => `\n\n\u0001${blocs.push(h) - 1}\u0001\n\n`;
-const formula = (tex, d) => `<span class="${d ? 'D' : 'm'}" data-tex="${T.esc(tex)}"></span>`;
+/** KaTeX no entén el «@{}» de les columnes d'un array. */
+const formula = (t, d, tex = t.replace(/@\{[^{}]*\}/g, '')) => `<span class="${d ? 'D' : 'm'}" data-tex="${T.esc(tex)}"></span>`;
 
 /** El text d'un enunciat en HTML; les fórmules, com a <span data-tex>, les dibuixa la pàgina. S'atura si troba una ordre que no coneix. */
 function enunciat(s) {
@@ -173,7 +177,7 @@ function dadesLot(num) {
       return {nom, enun: paragrafs(enunciat(p.enun)), linies};
     }),
   }));
-  return {lot: num, de: N_LOTS, nom: lot.nom, exercicis, frases};
+  return {lot: num, de: LOTS.length, nom: lot.nom, exercicis, frases};
 }
 
 function genera(katexDist, sortida, num) {
