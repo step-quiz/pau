@@ -1,8 +1,8 @@
 # Artifact «Pistes de CCSS, frase per frase» (sentence-by-sentence hint review)
 
 > **Who this is for.** A Claude session that has to read David's changes to the CCSS hints, apply them to `ccss/pistes/src/*.tex`, or add the next
-> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: lots 1–4 reviewed and applied; lots 5 and 6 (the 22
-> algebra hints, the last ones) delivered, not reviewed yet.
+> lot. David (the teacher) speaks **Catalan**: always answer him in Catalan. State on **23 December 2026**: the six lots, all 66 hints, are reviewed and applied.
+> For a new exam session, add a lot.
 
 ## 1. What it is
 

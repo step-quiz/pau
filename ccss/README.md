@@ -60,7 +60,7 @@ Rules: `../pistes/ESTIL.md` (binding). CCSS specifics:
 - `\formulesinterval` prints the official formula block (normal quantiles and the three confidence intervals) that every exam since 2025 includes. Older exams print a *Nota* instead: copy it verbatim.
 - Recurring moves, worded the same way everywhere: price/quantity models («Prova-ho en primer lloc amb un número inventat»: work out one invented number, then «fes el mateix amb $x$»); «triple/doble» equations (invented number to place the factor); confidence intervals (meaning of each letter, choose the formula, then «si és a dins… / si és a fora…»); total probability and Bayes (tree, words in the fraction, theorem named last); closed intervals (compare with the endpoints).
 - Four-digit numbers go without a dot in the hints (1299, 1320; David, lot 1), five digits with it (36.000). The statements keep the official form.
-- All 66 hints were drafted by Claude in December 2026; **David is reviewing them** (state in `pistes/REVISIO.md`), in lots of about 10 exercises, on the artifact «Pistes de CCSS, frase per frase»: read `pistes/editor/EDITOR-FRASES-PISTES.md` before touching any hint of an open lot. Statements were compared word by word with the official PDFs.
+- All 66 hints were drafted by Claude in December 2026 and **reviewed by David** sentence by sentence (`pistes/REVISIO.md`; how: `pistes/editor/EDITOR-FRASES-PISTES.md`). Statements were compared word by word with the official PDFs.
 
 ## 7. Animated procedures (DEMO)
 

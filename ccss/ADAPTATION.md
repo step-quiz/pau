@@ -84,8 +84,8 @@ official PDF → check every claim against the scored steps. A hint never gives 
 Layout: statements are longer, but the rule «one page per hint» stands, so `pistaccss.sty` has smaller margins and tighter lists, and a page 17.8 cm wide with the usual 16.4 cm line (text 18 % larger on a phone).
 `\formulesinterval` prints the formula block that every exam includes since 2025. If a hint overflows by a line, lower `\geometry{bottom=…}` in that file only (`pro-26j-q3`).
 
-**Status: drafts until David reviews them.** He does it in lots of about 10, on artifacts where every sentence is an editable field: `pistes/editor/EDITOR-FRASES-PISTES.md`; tracker in `pistes/REVISIO.md`.
-Lots 1 (intervals, normal), 2 (income and profit), 3 (probability, tables) and 4 (analysis) are applied; lots 5 and 6 (algebra) are open.
+**Status: all 66 reviewed by David on 23 December 2026.** He did it in six lots, on artifacts where every sentence is an editable field: `pistes/editor/EDITOR-FRASES-PISTES.md`; tracker in `pistes/REVISIO.md`.
+He changed 66 sentences and approved the rest; the wordings he repeated are now rules in `pistes/ESTIL.md`.
 
 ## 7. Animated procedures
 
@@ -128,6 +128,6 @@ The procedure checker was itself tested with mutations: 28 small bugs injected i
 
 ## 11. Open points
 
-- Review of hint lots 5 and 6, and of the captions of the five CCSS procedures.
+- Review of the captions of the five CCSS procedures.
 - The iPad viewer has not been tried on a real iPad.
 - 2026 exercises have no video.

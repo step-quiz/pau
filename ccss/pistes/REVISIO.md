@@ -15,9 +15,9 @@ One row per hint of `ccss/pistes/src/<id>.tex` → `ccss/data/<id>-p.pdf`. Same 
 
 **Lot 4, reviewed 2026-12-23** (analysis, 14 hints): 24 sentences changed by David; the rest, approved.
 
-**Lots 5 and 6, open since 2026-12-23** (algebra, 22 hints; the last ones): every hint still `pendent`.
+**Lots 5 and 6, reviewed 2026-12-23** (algebra, 22 hints): 13 sentences changed by David; the rest, approved. **All 66 hints are reviewed.**
 
-Points to decide with David, because they repeat in many hints:
+Choices that repeat in many hints (David kept them in his review):
 
 1. Confidence intervals: the hint explains what each letter of the formula is and gives the rule «if the old value is inside the interval you cannot claim a change; if it is outside, you can, with 95 % confidence».
 2. Income and profit problems: the hint works out one invented number and asks for the same with $x$; it never gives the function.
@@ -28,28 +28,28 @@ Points to decide with David, because they repeat in many hints:
 
 | ID | Exam | Source | Author | Status | Notes |
 |---|---|---|---|---|---|
-| `alg-23j-q2` | 2023 June, S1, Q2 | IA | IA | pendent |  |
-| `alg-23j-q3` | 2023 June, S1, Q3 | IA | IA | pendent |  |
-| `alg-23j-q4` | 2023 June, S1, Q4 | IA | IA | pendent | optional (linear programming) |
-| `alg-23j2-q2` | 2023 June, S5, Q2 | IA | IA | pendent | optional (linear programming) |
-| `alg-23j2-q3` | 2023 June, S5, Q3 | IA | IA | pendent |  |
-| `alg-23j2-q5` | 2023 June, S5, Q5 | IA | IA | pendent |  |
-| `alg-23s-q1` | 2023 September, S2, Q1 | IA | IA | pendent |  |
-| `alg-23s-q3` | 2023 September, S2, Q3 | IA | IA | pendent | optional (linear programming) · four-digit numbers without a dot (2026-12-23) |
-| `alg-23s-q5` | 2023 September, S2, Q5 | IA | IA | pendent |  |
-| `alg-23s-q6` | 2023 September, S2, Q6 | IA | IA | pendent |  |
-| `alg-24i-q2` | 2024 June (incidències), S5, Q2 | IA | IA | pendent |  |
-| `alg-24i-q4` | 2024 June (incidències), S5, Q4 | IA | IA | pendent |  |
-| `alg-24j-q2` | 2024 June, S1, Q2 | IA | IA | pendent |  |
-| `alg-24j-q4` | 2024 June, S1, Q4 | IA | IA | pendent |  |
-| `alg-24s-q2` | 2024 September, S3, Q2 | IA | IA | pendent |  |
-| `alg-24s-q4` | 2024 September, S3, Q4 | IA | IA | pendent |  |
-| `alg-25i-q1` | 2025 June (incidències), S4, Ex 1 | IA | IA | pendent |  |
-| `alg-25j-q1` | 2025 June, S1, Ex 1 | IA | IA | pendent |  |
-| `alg-25s-q2` | 2025 September, S3, Ex 2 | IA | IA | pendent |  |
-| `alg-26j-q2` | 2026 June, S1, Ex 2 | IA | IA | pendent |  |
-| `alg-26j2-q1` | 2026 June, S5, Ex 1 | IA | IA | pendent |  |
-| `alg-26s-q2` | 2026 September, S2, Ex 2 | IA | IA | pendent |  |
+| `alg-23j-q2` | 2023 June, S1, Q2 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** a) the zeros of the matrix, «és un 0 %» (text del David) |
+| `alg-23j-q3` | 2023 June, S1, Q3 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-23j-q4` | 2023 June, S1, Q4 | IA | IA | fet | optional (linear programming) · **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-23j2-q2` | 2023 June, S5, Q2 | IA | IA | fet | optional (linear programming) · **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-23j2-q3` | 2023 June, S5, Q3 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-23j2-q5` | 2023 June, S5, Q5 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-23s-q1` | 2023 September, S2, Q1 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** a) «cadascuna d'elles», «Vigila, perquè en aquesta última equació és habitual escriure el $3$ al lloc equivocat»; b) «pots dividir tots els termes» (text del David) |
+| `alg-23s-q3` | 2023 September, S2, Q3 | IA | IA | fet | optional (linear programming) · four-digit numbers without a dot (2026-12-23) · **rev. 2026-12-23 (lot 6):** b) «El punt que no és sobre cap eix de coordenades» (text del David) |
+| `alg-23s-q5` | 2023 September, S2, Q5 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** b) $A^{23} = A^{5}$ in a sentence of its own (text del David) |
+| `alg-23s-q6` | 2023 September, S2, Q6 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-24i-q2` | 2024 June (incidències), S5, Q2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** «Veus quin dels tres preus pots obtenir més fàcilment?» (text del David) |
+| `alg-24i-q4` | 2024 June (incidències), S5, Q4 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-24j-q2` | 2024 June, S1, Q2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-24j-q4` | 2024 June, S1, Q4 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-24s-q2` | 2024 September, S3, Q2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-24s-q4` | 2024 September, S3, Q4 | IA | IA | fet | **rev. 2026-12-23 (lot 6):** no changes |
+| `alg-25i-q1` | 2025 June (incidències), S4, Ex 1 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** b) «treballar sense decimals», «Com a comprovació» (text del David) |
+| `alg-25j-q1` | 2025 June, S1, Ex 1 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-25s-q2` | 2025 September, S3, Ex 2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** «Vigila, perquè en l'última equació…» (text del David) |
+| `alg-26j-q2` | 2026 June, S1, Ex 2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** no changes |
+| `alg-26j2-q1` | 2026 June, S5, Ex 1 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** 1.2 «per tal de poder treballar sense decimals» (text del David) |
+| `alg-26s-q2` | 2026 September, S2, Ex 2 | IA | IA | fet | **rev. 2026-12-23 (lot 5):** 2.1 «Vigila, perquè…»; 2.3 «si canvien d'opinió $10$ alumnes», «usar un parèntesi» (text del David) |
 
 ## Analysis
 
