@@ -12,13 +12,12 @@
    a les dues webs: diu el tema, no la web. El blau de la «mà» i dels esquemes
    dels DEMO, també: té un significat.
 
-   Per provar uns altres colors n'hi ha prou amb aquest fitxer (i amb
-   «theme-color» de ccss/index.html, igual que --hd-bg). El contrast el
-   comprova comu/proves/comprova-web.js.
+   La capçalera també és la mateixa a les dues webs (David, 23/12/2026).
+
+   Per provar uns altres colors n'hi ha prou amb aquest fitxer. El contrast
+   el comprova comu/proves/comprova-web.js.
    ═══════════════════════════════════════════════════════════════════ */
 :root[data-web="ccss"] {
-  --hd-bg:   #a8420d;                   /* la capçalera; als portàtils baixos, els DEMO no en tenen, i només hi ha el fons */
-  --hd-txt2: rgba(255,255,255,.95);     /* els textos petits de la capçalera */
   --bg:      #fff0dd;                   /* més fosc, el títol de l'Anàlisi no s'hi llegiria prou bé */
   --border:  #e6c8a7;
   --txt:     #2b1e14;

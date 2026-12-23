@@ -10,7 +10,7 @@ const {carregaPagines, adreces} = require('./pagines.js');
 const ARREL = path.resolve(__dirname, '..', '..');
 
 /** Els colors de base que diu un full d'estil: el fons de la pàgina i la capçalera. */
-const colorsDe = full => ['bg', 'hd-bg'].map(v => fs.readFileSync(path.join(ARREL, full), 'utf8').match(new RegExp(`--${v}:\\s*(#[0-9a-f]{6})`))[1]).join(' i ');
+const colorsDe = (full, capcalera = full) => [['bg', full], ['hd-bg', capcalera]].map(([v, f]) => fs.readFileSync(path.join(ARREL, f), 'utf8').match(new RegExp(`--${v}:\\s*(#[0-9a-f]{6})`))[1]).join(' i ');
 
 /** Què es prova a cada web. */
 const WEBS = {
@@ -25,7 +25,7 @@ const WEBS = {
   },
   ccss: {
     base: '/ccss/', torna: '/ccss/index.html', clauFets: 'pau-ccss-done', altraClau: 'pau-done',
-    colors: {web: colorsDe('comu/paleta-ccss.css'), demo: colorsDe('comu/paleta-ccss.css')},
+    colors: {web: colorsDe('comu/paleta-ccss.css', 'comu/repas.css'), demo: colorsDe('comu/paleta-ccss.css', 'procediments/estil.css')},
     pistes: 'pro-25j-q3', solucio: ['alg-24j-q2', 'Sofàs'], fet: ['alg-24j-q2', 'algebra'],
     video: ['pro-25j-q3', 'CoPA9NIUrz4'], senseVideo: 'ana-24j-q1',
     cerques: [['bayes', 10], ['bayess', 10], ['interval de confiança', 8], ['ingressos', 8], ['matrius', 8], ['gauss', 10], ['2024', 15], ['binomial', 2], ['programació lineal', 3], ['optimització', 5], ['asímptota', 2]],

@@ -143,10 +143,11 @@ function comprovaColors() {
   const web = variables('comu/repas.css', ':root {'), demo = variables('procediments/estil.css', ':root{'), ccss = variables('comu/paleta-ccss.css', ':root[data-web="ccss"] {');
   const fulls = llegeix('comu/repas.css') + llegeix('procediments/estil.css'), index = fs.readFileSync(path.join(REPO, 'ccss/index.html'), 'utf8');
 
-  // CCSS canvia tots els colors de base de la web, menys el blanc de les caixes i el verd de «Fet»; i no en canvia cap que no existeixi
-  for (const [v, color] of Object.entries(web)) espera(!/^(#|rgb)/.test(color) || /^(surface|fet)$/.test(v) || (ccss[v] && ccss[v] !== color), `paleta-ccss.css: --${v} no canvia`);
+  // CCSS canvia tots els colors de base de la web, menys la capçalera (comuna, David), el blanc de les caixes i el verd de «Fet»; i no en canvia cap que no existeixi
+  for (const [v, color] of Object.entries(web)) espera(!/^(#|rgb)/.test(color) || /^(hd-bg|surface|fet)$/.test(v) || (ccss[v] && ccss[v] !== color), `paleta-ccss.css: --${v} no canvia`);
   for (const v of Object.keys(ccss)) espera(fulls.includes(`var(--${v}`), `paleta-ccss.css: --${v} no es fa servir enlloc`);
-  espera(index.includes('data-web="ccss"') && index.includes(`name="theme-color" content="${ccss['hd-bg']}"`), 'ccss/index.html: data-web i theme-color (el mateix color que --hd-bg)');
+  espera(index.includes('data-web="ccss"'), 'ccss/index.html: falta data-web');
+  espera(!ccss['hd-bg'], 'paleta-ccss.css: la capçalera ha de ser la de Matemàtiques');
 
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), lineal = x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
   const XYZ = c => { const [r, g, b] = rgb(c).map(lineal); return [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089]; };
@@ -155,13 +156,12 @@ function comprovaColors() {
   const diferencia = (a, b) => Math.hypot(...Lab(a).map((x, i) => x - Lab(b)[i]));           // ΔE: a partir de 2,3 ja es nota
 
   for (const [nom, p, exercicis] of [['Matemàtiques, la web', web, 'exercicis.js'], ['Matemàtiques, els DEMO', demo], ['CCSS', ccss, 'ccss/exercicis.js']]) {
-    const parells = [['#ffffff', p['hd-bg'], 4.5], [p.txt, p.bg, 7], [p.muted, p.bg, 4.5], [p.muted, '#ffffff', 4.5], [p.accent, p.bg, p === demo ? 3 : 4.5]];   // als DEMO, --accent només és el requadre del focus
+    const parells = [['#ffffff', p['hd-bg'] || web['hd-bg'], 4.5], [p.txt, p.bg, 7], [p.muted, p.bg, 4.5], [p.muted, '#ffffff', 4.5], [p.accent, p.bg, p === demo ? 3 : 4.5]];   // als DEMO, --accent només és el requadre del focus
     if (exercicis) for (const m of llegeix(exercicis).matchAll(/color: '(#[0-9a-f]{6})'/g)) parells.push([m[1], p.bg, 4.5]);     // el títol de cada categoria
     for (const [a, b, minim] of parells) espera(contrast(a, b) >= minim, `${nom}: ${a} sobre ${b}, contrast ${contrast(a, b).toFixed(2)} (mínim ${minim})`);
   }
   for (const p of [web, demo]) {
-    espera(diferencia(p['hd-bg'], ccss['hd-bg']) > 40, `les capçaleres s'assemblen massa: ${p['hd-bg']} i ${ccss['hd-bg']}`);
-    espera(diferencia(p.bg, ccss.bg) > 10, `els fons s'assemblen massa: ${p.bg} i ${ccss.bg}`);     // als portàtils baixos, els DEMO no tenen capçalera
+    espera(diferencia(p.bg, ccss.bg) > 10, `els fons s'assemblen massa: ${p.bg} i ${ccss.bg}`);     // la capçalera és comuna: el fons ha de fer tota la diferència
   }
 }
 
