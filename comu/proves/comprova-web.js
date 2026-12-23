@@ -1,4 +1,5 @@
-// Coherència de les dades de les dues webs (Matemàtiques i CCSS) i proves del buscador. No necessita res més que Node.
+// Coherència de les dades de les dues webs (Matemàtiques i CCSS), proves del buscador i colors de base de cada web. No necessita res
+// més que Node.
 // Ús:  node comu/proves/comprova-web.js           les dues
 //      node comu/proves/comprova-web.js ccss      només una (mates o ccss)
 'use strict';
@@ -134,9 +135,40 @@ function provaCercaCcss(cerca, optatius) {
   espera(cerca('binomial').includes('tra-26s-q4a') && cerca('binomial').includes('pro-26j-q3'), '«binomial»');
 }
 
+/* ── 6. Els colors de base: les dues webs no es poden confondre (David, 23/12/2026), i els textos es llegeixen bé ── */
+function comprovaColors() {
+  nomWeb = 'colors';
+  const llegeix = f => fs.readFileSync(path.join(REPO, f), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  const variables = (f, selector) => Object.fromEntries([...llegeix(f).split(selector)[1].split('}')[0].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2]]));
+  const web = variables('comu/repas.css', ':root {'), demo = variables('procediments/estil.css', ':root{'), ccss = variables('comu/paleta-ccss.css', ':root[data-web="ccss"] {');
+  const fulls = llegeix('comu/repas.css') + llegeix('procediments/estil.css'), index = fs.readFileSync(path.join(REPO, 'ccss/index.html'), 'utf8');
+
+  // CCSS canvia tots els colors de base de la web, menys el blanc de les caixes i el verd de «Fet»; i no en canvia cap que no existeixi
+  for (const [v, color] of Object.entries(web)) espera(!/^(#|rgb)/.test(color) || /^(surface|fet)$/.test(v) || (ccss[v] && ccss[v] !== color), `paleta-ccss.css: --${v} no canvia`);
+  for (const v of Object.keys(ccss)) espera(fulls.includes(`var(--${v}`), `paleta-ccss.css: --${v} no es fa servir enlloc`);
+  espera(index.includes('data-web="ccss"') && index.includes(`name="theme-color" content="${ccss['hd-bg']}"`), 'ccss/index.html: data-web i theme-color (el mateix color que --hd-bg)');
+
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), lineal = x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  const XYZ = c => { const [r, g, b] = rgb(c).map(lineal); return [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089]; };
+  const contrast = (a, b) => { const [x, y] = [XYZ(a)[1], XYZ(b)[1]].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const Lab = c => { const [x, y, z] = XYZ(c).map(t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const diferencia = (a, b) => Math.hypot(...Lab(a).map((x, i) => x - Lab(b)[i]));           // ΔE: a partir de 2,3 ja es nota
+
+  for (const [nom, p, exercicis] of [['Matemàtiques, la web', web, 'exercicis.js'], ['Matemàtiques, els DEMO', demo], ['CCSS', ccss, 'ccss/exercicis.js']]) {
+    const parells = [['#ffffff', p['hd-bg'], 4.5], [p.txt, p.bg, 7], [p.muted, p.bg, 4.5], [p.muted, '#ffffff', 4.5], [p.accent, p.bg, p === demo ? 3 : 4.5]];   // als DEMO, --accent només és el requadre del focus
+    if (exercicis) for (const m of llegeix(exercicis).matchAll(/color: '(#[0-9a-f]{6})'/g)) parells.push([m[1], p.bg, 4.5]);     // el títol de cada categoria
+    for (const [a, b, minim] of parells) espera(contrast(a, b) >= minim, `${nom}: ${a} sobre ${b}, contrast ${contrast(a, b).toFixed(2)} (mínim ${minim})`);
+  }
+  for (const p of [web, demo]) {
+    espera(diferencia(p['hd-bg'], ccss['hd-bg']) > 40, `les capçaleres s'assemblen massa: ${p['hd-bg']} i ${ccss['hd-bg']}`);
+    espera(diferencia(p.bg, ccss.bg) > 10, `els fons s'assemblen massa: ${p.bg} i ${ccss.bg}`);     // als portàtils baixos, els DEMO no tenen capçalera
+  }
+}
+
 const quines = process.argv[2] ? [process.argv[2]] : Object.keys(WEBS);
 const resultats = quines.map(q => { if (!WEBS[q]) { console.log(`No hi ha cap web «${q}»: ${Object.keys(WEBS).join(' o ')}.`); process.exit(2); } return [q, comprova(q)]; });
 
+comprovaColors();
 nomWeb = 'buscador';
 const {Cerca} = resultats[0][1];
 espera(Cerca.ressalta('Interval d’una proporció', 'proporcio').filter(t => t.marcat).map(t => t.text).join() === 'proporció', 'ressalta sense mirar accents');

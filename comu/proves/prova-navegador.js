@@ -9,10 +9,14 @@ const {carregaPagines, adreces} = require('./pagines.js');
 
 const ARREL = path.resolve(__dirname, '..', '..');
 
+/** Els colors de base que diu un full d'estil: el fons de la pàgina i la capçalera. */
+const colorsDe = full => ['bg', 'hd-bg'].map(v => fs.readFileSync(path.join(ARREL, full), 'utf8').match(new RegExp(`--${v}:\\s*(#[0-9a-f]{6})`))[1]).join(' i ');
+
 /** Què es prova a cada web. */
 const WEBS = {
   mates: {
     base: '/', torna: '/index.html', clauFets: 'pau-done', altraClau: 'pau-ccss-done',
+    colors: {web: colorsDe('comu/repas.css'), demo: colorsDe('procediments/estil.css')},
     pistes: 'pro-25j-q3', solucio: ['alg-24j-q2', 'Sistema'], fet: ['alg-24j-q2', 'algebra'],
     video: ['ana-24j-q1', 'bW5Cz1lC4TA'], senseVideo: 'ana-24j-q5',
     cerques: [['bayes', 5], ['bayess', 5], ['bolzano', 4], ['integral', 12], ['rang', 10], ['gauss', 10], ['2024', 15], ['binomial', 5], ['optimització', 10], ['asímptota', 3]],
@@ -21,6 +25,7 @@ const WEBS = {
   },
   ccss: {
     base: '/ccss/', torna: '/ccss/index.html', clauFets: 'pau-ccss-done', altraClau: 'pau-done',
+    colors: {web: colorsDe('comu/paleta-ccss.css'), demo: colorsDe('comu/paleta-ccss.css')},
     pistes: 'pro-25j-q3', solucio: ['alg-24j-q2', 'Sofàs'], fet: ['alg-24j-q2', 'algebra'],
     video: ['pro-25j-q3', 'CoPA9NIUrz4'], senseVideo: 'ana-24j-q1',
     cerques: [['bayes', 10], ['bayess', 10], ['interval de confiança', 8], ['ingressos', 8], ['matrius', 8], ['gauss', 10], ['2024', 15], ['binomial', 2], ['programació lineal', 3], ['optimització', 5], ['asímptota', 2]],
@@ -101,6 +106,9 @@ function miraPassos() {
 }
 const captura = (p, nom) => (CAPTURES ? p.screenshot({path: path.join(CAPTURES, `${nomWeb}-${nom}.png`)}) : null);
 const text = (p, sel) => p.locator(sel).first().innerText();
+/** Els colors de base que es veuen de debò a la pàgina oberta, escrits com colorsDe. */
+const colorsBase = p => p.evaluate(() => [document.body, document.querySelector('.capcalera')].map(e =>
+  '#' + getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0, 3).map(x => Number(x).toString(16).padStart(2, '0')).join('')).join(' i '));
 
 async function prova(b, nom) {
   nomWeb = nom;
@@ -116,6 +124,7 @@ async function prova(b, nom) {
     espera(await p.locator('.targeta').count() === 4, 'quatre targetes');
     const colors = await p.$$eval('.targeta h2', hs => hs.map(h => getComputedStyle(h).color));
     espera(new Set(colors).size === 4, 'cada categoria té el títol del seu color: ' + colors);
+    espera(await colorsBase(p) === web.colors.web, `els colors de base són els d'aquesta web: ${await colorsBase(p)}, i no ${web.colors.web}`);
     const n = await p.evaluate(() => Object.values(EXERS).map(l => l.length));
     const recomptes = await p.$$eval('.recompte', rs => rs.map(r => parseInt(r.textContent, 10)));
     espera(String(n) === String(recomptes), `recomptes ${recomptes}, exercicis ${n}`);
@@ -249,6 +258,7 @@ async function prova(b, nom) {
         espera(await p.evaluate(() => typeof procediment === 'object' && procediment.total > 0), href + ' arrenca');
         espera(await p.locator('.avis').evaluate(a => !a.textContent.trim()).catch(() => true), href + ' no dona cap avís');
         espera(await p.locator('a.torna').evaluate(a => a.pathname) === web.torna, `${href} torna a ${web.torna}`);
+        espera(await colorsBase(p) === web.colors.demo, `${href} té els colors de l'altra web: ${await colorsBase(p)}, i no ${web.colors.demo}`);
         const mal = await p.evaluate(miraPassos);
         espera(!mal.length, `${href}, ${mal}`);
       }

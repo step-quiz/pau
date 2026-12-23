@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════════════════
+   paleta-ccss.css — Els colors de base de la web de CCSS
+   ───────────────────────────────────────────────────────────────────
+   Matemàtiques (CT) és blava i CCSS és taronja, perquè ningú no estudiï per
+   error a l'altra web (David, 23/12/2026). Els colors de CT són a repas.css
+   (la web) i a ../procediments/estil.css (els DEMO); tots dos importen aquest
+   fitxer, que els canvia quan la pàgina és de CCSS: <html data-web="ccss">.
+   Ho escriu ccss/index.html i, als DEMO, motor.js (també als compartits,
+   quan s'hi arriba des de CCSS).
+
+   El color de cada categoria (vermell, lila, marró, verd blavós) és el mateix
+   a les dues webs: diu el tema, no la web. El blau de la «mà» i dels esquemes
+   dels DEMO, també: té un significat.
+
+   Per provar uns altres colors n'hi ha prou amb aquest fitxer (i amb
+   «theme-color» de ccss/index.html, igual que --hd-bg). El contrast el
+   comprova comu/proves/comprova-web.js.
+   ═══════════════════════════════════════════════════════════════════ */
+:root[data-web="ccss"] {
+  --hd-bg:   #a8420d;                   /* la capçalera; als portàtils baixos, els DEMO no en tenen, i només hi ha el fons */
+  --hd-txt2: rgba(255,255,255,.95);     /* els textos petits de la capçalera */
+  --bg:      #fff0dd;                   /* més fosc, el títol de l'Anàlisi no s'hi llegiria prou bé */
+  --border:  #e6c8a7;
+  --txt:     #2b1e14;
+  --muted:   #6b5442;
+  --accent:  #a03e0b;                   /* enllaços, pestanyes, botó de tornar */
+  --peu:     #fff7ed;
+  --peu-vora:#e6c8a7;
+  --fulls:   #f3dcc2;                   /* darrere dels fulls d'un PDF */
+  --gris-boto:#6b5241;                  /* «Marca com a fet» */
+  --tel:     rgba(43,30,20,.55);        /* darrere d'un diàleg */
+  --graella: #f3e2d0;                   /* els punts de la pissarra */
+}

@@ -246,8 +246,13 @@ function construeixPagina(proc, contenidor) {
 
   // La web de CCSS (ccss/) fa servir aquests mateixos procediments: hi enllaça amb «#ccss», i el botó per tornar hi porta.
   // Els que només són de CCSS viuen a ccss/procediments/.
-  const desDeCcss = location.hash === '#ccss';
-  const nomWeb = 'PAU Matemàtiques' + (desDeCcss || location.pathname.includes('/ccss/') ? ' CCSS' : '');
+  const desDeCcss = location.hash === '#ccss', esCcss = desDeCcss || location.pathname.includes('/ccss/');
+  const nomWeb = 'PAU Matemàtiques' + (esCcss ? ' CCSS' : '');
+  // Cada web té els seus colors de base, també als procediments compartits: que ningú no estudiï a l'altra per error (David, 23/12/2026).
+  if (esCcss) {
+    document.documentElement.dataset.web = 'ccss';                        // comu/paleta-ccss.css
+    document.head.append(element('meta', {name: 'theme-color', content: getComputedStyle(document.documentElement).getPropertyValue('--hd-bg').trim()}));   // la barra del navegador, al mòbil
+  }
   const cami = [nomWeb, 'Procediments pas a pas', CATEGORIES[proc.categoria]].filter(Boolean).join(' · ');
   contenidor.replaceChildren(
     // La capçalera, baixa (David, 28/10/2026): el botó per tornar, a l'esquerra, i el títol (la categoria, només per als lectors de pantalla).

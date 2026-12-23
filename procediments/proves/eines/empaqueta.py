@@ -30,6 +30,9 @@ locals_ = '\n'.join('<script>\n' + (motor if n == 'motor.js' else js(n)) + '\n</
                      for n in re.findall(r'<script src="([a-z0-9-]+\.js)"></script>', html))
 assert procjs in locals_ or js(procjs) in locals_
 
+estil = open(os.path.join(proc, 'estil.css')).read()
+estil = re.sub(r'@import url\("([^"]+)"\);', lambda m: open(os.path.join(proc, m.group(1))).read(), estil)   # one file: the CCSS palette goes inside
+
 page = f'''<title>{titol}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +40,7 @@ page = f'''<title>{titol}</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>{css}</style>
 <style>
-{open(os.path.join(proc, 'estil.css')).read()}
+{estil}
 </style>
 <div id="procediment">
   <noscript><p class="error-carrega">Aquesta pàgina necessita JavaScript per mostrar l'animació.</p></noscript>

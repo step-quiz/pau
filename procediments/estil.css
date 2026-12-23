@@ -2,10 +2,13 @@
    estil.css — Estil comú dels procediments animats
    ───────────────────────────────────────────────────────────────────
    La pàgina la construeix motor.js; aquí hi ha els colors, les mides i
-   la disposició. La paleta és la del web (index.html). El color de la
-   categoria (--cat) depèn de <body data-categoria="…">, que posa el
-   motor a partir de procediment.categoria.
+   la disposició. La paleta és la del web (index.html); a les pàgines de
+   CCSS, la seva (../comu/paleta-ccss.css: <html data-web="ccss">, que posa
+   el motor). El color de la categoria (--cat) depèn de
+   <body data-categoria="…">, que posa el motor a partir de
+   procediment.categoria.
    ═══════════════════════════════════════════════════════════════════ */
+@import url("../comu/paleta-ccss.css");
 
 /* ── PALETA ────────────────────────────────────────────────────────── */
 :root{
@@ -18,6 +21,8 @@
   --muted:#64748b;
   --accent:#3b82f6;
   --hd-bg:#374151;            /* gris fosc (David) */
+  --peu:#f8f9fa;
+  --peu-vora:#ccc;
   /* Color de la categoria (per defecte, l'accent) i el seu fons suau */
   --cat:var(--accent);
   --cat-fons:rgba(59,130,246,.10);
@@ -87,7 +92,7 @@ button{font:inherit; color:inherit}
 
 /* Peu, com el del web (però no fix) */
 .peu{
-  background:#f8f9fa; border-top:1px solid #ccc; padding-block:10px;
+  background:var(--peu); border-top:1px solid var(--peu-vora); padding-block:10px;
   padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
   font-family:var(--mono); font-size:.75rem; color:#333; text-align:center;
 }
@@ -99,9 +104,9 @@ button{font:inherit; color:inherit}
 /* ── PISSARRA ──────────────────────────────────────────────────────── */
 .escenari{
   position:relative; overflow-x:hidden; overflow-y:auto;   /* si no hi cap (motor.js li posa max-height), barra pròpia */
-  background-attachment:local;
+  background-attachment:local, scroll;   /* els punts es desplacen amb el que hi ha escrit; el blanc, no: arriba fins a la vora, també on va la barra */
   background-color:var(--surface);
-  background-image:radial-gradient(var(--graella) 1.1px, transparent 1.3px);
+  background-image:radial-gradient(var(--graella) 1.1px, transparent 1.3px), none;
   background-size:22px 22px; background-position:11px 11px;
   border:1px solid var(--border); border-radius:12px;
 }

@@ -25,7 +25,7 @@ Do not duplicate what is shared: the hint style guide is `../pistes/ESTIL.md`, t
 
 ## 2. What it shares with the root site
 
-Both sites run the same app, `../comu/` (`../comu/README.md`: configuration, addresses, PDF viewer, search, tests). Particular to CCSS: its data files, the `localStorage` key `pau-ccss-done`, the category `transversal` for exercise 4 (`tra-`, because it mixes blocks on purpose; the root site files exercise 4 by topic), and the note that explains the optional exercises (`NOTA_OPTATIU`).
+Both sites run the same app, `../comu/` (`../comu/README.md`: configuration, addresses, PDF viewer, search, tests). Particular to CCSS: its data files, its base colours (orange; *Matemàtiques* is blue, so that nobody revises on the wrong site: `../comu/paleta-ccss.css`), the `localStorage` key `pau-ccss-done`, the category `transversal` for exercise 4 (`tra-`, because it mixes blocks on purpose; the root site files exercise 4 by topic), and the note that explains the optional exercises (`NOTA_OPTATIU`).
 
 ## 3. Exercise id
 
@@ -65,7 +65,7 @@ Rules: `../pistes/ESTIL.md` (binding). CCSS specifics:
 
 `DEMOS` in `exercicis.js` lists the address and title of each one. Read `../procediments/INSIGHTS.md` (David's rules) before touching any.
 
-- **Shared** (15): they stay in `../procediments/` and are linked with the hash `#ccss`. `motor.js` then points «← Repàs PAU» to `../ccss/index.html`; the hash survives address rewrites.
+- **Shared** (15): they stay in `../procediments/` and are linked with the hash `#ccss`. `motor.js` then points «← Repàs PAU» to `../ccss/index.html` and paints the page with the CCSS base colours; the hash survives address rewrites.
 - **Own** (`ccss/procediments/`): same engine, scripts loaded from `../../procediments/`; `../index.html` is already the CCSS home. The ones with `?p=<id>` have fixed problems (`Dades.problemesFixos`): invented statements, never the numbers of an exam, with the marked phrases written as `[id:phrase]`.
 - **Captions:** David reviews them on an artifact built by `procediments/frases/frases.js` (`pistes/editor/EDITOR-FRASES-PISTES.md`, §7).
 - **Checker** (`ccss/proves/comprova-procediments.js`): one section per page (`PROVES.<page>`), with its own model read from the statement by hand. The pages are read from the folder (`../comu/proves/pagines.js`, also used by the browser test and the captions tool), so a page without a section is an error, and so is a problem without its row in the model.

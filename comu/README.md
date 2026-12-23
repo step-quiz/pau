@@ -4,8 +4,9 @@ Cold start: read `../CLAUDE.md` first. Both sites (*Matemàtiques*, repository r
 
 ```
 comu/repas.js              the app: home page, search box, exercise lists, exercise view, PDF viewer, address and scroll
-comu/repas.css             its style (step-quiz.net palette). Category colours come from the data, as the CSS variable --cat
-comu/proves/comprova-web.js      data coherence, hint lint and search box of both sites (plain Node, < 1 s)
+comu/repas.css             its style; the base colours are those of *Matemàtiques* (blue, the step-quiz.net palette). Category colours come from the data, as the CSS variable --cat
+comu/paleta-ccss.css       the base colours of the CCSS site (orange). Imported by repas.css and by ../procediments/estil.css (§2)
+comu/proves/comprova-web.js      data coherence, hint lint, search box and base colours of both sites (plain Node, < 1 s)
 comu/proves/prova-navegador.js   both sites in Chromium: desktop, phone, simulated iPad, phone without CDN, every step of every DEMO (Playwright, ~25 s per site)
 comu/proves/pagines.js           the procedure pages of a folder and the address of every example, read from the folder: no tool keeps its own list
 comu/eines/retalls.py      removes the blank space of the official PDFs (module and command)
@@ -20,6 +21,7 @@ comu/eines/retalls.py      removes the blank space of the official PDFs (module 
 | `config.js`: `OPTATIUS`, `VIDEOS`, `ETIQUETES` | root | `ccss/` (also `NOTA_OPTATIU`) |
 | PDFs | `data/` | `ccss/data/` |
 | Marks «Fet» in `localStorage` | `pau-done` | `pau-ccss-done` |
+| Base colours | blue: `:root` in `comu/repas.css` (DEMO pages: in `procediments/estil.css`) | orange: `comu/paleta-ccss.css` |
 
 The shell ends with `Repas.inicia(WEB)`. Every field of `WEB` is documented in the JSDoc of `inicia` (`repas.js`, section 4). `localStorage` keys are per site because both live on the same origin; **never rename them**: students would lose their marks.
 
@@ -29,6 +31,7 @@ Script order matters: `config.js`, `exercicis.js`, `comu/repas.js`. They are cla
 
 ## 2. Behaviour worth knowing before changing it
 
+- **Base colours** (David, 23/12/2026: no student may revise on the wrong site by mistake): *Matemàtiques* is blue, CCSS orange: header, page background, borders, text, links, footer. The switch is `<html data-web="ccss">`, written in `ccss/index.html` and set by `motor.js` on the DEMO pages, **also on the shared ones when they are opened with `#ccss`**. To try other colours, edit only `paleta-ccss.css` (and `theme-color` in `ccss/index.html`). The page background must be enough to tell the sites apart: on low laptop windows the DEMOs have no header. Never recolour what has a meaning: the category colours (same on both sites) and the marks, hand and drawings of the DEMOs. A new base colour in `repas.css` needs its pair in `paleta-ccss.css`.
 - **Addresses**: `#/`, `#/<category>`, `#/<id>`, `#/<id>/pistes|solucio|video`. The back button works, links can be shared, an unknown address goes home. Changing tab replaces the address (no extra history entry).
 - **Scroll**: a new view starts at the top; going back restores the position.
 - **PDF**: if the browser can show a PDF inside the page (`navigator.pdfViewerEnabled`, not a phone or an iPad), an `<iframe>`; otherwise pdf.js 3.11.174, loaded on demand from cdnjs, with every page stacked and redrawn on rotation (`ResizeObserver`). `tanca()` destroys the worker when the exercise changes. If the CDN fails, the link to the PDF and the rest of the site still work. Only the PDF of the open tab is requested.
@@ -42,9 +45,9 @@ node comu/proves/comprova-web.js [mates|ccss]
 node comu/proves/prova-navegador.js <node_modules> [screenshots] [mates|ccss]   # <node_modules> with pdfjs-dist@3.11.174 and katex@0.16.9
 ```
 
-`comprova-web.js` checks, for each site: ids, years and sessions agree; `EXERS` ↔ `data/` ↔ `pistes/src/` ↔ `config.js`; the format of every hint source; `DEMOS` lists every page of the site's `procediments/`; the search box. The format rules of the hints include the dot of the thousands. What is particular to each site is in the table `WEBS` at the top of both files.
+`comprova-web.js` checks, for each site: ids, years and sessions agree; `EXERS` ↔ `data/` ↔ `pistes/src/` ↔ `config.js`; the format of every hint source; `DEMOS` lists every page of the site's `procediments/`; the search box. The format rules of the hints include the dot of the thousands. It also checks the base colours: each one has its CCSS pair, the headers and the backgrounds of the two sites are clearly different (ΔE in Lab), and every text reaches its contrast. What is particular to each site is in the table `WEBS` at the top of both files.
 
-`prova-navegador.js` walks every step of every DEMO (`miraPassos`): formulas KaTeX cannot draw, anything wider than the window, empty fields in the editor, a unit or a punctuation mark that could be left alone on the next line, and a formula of a text broken in two lines although it fits in one. The CCSS-only pages are tried with all their examples, also at phone width. Run the two sites at the same time (`… mates` and `… ccss`) to halve the wait.
+`prova-navegador.js` walks every step of every DEMO (`miraPassos`): formulas KaTeX cannot draw, anything wider than the window, empty fields in the editor, a unit or a punctuation mark that could be left alone on the next line, and a formula of a text broken in two lines although it fits in one. Every page must also show the base colours of its site. The CCSS-only pages are tried with all their examples, also at phone width. Run the two sites at the same time (`… mates` and `… ccss`) to halve the wait.
 
 `.github/workflows/proves.yml` runs the calculation tests on every change of `main` and the browser tests once a week.
 

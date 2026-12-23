@@ -10,7 +10,7 @@ To build the same kind of pages for another subject, start from `graspable-formu
 ## 0. What exists (October 2026)
 
 - 37 animated step-by-step pages ("procediments") in the style of Graspable Math, all four categories complete: Àlgebra 9 («Regla de Ruffini», Dec 2026: factorising a degree 3–4 polynomial to the end, linked from the Step Quiz portal; diagonalisation replaced by «Esglaonar», Oct 2026; «Operacions amb matrius», 29 Oct 2026), Geometria 9 («Equacions de la recta», 29 Oct 2026), Anàlisi 16 (incl. «Tècnica de derivació», «Domini d'una funció», Oct 2026, 25 fixed problems (√(x² − 5x + 6) and √(−x² + 4x) added Nov 2026) with interval notation, a real-line SVG and sign tables;  5 on integrals/areas and «Gràfica d'una funció», Oct 2026; «Integrals immediates», 29 Oct 2026), Probabilitat 3.
-- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `../exercicis.js`). The CCSS site (`../ccss/`) links 15 of them with `#ccss` and has its own in `../ccss/procediments/`.
+- Linked from the site home (`../index.html`): each category card has a **DEMO** button → dialog listing that category's pages (object `DEMOS` in `../exercicis.js`). The CCSS site (`../ccss/`) links 15 of them with `#ccss` and has its own in `../ccss/procediments/`. All of them are orange there and blue here (David, 23/12/2026: nobody may revise on the wrong site by mistake; `../comu/README.md` §2).
 - ~10 000 lines of vanilla JS, no build step, no dependencies except KaTeX 0.16.9 from cdnjs.
 - Tests: `node procediments/proves/comprova.js` → «Tot correcte: ~15.2 M comprovacions» (~4 min). Plus mutation scripts and Playwright browser tests (§6).
 
@@ -102,6 +102,7 @@ David asked that an improvement made in one place be applied everywhere it fits.
 - Statement rewritten at every step (David's video, 17/11/2026: «mareja»): unchanged rows must not cross-fade. The engine now detects still rows (same HTML, same box) and leaves them untouched; mark changes in a text row are applied in place. The idle cursor fades out after `TEMPS.repos`. See README §4.
 - Overlapping ghosts (David's video, Oct 2026: «two shifted determinants on top of each other, weird for a human»): when a keyed piece is replaced by a different one with the same key (cross-fade), the new one must travel along the **same path and easing** as the old one and only appear late (opacity 0 until 38 % of the transition). Otherwise both copies are visible at different positions halfway through.
 - Formulas in text never break across lines (David: «an equation of a plane split over two lines must never happen»), nor part from what touches them: unit, punctuation, bracket (David, 23/12/2026: «24 €» must stay together). `textAmbFormules` puts each formula with its neighbours in `.junts` (`display:inline-block; max-width:100%`), which jumps whole to the next line. Do not go back to `white-space`: `nowrap` on `.katex` made the page scroll sideways, and `normal`, the way out in the two-column layout, broke 827 of the 24,649 formulas at 1280 px. A no-break space after a KaTeX formula does nothing. The few steps with a formula wider than its column (1 at 1280 px, 16 at 1000 px) still break it inside, at `=` or `+`. The browser test of both sites (`miraPassos`) looks for exceptions.
+- The strip kept for the board's scrollbar (`scrollbar-gutter: stable`) shows the page background when the only background layer is `background-attachment: local`; invisible on blue-white, a band on orange. Hence the second layer, `scroll`, with image `none`.
 - A coloured result right before `=`, `<` or `>`: write `{}` between the two (`K(…, 'actual') + '{}' + R('<')`), or KaTeX puts the space of the relation inside the coloured box and it looks lopsided.
 - Screenshots for review: take them of the **viewport** (`fullPage: false`). A full-page screenshot resizes the window, the height fit runs again and the board's own scroll is lost, so the last rows look missing when they are not.
 
@@ -155,7 +156,7 @@ David writes short comments in Catalan, often from his phone, sometimes with a s
 | David says (examples) | Layer / file | Typical change |
 |---|---|---|
 | «massa ràpid / lent», «que s'aturi més» | `motor.js` `TEMPS` | one constant; affects all pages |
-| «aquest color», «la lletra és petita», «el dibuix és petit al mòbil» | `estil.css` (tokens, `.fila.figura`, marks) or `MIDA` in `motor.js` | CSS only |
+| «aquest color», «la lletra és petita», «el dibuix és petit al mòbil» | `estil.css` (tokens, `.fila.figura`, marks) or `MIDA` in `motor.js`; the base colours of CCSS, `../comu/paleta-ccss.css` | CSS only |
 | «a totes les pàgines…» (buttons, player, header, editor behaviour) | `motor.js` | engine; rerun **all** browser tests |
 | «aquest pas sobra / fes-lo en dos / canvia l'ordre» | the procedure's `passos` | move/split `g.afegeix`; keep keys consistent |
 | «no posis parèntesis», «escriu-ho com …» (notation used by several pages) | the shared writer in `formules.js` / `matrius.js` / `geometria.js` | check every caller (grep) |

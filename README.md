@@ -22,6 +22,9 @@ la PAU (2023–2026) amb enunciat, pista i solució oficial, i procediments anim
 dades són a `ccss/exercicis.js` i `ccss/config.js`. Els procediments que serveixen per a totes dues webs són només a
 `procediments/`. Tot s'explica a `ccss/README.md`.
 
+Perquè ningú no estudiï per error a l'altra web, aquesta és blava i la de CCSS, taronja: també els procediments compartits, quan
+s'hi arriba des de CCSS. Els colors de CCSS són tots a `comu/paleta-ccss.css`.
+
 ## Documentació
 
 | Fitxer | Per a què |
