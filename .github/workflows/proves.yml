@@ -1,0 +1,93 @@
+# Passa les proves del repositori i avisa si alguna falla: l'execució surt en
+# vermell a la pestanya Actions i GitHub envia un correu.
+#
+#  · De càlcul (uns 4 minuts): a cada canvi de main i després de cada ZIP.
+#  · De navegador (una hora llarga): un cop per setmana, i quan es llança a mà
+#    (Actions → Proves → Run workflow).
+#
+# No bloqueja res: Cloudflare Pages publica cada commit igualment.
+#
+# Un commit fet per una Action no llança cap altre workflow (regla de GitHub).
+# Per això, després d'un ZIP, aquest es llança quan acaba «Extract and commit zip
+# uploads» (workflow_run).
+name: Proves
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['_uploads/**', '**.md']
+  workflow_run:
+    workflows: ['Extract and commit zip uploads']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * 6'          # dissabtes, de matinada
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proves-${{ github.event_name }}
+  cancel-in-progress: true        # si arriba un canvi nou, es proven els fitxers nous
+
+jobs:
+  calcul:
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instal·la KaTeX (fora del repositori)
+        run: |
+          mkdir -p "$RUNNER_TEMP/eines"
+          npm install --prefix "$RUNNER_TEMP/eines" --no-audit --no-fund katex@0.16.9
+
+      - name: Dades i buscador de les dues webs
+        run: node comu/proves/comprova-web.js
+
+      - name: Procediments de CCSS
+        if: always()
+        run: KATEX="$RUNNER_TEMP/eines/node_modules/katex/dist" node ccss/proves/comprova-procediments.js
+
+      - name: Procediments (cada línia de cada pas és certa)
+        if: always()
+        run: KATEX="$RUNNER_TEMP/eines/node_modules/katex/dist" node procediments/proves/comprova.js
+
+  navegador:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instal·la Playwright, KaTeX i pdf.js (fora del repositori)
+        run: |
+          mkdir -p "$RUNNER_TEMP/eines"
+          npm install --prefix "$RUNNER_TEMP/eines" --no-audit --no-fund playwright@1.63.0 katex@0.16.9 pdfjs-dist@3.11.174
+          "$RUNNER_TEMP/eines/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Les dues webs
+        env:
+          NODE_PATH: ${{ runner.temp }}/eines/node_modules
+        run: node comu/proves/prova-navegador.js "$RUNNER_TEMP/eines/node_modules"
+
+      - name: Els procediments, un per un
+        if: always()
+        env:
+          NODE_PATH: ${{ runner.temp }}/eines/node_modules
+        run: |
+          fallades=()
+          for prova in procediments/proves/navegador/prova*.js; do
+            echo "::group::$prova"
+            if ! timeout 1200 node "$prova" "$PWD" "$RUNNER_TEMP/eines/node_modules/katex/dist" "$RUNNER_TEMP/captures"; then
+              fallades+=("$prova")
+              echo "::error::$prova ha fallat"
+            fi
+            echo "::endgroup::"
+          done
+          if [ ${#fallades[@]} -gt 0 ]; then
+            printf 'Han fallat:\n'; printf '  %s\n' "${fallades[@]}"
+            exit 1
+          fi
