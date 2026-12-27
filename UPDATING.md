@@ -210,7 +210,7 @@ Copy the structure of a recent hint (`pistes/src/ana-26s-q1.tex`, `alg-26j-q2.te
 - If the statement refers to a figure (*«tal com es mostra a la figura següent:»*), keep the official sentence and add the information needed from the figure on a separate line in italics:
   `\noindent\textit{(A la figura: …)}`.
   Describe only what the figure shows. Do not add deductions the pauta scores. Precedents: `ana-24s-q3`, `ana-25i-q4a`, `pro-26s-q3`.
-- Notation: `pistes/ESTIL.md` §5 (decimal comma `2{,}5`, `16\,\%`, units `10\,\text{m}`, `\euro`, vectors `\vec{}`, systems with `\left.\begin{array}{r}…\end{array}\right\}`, augmented matrix `A^{'}`).
+- Notation: `pistes/ESTIL.md` §5 (decimal comma `2{,}5`, `16\,\%`, units `10\,\text{m}`, `\text{\euro}` inside a formula, vectors `\vec{}`, systems with `\left.\begin{array}{r}…\end{array}\right\}`, augmented matrix `A^{'}`).
 
 ### Hint content
 

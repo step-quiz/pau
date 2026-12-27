@@ -94,6 +94,10 @@ function comprova(nom) {
     // ESTIL.md §5: el punt dels milers, sempre (també a l'enunciat); els anys i els decimals no en porten
     const sense = t.replace(/^%.*$|\\pistainfo\{[^}]*\}/gm, '').match(/.{0,20}(?:(?<![\d.]|\d,|\{,\})(?!(?:19|20)\d\d(?!\d))\d{4,}|\d(?:\\,|\\ |~| )\d{3}(?!\d)).{0,12}/);
     espera(!sense, `${id}.tex: falta el punt dels milers: «${sense}»`);
+    // ESTIL.md §5: dins d'una fórmula, \euro va dins de \text{…}; tot sol, surt una «e» en cursiva
+    const formules = t.match(/(?<!\\)\$[^$]*\$|\\\[[^]*?\\\]/g) || [];
+    const euro = formules.find(f => f.replace(/\\text\w*\{(?:[^{}]|\{[^{}]*\})*\}/g, '').includes('\\euro'));
+    espera(!euro, `${id}.tex: \\euro dins d'una fórmula, sense \\text{…}: «${euro}»`);
   }
 
   /* ── 4. DEMO: les pàgines existeixen, i les de procediments/ (d'aquesta web) hi són totes ── */
