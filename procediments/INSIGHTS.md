@@ -231,3 +231,9 @@ David approved the 40 points of the audit. Conventions now in force (most are en
 Built afterwards: `tres-plans`, `matrius-taula`, `funcio-lineal`, `funcio-racional`, `continuitat?p=parametre`, 2x3 problems in `sistema-text`
 (shared data-driven script: `ccss/procediments/guio-escrit.js`). «Pensa-ho abans» prototype: `proc.pensa` + step option `pregunta` (`esglaonar`).
 Pending: adapt the per-page scripts in `proves/navegador/` and `proves/mutacions/` to the new boards.
+
+Also pending (2026-12-27):
+- `procediments/README.md` and `ccss/README.md`: not updated (page tables, `atzar`, `proc.web`, `editorOcult`, `proc.pensa`, `guio-escrit.js`, `llegeix-esbos.js`).
+- Portal repo `step-quiz/operacions`, `js/resolucio/pau.js`: hand copy of the CT `DEMOS`; add `tres-plans`, `continuitat` and `extrems-interval`, and rename Bolzano to «Teorema de Bolzano».
+- Review artifact «Auditoria de les DEMO pissarra» (https://claude.ai/artifact/Ck7sQCbxy2d1VEHD55GLMw): the 40 `repliques/<id>` are not written.
+- All student texts added or rewritten in this audit are drafts until David reads them.
