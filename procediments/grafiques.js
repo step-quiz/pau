@@ -21,17 +21,31 @@ const M = arrel.Mates;
 
 const AMPLE = 300, ALT = 170, MARGE = 14;
 const nombre = x => { const f = M.Fraccio.de(x); return f.num / f.den; };
-const valor = (termes, x) => termes.reduce((s, t) => s + nombre(t.c) * x ** t.n, 0);
+/** El valor d'una corba en x: un polinomi (llista de termes {n, c}) o una funció (nombres → nombre). */
+const valor = (termes, x) => (typeof termes === 'function' ? termes(x) : termes.reduce((s, t) => s + nombre(t.c) * x ** t.n, 0));
 const arrodoneix = x => Math.round(x * 10) / 10;
 /** «−3/2», «1.000»: un nombre per escriure a l'eix. */
 const etiqueta = m => { const f = M.Fraccio.de(m); return (f.num < 0 ? '−' : '') + M.ambMilers(Math.abs(f.num)) + (f.den > 1 ? '/' + M.ambMilers(f.den) : ''); };
 
+/** Un nombre en un rètol: enters i fraccions senzilles, «3/2», «−1»; si no, amb dos decimals. */
+function textNumero(v) {
+  for (let d = 1; d <= 12; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return etiqueta(new M.Fraccio(Math.round(v * d), d));
+  return String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');
+}
+/** L'equació d'una recta en un rètol: {v: 1} «x = 1»; {h: 2} «y = 2»; {m: -1, n: 3} «y = −x + 3», «y = (1/2)x». */
+function textRecta(a) {
+  if (a.v !== undefined) return `x = ${textNumero(a.v)}`;
+  if (a.h !== undefined) return `y = ${textNumero(a.h)}`;
+  const m = textNumero(Math.abs(a.m)), coef = (a.m < 0 ? '−' : '') + (m === '1' ? '' : m.includes('/') ? `(${m})` : m);
+  return `y = ${coef}x${a.n ? (a.n > 0 ? ' + ' : ' − ') + textNumero(Math.abs(a.n)) : ''}`;
+}
+
 /**
- * La gràfica. «corbes»: [{termes, nom}] (una o dues); «zones»: [{l, r, dalt, baix, classe}] amb
- * dalt i baix índexs de corbes (baix = null: l'eix); «marques»: valors de x (Fraccio) per escriure
- * a l'eix; «x»: [xmin, xmax] (nombres) de la finestra.
+ * La gràfica. «corbes»: [{termes, nom}] (una o dues; «termes», un polinomi o una funció); «zones»: [{l, r, dalt, baix, classe}]
+ * amb dalt i baix índexs de corbes (baix = null: l'eix); «marques»: valors de x (Fraccio, o {x: nombre, text}) per escriure a
+ * l'eix; «x»: [xmin, xmax] (nombres) de la finestra; «verticals»: els valors de x de les rectes verticals que limiten la regió.
  */
-function grafica({corbes, zones = [], marques = [], x: [xmin, xmax]}) {
+function grafica({corbes, zones = [], marques = [], x: [xmin, xmax], verticals = []}) {
   const N = 160;
   const xs = Array.from({length: N + 1}, (_, i) => xmin + (xmax - xmin) * i / N);
   const ys = corbes.flatMap(c => xs.map(x => valor(c.termes, x))).concat([0]);
@@ -44,7 +58,7 @@ function grafica({corbes, zones = [], marques = [], x: [xmin, xmax]}) {
   let svg = '';
   // Les zones, sota de tot.
   for (const z of zones) {
-    const [l, r] = [nombre(z.l), nombre(z.r)];
+    const [l, r] = [z.l, z.r].map(t => (typeof t === 'number' ? t : nombre(t)));
     const n = 60, pas = (r - l) / n;
     const dalt = Array.from({length: n + 1}, (_, i) => [l + i * pas, valor(corbes[z.dalt].termes, l + i * pas)]);
     const baix = Array.from({length: n + 1}, (_, i) => [r - i * pas, z.baix === null ? 0 : valor(corbes[z.baix].termes, r - i * pas)]);
@@ -54,6 +68,7 @@ function grafica({corbes, zones = [], marques = [], x: [xmin, xmax]}) {
   const y0 = Y(Math.min(Math.max(0, ymin), ymax));
   svg += `<line class="eix" x1="${MARGE / 2}" y1="${y0}" x2="${AMPLE - MARGE / 2}" y2="${y0}"/>`;
   if (xmin < 0 && xmax > 0) svg += `<line class="eix" x1="${X(0)}" y1="${MARGE / 2}" x2="${X(0)}" y2="${ALT - MARGE / 2}"/>`;
+  for (const v of verticals) svg += `<line class="vora" x1="${X(v)}" y1="${MARGE / 2}" x2="${X(v)}" y2="${ALT - MARGE / 2}"/>`;
   // Les corbes.
   corbes.forEach((c, k) => {
     svg += `<path class="${k ? 'corba2' : 'corba'}" d="${cami(xs.map(x => [x, valor(c.termes, x)]))}"/>`;
@@ -63,8 +78,8 @@ function grafica({corbes, zones = [], marques = [], x: [xmin, xmax]}) {
   });
   // Els valors de x marcats.
   for (const m of marques) {
-    const xm = X(nombre(m));
-    svg += `<line class="eix" x1="${xm}" y1="${y0 - 3}" x2="${xm}" y2="${y0 + 3}"/><text class="petit" x="${xm - 4}" y="${Math.min(y0 + 14, ALT - 2)}">${etiqueta(m)}</text>`;
+    const lliure = typeof m.x === 'number', xm = X(lliure ? m.x : nombre(m));
+    svg += `<line class="eix" x1="${xm}" y1="${y0 - 3}" x2="${xm}" y2="${y0 + 3}"/><text class="petit" x="${xm - 4}" y="${Math.min(y0 + 14, ALT - 2)}">${lliure ? m.text : etiqueta(m)}</text>`;
   }
   return `<svg viewBox="0 0 ${AMPLE} ${ALT}" xmlns="http://www.w3.org/2000/svg" role="img">${svg}</svg>`;
 }
@@ -89,6 +104,11 @@ function finestra(punts) {
  *   corba:      fals → només els eixos, les asímptotes i els punts
  *   marquesX:   opcional, [{x, text}] les marques de l'eix x (si no, els enters, cada 1, 2 o 5 unitats)
  *   alt:        opcional, l'alçada del dibuix (300), si a la pissarra hi ha d'haver més coses
+ *   nom:        opcional, el nom de la funció («f»), a prop d'un extrem de la corba
+ *   rectes:     opcional, [{m, n, text}] o [{v, text}]: rectes contínues, d'un altre color, amb rètol (la recta tangent, la normal);
+ *               amb «auxiliar», discontínua i grisa (la tangent, quan la que es demana és la normal)
+ *   angleRecte: opcional, {x, y, m}: el quadradet entre la recta de pendent m que passa per (x, y) i la seva perpendicular (la
+ *               finestra ha de tenir la mateixa escala als dos eixos: finestraRecta)
  * El resum final (David, 24/11/2026), opcional:
  *   creixement: [{a, b, positiu}] la corba és verda on creix (positiu) i vermella on decreix
  *   concavitat: [{a, b, positiu}] franges de fons: blaves amb ∪ (positiva), taronja amb ∩ (negativa)
@@ -96,7 +116,7 @@ function finestra(punts) {
  *               toparia amb la corba, un altre rètol o la vora, se'n tria una altra posició)
  */
 function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], punts = [], corba = true, marquesX = null,
-  alt = 300, creixement = null, concavitat = null, etiquetes = []}) {
+  alt = 300, creixement = null, concavitat = null, etiquetes = [], nom = '', rectes = [], angleRecte = null}) {
   const W = 420, H = alt, M = 16;
   const X = x => arrodoneix(M + (x - xmin) / (xmax - xmin) * (W - 2 * M));
   const Y = y => arrodoneix(M + (ymax - y) / (ymax - ymin) * (H - 2 * M));
@@ -139,27 +159,48 @@ function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], pun
       + `<text class="petit" x="${x0 - 6}" y="${Y(k) + 4}" text-anchor="end">${etiqueta(k)}</text>`;
     ocupat.push([x0 - 6 - 9 * etiqueta(k).length, Y(k) - 8, x0 - 4, Y(k) + 6]);
   }
+  /** On pot anar el rètol de la recta y = mx + n: a un costat o a l'altre, allà on hi hagi lloc; primer, a prop de la vora (al costat dels eixos hi ha més coses). */
+  const alCostat = ({m, n}) => {
+    const opcions = [];
+    for (let i = 1; i < 40; i++) {
+      const xx = xmin + (xmax - xmin) * i / 40, yy = m * xx + n;
+      if (yy < ymin + 0.04 * (ymax - ymin) || yy > ymax - 0.04 * (ymax - ymin)) continue;
+      const [a, b] = [X(xx), Y(yy)];
+      opcions.push(...(m > 0 ? [[a + 7, b + 13, 'start'], [a - 7, b - 5, 'end']] : [[a + 7, b - 5, 'start'], [a - 7, b + 13, 'end']]));
+    }
+    return opcions.sort((p, q) => Math.abs(q[0] - W / 2) - Math.abs(p[0] - W / 2));
+  };
   // Les asímptotes (i el seu rètol, si en tenen).
-  let rectes = '', retols = [];
+  let linies = '', retols = [];
   for (const a of asimptotes) {
     if (a.v !== undefined) {
-      rectes += `<line class="asimptota" x1="${X(a.v)}" y1="${M}" x2="${X(a.v)}" y2="${H - M}"/>`;
+      linies += `<line class="asimptota" x1="${X(a.v)}" y1="${M}" x2="${X(a.v)}" y2="${H - M}"/>`;
       if (a.text) retols.push({opcions: [[X(a.v) + 5, H - M - 8, 'start'], [X(a.v) - 5, H - M - 8, 'end'], [X(a.v) + 5, M + 36, 'start'], [X(a.v) - 5, M + 36, 'end']], text: a.text});
     } else if (a.h !== undefined) {
-      rectes += `<line class="asimptota" x1="${M}" y1="${Y(a.h)}" x2="${W - M}" y2="${Y(a.h)}"/>`;
-      if (a.text) retols.push({opcions: [[W - M - 4, Y(a.h) - 7, 'end'], [W - M - 4, Y(a.h) + 18, 'end'], [M + 4, Y(a.h) - 7, 'start'], [M + 4, Y(a.h) + 18, 'start']], text: a.text});
+      linies += `<line class="asimptota" x1="${M}" y1="${Y(a.h)}" x2="${W - M}" y2="${Y(a.h)}"/>`;
+      if (a.text) retols.push({opcions: [[W - M - 4, Y(a.h) - 7, 'end'], [W - M - 4, Y(a.h) + 18, 'end'], [M + 4, Y(a.h) - 7, 'start'], [M + 4, Y(a.h) + 18, 'start'],
+        [W - M - 4, Y(a.h) + 33, 'end'], [M + 4, Y(a.h) + 33, 'start']], text: a.text});                          // si és l'eix x, per sota dels nombres
     } else {
-      rectes += `<line class="asimptota" x1="${X(xmin)}" y1="${Y(a.m * xmin + a.n)}" x2="${X(xmax)}" y2="${Y(a.m * xmax + a.n)}"/>`;
-      if (a.text) {
-        // Prop de la vora on la recta és dins de la finestra (la dreta si pot ser), per sota de la recta.
-        const dins = xx => { const yy = a.m * xx + a.n; return yy > ymin + 0.08 * (ymax - ymin) && yy < ymax - 0.12 * (ymax - ymin); };
-        const cand = [0.97, 0.9, 0.8, 0.7, 0.03, 0.1, 0.2, 0.3].map(t => xmin + t * (xmax - xmin)).find(dins);
-        if (cand !== undefined) {
-          const dreta = cand > (xmin + xmax) / 2;
-          retols.push({opcions: [[X(cand), Y(a.m * cand + a.n) + (a.m > 0 === dreta ? 18 : -8), dreta ? 'end' : 'start']], text: a.text});
-        }
-      }
+      linies += `<line class="asimptota" x1="${X(xmin)}" y1="${Y(a.m * xmin + a.n)}" x2="${X(xmax)}" y2="${Y(a.m * xmax + a.n)}"/>`;
+      if (a.text) retols.push({opcions: alCostat(a), text: a.text, pes: 0.2});
     }
+  }
+  // Les rectes contínues, a sobre de la corba, i el seu rètol: a un costat o a l'altre de la recta, allà on hi hagi lloc.
+  let sobre = '';
+  for (const q of rectes) {
+    const classe = q.auxiliar ? 'asimptota' : 'corba2', vertical = q.v !== undefined;
+    const y = x => q.m * x + q.n;
+    sobre += vertical ? `<line class="${classe}" x1="${X(q.v)}" y1="${M}" x2="${X(q.v)}" y2="${H - M}"/>`
+      : `<line class="${classe}" x1="${X(xmin)}" y1="${Y(y(xmin))}" x2="${X(xmax)}" y2="${Y(y(xmax))}"/>`;
+    if (!q.text) continue;
+    const opcions = vertical ? [[M + 14, 'start'], [M + 14, 'end'], [H - M - 8, 'start'], [H - M - 8, 'end']].map(([py_, anc]) => [X(q.v) + (anc === 'start' ? 7 : -7), py_, anc])
+      : alCostat(q);
+    retols.push({opcions, text: q.text, classe: q.auxiliar ? '' : ' de-recta', pes: 0.2});
+  }
+  if (angleRecte) {
+    const {x, y, m} = angleRecte, u = Math.hypot(1, m), C = 9;                           // costat del quadradet, en píxels
+    const [cx, cy, a, b] = [X(x), Y(y), C / u, C * m / u].map(arrodoneix);                // (a, −b): la direcció de la recta; (b, a): la perpendicular
+    sobre += `<path class="angle-recte" d="M${arrodoneix(cx + a)} ${arrodoneix(cy - b)}L${arrodoneix(cx + a - b)} ${arrodoneix(cy - b - a)}L${arrodoneix(cx - b)} ${arrodoneix(cy - a)}"/>`;
   }
   // La corba, tros a tros; un salt (fora del domini o un valor enorme) talla el camí.
   // Amb «creixement», un camí per a cada color (la classe del tros, al punt mig de cada segment).
@@ -194,33 +235,44 @@ function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], pun
       }
     }
   }
+  // El nom de la funció, al costat de la corba, millor a prop d'un extrem.
+  if (nom) {
+    const m = mostres.filter((_, i) => i % 6 === 0), extrems = m.flatMap((_, i) => (i <= m.length / 2 ? [m[m.length - 1 - i], m[i]] : []));   // la dreta i l'esquerra, alternades
+    retols.push({opcions: extrems.flatMap(([a, b]) => [[a + 8, b + 4, 'start'], [a - 8, b + 4, 'end'], [a, b - 9, 'middle'], [a, b + 18, 'middle']]), text: nom, classe: ' de-corba', pes: 0.1});
+  }
   const trac = Object.entries(camins).map(([c, {d}]) => `<path class="${c}" d="${d}"/>`).join('');
-  svg += `<g clip-path="url(#finestra-esbos)">${rectes}${trac}</g>`;
+  svg += `<g clip-path="url(#finestra-esbos)">${linies}${trac}${sobre}</g>`;
   for (const p of punts) if (p.x >= xmin && p.x <= xmax && p.y >= ymin && p.y <= ymax) svg += `<circle class="punt-esbos${p.obert ? ' obert' : ''}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.obert ? 4.4 : 3.6}"/>`;
   // Els rètols de les asímptotes.
-  const caixa = (x, y, anc, text, alt = 15) => {
-    const w = 7.4 * [...text].length, x1 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x;
+  // L'amplada d'un rètol, amb la lletra del web (Libre Baskerville, 13 px): com a molt, 6,9 px per caràcter; en negreta, 9,5.
+  const caixa = (x, y, anc, text, negreta = false, alt = 15) => {
+    const w = (negreta ? 9.5 : 6.9) * [...text].length, x1 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x;
     return [x1, y - alt + 3, x1 + w, y + 4];
   };
   const xoca = (b, [p, q, r, s]) => b[0] < r && b[2] > p && b[1] < s && b[3] > q;
   const dinsCorba = b => mostres.filter(([mx_, my]) => mx_ > b[0] - 1 && mx_ < b[2] + 1 && my > b[1] - 1 && my < b[3] + 1).length;
-  for (const r of retols) {
-    let millor = null;
-    r.opcions.forEach(([x, y, anc], i) => {
-      const b = caixa(x, y, anc, r.text);
-      const cost = i + (b[0] < 2 || b[2] > W - 2 ? 100 : 0) + 60 * ocupat.filter(o => xoca(b, o)).length + 5 * dinsCorba(b);
-      if (!millor || cost < millor.cost) millor = {cost, x, y, anc, b};
-    });
-    svg += `<text class="retol-asimptota" x="${arrodoneix(millor.x)}" y="${arrodoneix(millor.y)}" text-anchor="${millor.anc}">${r.text}</text>`;
-    ocupat.push(millor.b);
-  }
-  // Les asímptotes, com a obstacles per als rètols dels punts (menys que la corba).
+  // Les asímptotes i les rectes també són obstacles per als rètols: cap recta n'ha de travessar cap (David, 27/12/2026).
   const rectesMostra = [];
-  for (const a of asimptotes) for (let i = 0; i <= 80; i++) {
-    const t = i / 80;
+  for (const a of asimptotes.concat(rectes)) for (let i = 0; i <= 400; i++) {
+    const t = i / 400;
     if (a.v !== undefined) rectesMostra.push([X(a.v), M + t * (H - 2 * M)]);
     else if (a.h !== undefined) rectesMostra.push([M + t * (W - 2 * M), Y(a.h)]);
     else { const xx = xmin + t * (xmax - xmin); rectesMostra.push([X(xx), Y(a.m * xx + a.n)]); }
+  }
+  const travessa = b => rectesMostra.filter(([mx_, my]) => mx_ > b[0] && mx_ < b[2] && my > b[1] && my < b[3]).length;
+  const rodonesPunts = punts.map(p => [X(p.x) - 6, Y(p.y) - 6, X(p.x) + 6, Y(p.y) + 6]);
+  for (const r of retols) {
+    let millor = null;
+    for (const [i, [x, y, anc]] of r.opcions.entries()) {
+      const b = caixa(x, y, anc, r.text, r.classe === ' de-recta');
+      const topa = (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 ? 100 : 0) + 60 * ocupat.concat(rodonesPunts).filter(o => xoca(b, o)).length + 5 * dinsCorba(b) + 5 * travessa(b);
+      const cost = i * (r.pes || 1) + topa;
+      if (!millor || cost < millor.cost) millor = {cost, x, y, anc, b};
+      if (!topa) break;                               // les opcions van de millor a pitjor: la primera que no topa amb res
+    }
+    if (!millor) continue;
+    svg += `<text class="retol-asimptota${r.classe || ''}" x="${arrodoneix(millor.x)}" y="${arrodoneix(millor.y)}" text-anchor="${millor.anc}">${r.text}</text>`;
+    ocupat.push(millor.b);
   }
   // Els punts del resum, negres, amb el rètol on no topi amb res.
   const visibles = etiquetes.filter(p => p.x >= xmin && p.x <= xmax && p.y >= ymin && p.y <= ymax);
@@ -228,13 +280,14 @@ function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], pun
   for (const p of visibles) {
     const px = X(p.x), py = Y(p.y);
     const opcions = [['dalt', px, py - 11, 'middle'], ['baix', px, py + 21, 'middle'], ['dreta', px + 9, py - 7, 'start'], ['esquerra', px - 9, py - 7, 'end'],
-      ['dreta-baix', px + 9, py + 17, 'start'], ['esquerra-baix', px - 9, py + 17, 'end']];
+      ['dreta-baix', px + 9, py + 17, 'start'], ['esquerra-baix', px - 9, py + 17, 'end'],
+      ['dreta-sota', px + 7, py + 31, 'start'], ['esquerra-sota', px - 7, py + 31, 'end']];               // per sota dels nombres de l'eix
     let millor = null;
     for (const [nom, x, y, anc] of opcions) {
       const b = caixa(x, y, anc, p.text);
       let cost = (nom === p.lloc ? 0 : nom.startsWith(p.lloc || 'dalt') ? 1 : 2);
       if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) cost += 100;
-      cost += 30 * dinsCorba(b) + 8 * rectesMostra.filter(([mx_, my]) => mx_ > b[0] && mx_ < b[2] && my > b[1] && my < b[3]).length;
+      cost += 30 * dinsCorba(b) + 8 * travessa(b);
       cost += 60 * ocupat.filter(o => xoca(b, o)).length + 60 * rodones.filter(o => xoca(b, o)).length;
       if (!millor || cost < millor.cost) millor = {cost, x, y, anc, b};
     }
@@ -245,6 +298,6 @@ function esbos({f, trams, x: [xmin, xmax], y: [ymin, ymax], asimptotes = [], pun
   return `<svg class="esbos" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">${svg}</svg>`;
 }
 
-arrel.Grafiques = Object.freeze({grafica, finestra, esbos});
+arrel.Grafiques = Object.freeze({grafica, finestra, esbos, textNumero, textRecta});
 
 })(globalThis);

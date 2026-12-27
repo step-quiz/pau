@@ -75,6 +75,14 @@ function valida(v) {
 }
 
 
+/** «Un altre exemple»: com a màxim 3 casos per sumar, directament o pel contrari. */
+function atzar(s) {
+  const n = s.enter(4, MAX_N), v = {n, p: s.tria([5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90]), r: s.enter(0, RELACIONS.length - 1), k: s.enter(0, n)};
+  const c = casos(v).length;
+  return Math.min(c, n + 1 - c) <= 3 ? v : atzar(s);
+}
+
+
 /* ── 2. ADREÇA I TEXTOS ────────────────────────────────────────────── */
 
 /** p en centèsimes, en tant per u: «0{,}25». */
@@ -175,6 +183,8 @@ const igualOAprox = aprox => (aprox ? '\\approx' : '=');
 
 /* ── 4. PASSOS ─────────────────────────────────────────────────────── */
 
+/** Quants casos hi ha, amb lletres: com a molt sis (amb n = 10, si en té més es calcula el contrari). */
+const QUANTS = Object.freeze(['zero', 'un', 'dos', 'tres', 'quatre', 'cinc', 'sis']);
 /** Files de la pissarra. */
 const FILA = Object.freeze({dades: 0, formula: 1, pregunta: 2, termes: 3, suma: 4, resposta: 5});
 
@@ -245,7 +255,8 @@ function passos(v) {
     g.files[FILA.pregunta] = K('Pl', P) + R('Pq', '=') + K('Pe', suma(directes));
     const que = `«${rel.text(v.k)}»`.replace(/«./, x => x.toUpperCase());
     g.afegeix(directes.length === 1 ? `${que} és un sol cas: $X = ${directes[0]}$.`
-      : `${que} implica ${directes.length} casos independents: ${llista(directes)}.`
+      : `${que} vol dir ${directes.length > 3 ? llista(directes) : directes.map(j => `$k = ${j}$`).join(', ').replace(/, (?=[^,]*$)/, ' o bé ')}. `
+        + `Són ${QUANTS[directes.length]} casos incompatibles: per tant, hauràs de sumar-ne les probabilitats.`
         + (contraris.length === directes.length ? ' (Pel contrari, n\'hi hauria els mateixos.)' : ''));
   }
 
@@ -321,8 +332,8 @@ arrel.Binomial = Object.freeze({
   titolEditor: 'Canvia les dades i la pregunta',
   notaEditor: `n va d'1 a ${MAX_N}; p, de 0,01 a 0,99 (de l'1 % al 99 %); la relació de la pregunta es tria amb les fletxes (=, ≥, ≤, >, <).`,
   modes: {id: 'mode', nom: 'Com es dona la probabilitat?', opcions: [
-    {valor: 'u', nom: 'En tant per u (0,25)'},
-    {valor: 'cent', nom: 'En tant per cent (25 %)'},
+    {valor: 'u', nom: 'En tant per u (0,25)', dades: 'iguals'},
+    {valor: 'cent', nom: 'En tant per cent (25 %)', dades: 'iguals'},
   ]},
   editor: [
     {etiqueta: 'n =', camps: [{id: 'n', sufix: '', nom: 'nombre de repeticions n', min: 1, max: MAX_N, signe: 'negatiu', atenua0: false}]},
@@ -335,7 +346,7 @@ arrel.Binomial = Object.freeze({
     ]},
   ],
   FILA, RELACIONS, combinatori, cami,
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

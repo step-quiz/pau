@@ -95,7 +95,7 @@ const PROBLEMES = Object.freeze([
       {frase: '3', condicions: [{ordre: 0, x: 1, valor: 2, text: '«Passa pel punt $(1, 2)$» vol dir que $f(1) = 2$.'}]},
     ],
     resolucio: [
-      {caixes: true, text: 'Les equacions $(EQ.1)$ i $(EQ.2)$ ja donen el valor d\'una incògnita: $d = 4$ i $c = 0$ (els requadrem).'},
+      {caixes: true, text: 'Les equacions $(EQ.1)$ i $(EQ.2)$ ja donen el valor d\'una incògnita: $d = 4$ i $c = 0$. Requadra\'ls.'},
       {substitueix: [3, 4]},
       {divideix: [3, 4], text: 'Divideix $(EQ.3)$ per $4$: és més senzilla i diu el mateix.'},
       {reduccio: [3, 4], text: 'Queden dues equacions, $(EQ.3)$ i $(EQ.4)$, amb dues incògnites, $a$ i $b$ (en groc). Resol-les pel mètode de reducció.'},
@@ -119,7 +119,7 @@ const PROBLEMES = Object.freeze([
         text: 'Recta tangent horitzontal vol dir pendent $0$, i el pendent de la recta tangent és la derivada: $f\'(-1) = 0$.'}]},
     ],
     resolucio: [
-      {caixes: true, text: 'L\'equació $(EQ.1)$ ja dona el valor de $d$: $d = 0$ (el requadrem).'},
+      {caixes: true, text: 'L\'equació $(EQ.1)$ ja dona el valor de $d$: $d = 0$. Requadra\'l.'},
       {substitueix: [3]},
       {combina: [2, 4], per: [1, -1], porta: 4, text: 'Fixa\'t en $(EQ.2)$ i $(EQ.4)$: només canvia el signe del terme de $b$. Multiplica $(EQ.4)$ per $-1$ i suma-les: $a$ i $c$ desapareixen.'},
       {divideix: [4, 4], text: 'Divideix per $4$.'},
@@ -144,7 +144,7 @@ const PROBLEMES = Object.freeze([
       {frase: '3', condicions: [{ordre: 0, x: -1, valor: -3, text: '«Passa pel punt $(-1, -3)$» vol dir que $f(-1) = -3$.'}]},
     ],
     resolucio: [
-      {caixes: true, text: 'L\'equació $(EQ.3)$ ja dona el valor de $c$: $c = 0$ (el requadrem).'},
+      {caixes: true, text: 'L\'equació $(EQ.3)$ ja dona el valor de $c$: $c = 0$. Requadra\'l.'},
       {substitueix: [1, 2, 4]},
       {combina: [2, 4], per: [1, -1], porta: 4, text: '$(EQ.2)$ i $(EQ.4)$ tenen els mateixos termes $b + d$: multiplica $(EQ.4)$ per $-1$ i suma-les, i desapareixen.'},
       {divideix: [4, 2], text: 'Divideix per $2$.'},
@@ -171,7 +171,7 @@ const PROBLEMES = Object.freeze([
       ]},
     ],
     resolucio: [
-      {caixes: true, text: 'L\'equació $(EQ.2)$ ja dona el valor de $d$: $d = 0$ (el requadrem).'},
+      {caixes: true, text: 'L\'equació $(EQ.2)$ ja dona el valor de $d$: $d = 0$. Requadra\'l.'},
       {divideix: [1, 2], text: 'L\'equació $(EQ.1)$ només té la incògnita $b$: divideix-la per $2$.'},
       {substitueix: [3, 4]},
       {divideix: [4, 2], text: 'Divideix $(EQ.4)$ per $2$: és més senzilla i diu el mateix.'},
@@ -197,7 +197,7 @@ const PROBLEMES = Object.freeze([
         text: 'El tercer any, $x = 3$, hi ha un punt d\'inflexió: la segona derivada hi val $0$, $f\'\'(3) = 0$.'}]},
     ],
     resolucio: [
-      {caixes: true, text: 'L\'equació $(EQ.1)$ ja dona el valor de $d$: $d = 0$ (el requadrem).'},
+      {caixes: true, text: 'L\'equació $(EQ.1)$ ja dona el valor de $d$: $d = 0$. Requadra\'l.'},
       {substitueix: [3]},
       {divideix: [3, 2], text: 'Divideix $(EQ.3)$ per $2$: és més senzilla i diu el mateix.'},
       {combina: [2, 3], per: [1, -1], porta: 3, text: '$(EQ.2)$ i $(EQ.3)$ tenen la mateixa $c$: multiplica $(EQ.3)$ per $-1$ i suma-les, i $c$ desapareix.'},

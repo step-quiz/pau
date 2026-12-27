@@ -103,38 +103,41 @@ transversal: [
 }; // fi EXERS
 
 /* ── DEMO: procediments pas a pas ──────────────────────────────────────
-   [adreça, títol]. Els que també serveixen per a Matemàtiques són a
+   [adreça, títol, mots]: els mots només es cerquen al buscador. Els que també serveixen per a Matemàtiques són a
    ../procediments/ (amb «#ccss», perquè el botó per tornar porti aquí);
    els que només són de CCSS, a procediments/. */
 const DEMOS = {
   algebra: [
-    ['../procediments/operacions-matrius.html#ccss', 'Operacions amb matrius'],
-    ['../procediments/equacio-matricial.html#ccss',  'Equació matricial 2×2'],
-    ['procediments/sistema-text.html',               'D’un text a un sistema d’equacions'],
-    ['../procediments/esglaonar.html#ccss',          'Esglaonar una matriu (Gauss)'],
-    ['../procediments/sistema-sci.html#ccss',        'Sistema amb infinites solucions'],
+    ['../procediments/operacions-matrius.html#ccss', 'Operacions amb matrius', 'suma resta producte transposada potència'],
+    ['../procediments/equacio-matricial.html#ccss',  'Equació matricial 2×2', 'inversa 2x2'],
+    ['procediments/matrius-taula.html',              'Un producte de matrius a partir d’un text', 'taula preus percentatges files columnes'],
+    ['procediments/sistema-text.html',               'D’un text a un sistema d’equacions', 'gauss problema incògnites'],
+    ['../procediments/esglaonar.html#ccss',          'Esglaonar una matriu (Gauss)', 'mètode sistema equacions rang ampliada compatible determinat solució única'],
+    ['../procediments/sistema-sci.html#ccss',        'Sistema amb infinites solucions', 'equacions infinites solucions gauss rouché frobenius paràmetre'],
   ],
   analisi: [
-    ['../procediments/tecnica-derivacio.html#ccss',  'Tècnica de derivació'],
-    ['../procediments/recta-tangent.html#ccss',      'Recta tangent'],
-    ['../procediments/creixement.html#ccss',         'Creixement i decreixement'],
-    ['../procediments/extrems.html#ccss',            'Màxims i mínims relatius'],
-    ['procediments/extrems-interval.html',           'Màxim i mínim en un interval tancat'],
-    ['procediments/ingressos.html',                  'Ingressos i beneficis màxims'],
-    ['procediments/inequacio.html',                  'Sense pèrdues: inequacions de segon grau'],
-    ['../procediments/optimitzacio.html#ccss',       'Optimització (problemes geomètrics)'],
-    ['../procediments/asimptotes.html?f=(2x+1)/(x-3)#ccss', 'Límits i asímptotes d’una funció racional'],
-    ['procediments/continuitat.html',                'Funcions a trossos i continuïtat'],
-    ['../procediments/grafica-funcio.html#ccss',     'Gràfica d’una funció'],
-    ['../procediments/domini.html#ccss',             'Domini d’una funció'],
+    ['../procediments/tecnica-derivacio.html#ccss',  'Tècnica de derivació', 'derivada derivades regla de la cadena producte quocient logaritme exponencial sinus cosinus'],
+    ['../procediments/recta-tangent.html#ccss',      'Recta tangent', 'normal pendent derivada'],
+    ['../procediments/creixement.html#ccss',         'Creixement i decreixement', 'monotonia derivada intervals creixent decreixent'],
+    ['../procediments/extrems.html#ccss',            'Màxims i mínims relatius', 'màxim mínim derivada segona'],
+    ['procediments/extrems-interval.html',           'Màxim i mínim en un interval tancat', 'màxims absoluts derivada'],
+    ['procediments/ingressos.html',                  'Ingressos i beneficis màxims', 'optimització derivada paràbola preu'],
+    ['procediments/funcio-lineal.html',              'Una funció lineal a partir d’un text', 'recta pendent tarifa cost fix'],
+    ['procediments/funcio-racional.html',            'Una funció racional en context', 'màxim derivada límit infinit llarg termini'],
+    ['procediments/inequacio.html',                  'Sense pèrdues: inequacions de segon grau', 'desigualtat equació benefici'],
+    ['../procediments/optimitzacio.html#ccss',       'Optimització (problemes geomètrics)', 'màxim mínim cost àrea volum derivada'],
+    ['../procediments/asimptotes.html?f=(2x+1)/(x-3)#ccss', 'Límits i asímptotes d’una funció racional', 'vertical horitzontal'],
+    ['procediments/continuitat.html',                'Funcions a trossos i continuïtat', 'límits laterals paràmetre'],
+    ['../procediments/grafica-funcio.html#ccss',     'Gràfica d’una funció', 'representació esbós asímptotes extrems inflexió concavitat'],
+    ['../procediments/domini.html#ccss',             'Domini d’una funció', 'arrel logaritme denominador'],
   ],
   probabilitat: [
-    ['procediments/taula.html',                      'Probabilitats amb una taula'],
-    ['../procediments/probabilitat-total.html#ccss', 'Arbre de probabilitats i probabilitat total'],
-    ['../procediments/bayes.html#ccss',              'Teorema de Bayes'],
-    ['../procediments/binomial.html#ccss',           'Distribució binomial'],
-    ['procediments/normal.html',                     'Distribució normal'],
-    ['procediments/interval.html',                   'Interval de confiança'],
+    ['procediments/taula.html',                      'Probabilitats amb una taula', 'taula de contingència unió intersecció condicionada laplace'],
+    ['../procediments/probabilitat-total.html#ccss', 'Arbre de probabilitats i probabilitat total', 'condicionada'],
+    ['../procediments/bayes.html#ccss',              'Teorema de Bayes', 'arbre condicionada'],
+    ['../procediments/binomial.html#ccss',           'Distribució binomial', 'èxit nombres combinatoris'],
+    ['procediments/normal.html',                     'Distribució normal', 'tipificar gauss desviació típica'],
+    ['procediments/interval.html',                   'Interval de confiança', 'mitjana proporció mostra inferència estadística'],
   ],
 };
 

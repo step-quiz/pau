@@ -22,6 +22,8 @@ const WEBS = {
     cerques: [['bayes', 5], ['bayess', 5], ['bolzano', 4], ['integral', 12], ['rang', 10], ['gauss', 10], ['2024', 15], ['binomial', 5], ['optimització', 10], ['asímptota', 3]],
     llarg: ['ana-24s-q3', 3], sis: ['ana-24j-q1', 'geo-24j-q6', 'alg-24j-q2', 'pro-24j-q4', 'ana-25j-q1'],
     propis: [],
+    editor: {adreca: 'procediments/recta-tangent.html', conserva: 1, carrega: {mode: 2, text: /pendent/},
+      avis: {mode: 0, tecles: [['coeficient de x al quadrat', 'ArrowDown', 2], ['coeficient de x', 'ArrowUp', 3]], text: /ha de dependre de x.*la pissarra continua amb les dades d'abans/}},
   },
   ccss: {
     base: '/ccss/', torna: '/ccss/index.html', clauFets: 'pau-ccss-done', altraClau: 'pau-done',
@@ -32,6 +34,8 @@ const WEBS = {
     llarg: ['tra-26s-q4b', 3], sis: ['ana-24j-q1', 'ana-24j-q3', 'alg-24j-q2', 'pro-24j-q5', 'pro-24j-q6'],
     // els procediments que només són de CCSS, amb tots els seus exemples (llegits de la carpeta): també es miren al mòbil
     propis: carregaPagines(path.join(ARREL, 'ccss/procediments')).flatMap(adreces),
+    editor: {adreca: 'procediments/interval.html', carrega: {mode: 1, text: /minuts/},
+      avis: {mode: 1, tecles: [['mitjana de la mostra', 'ArrowDown', 23]], text: /nombres negatius.*la pissarra continua amb les dades d'abans/}},
   },
 };
 const local = (paquet, fitxer) => process.argv[2] && fs.existsSync(path.join(process.argv[2], paquet, fitxer)) ? path.join(process.argv[2], paquet) : null;
@@ -70,6 +74,47 @@ async function pagina(context, {pdfjs = true} = {}) {
   p.on('pageerror', e => espera(false, 'error de JavaScript: ' + e.message));
   return p;
 }
+/**
+ * L'editor d'un DEMO amb variants (David, 27/12/2026): en canviar de variant, les dades es conserven si hi lliguen i, si no, es carrega
+ * el primer exemple de la nova; «Un altre exemple» dona sempre dades noves que valen; i l'avís de les que no valen es veu sense
+ * desplaçar la pàgina, i no mou l'editor.
+ */
+async function provaEditor(p, adreca, {conserva, carrega, avis}) {
+  const valors = () => p.evaluate(() => procediment.valors), enunciat = () => p.locator('.enunciat').textContent();     // al pas 0 no es veu
+  const llest = () => p.waitForTimeout(350);
+  await p.goto(adreca);
+  const inicials = await valors();
+  if (conserva !== undefined) {
+    await p.locator('.exemple').nth(1).click(); await llest();
+    const abans = await valors();
+    await p.locator('.mode').nth(conserva).click(); await llest();
+    const ara = await valors();
+    espera(Object.keys(abans).filter(k => abans[k] !== ara[k]).length === 1, 'dues variants amb les mateixes dades les conserven: ' + JSON.stringify(ara));
+  }
+  await p.locator('.mode').nth(carrega.mode).click(); await llest();
+  espera(await p.locator('.exemple[aria-pressed="true"]').count() === 1 && carrega.text.test(await enunciat()), 'una variant amb unes altres dades carrega el seu primer exemple: ' + await enunciat());
+  const vistes = new Set();
+  for (let i = 0; i < 6; i++) {
+    await p.getByRole('button', {name: 'Un altre exemple'}).click(); await llest();
+    vistes.add(JSON.stringify(await valors()));
+    espera(carrega.text.test(await enunciat()) && await p.locator('.error-editor').isHidden() && await p.evaluate(() => procediment.total > 5), '«Un altre exemple» dona dades que valen, de la mateixa variant');
+  }
+  espera(vistes.size >= 5, `«Un altre exemple» repeteix dades (${vistes.size} de 6)`);
+  await p.locator('.mode').nth(0).click(); await llest();
+  espera(JSON.stringify(await valors()) === JSON.stringify(inicials), 'en tornar a la primera variant, el primer exemple');
+  const lloc = () => p.locator('.fletxa:visible').last().evaluate(b => b.getBoundingClientRect().top + scrollY);
+  await p.locator('.mode').nth(avis.mode).click(); await llest();
+  const y = await lloc();
+  for (const [nom, tecla, cops] of avis.tecles) for (let i = 0; i < cops; i++) await p.getByRole('spinbutton', {name: nom, exact: true}).press(tecla);
+  await p.evaluate(() => scrollTo(0, 0)); await llest();
+  const {visible, tapa} = await p.locator('.error-editor').evaluate(e => { const a = e.getBoundingClientRect(), b = document.querySelector('.enunciat').getBoundingClientRect();
+    return {visible: !e.hidden && a.top >= 0 && a.bottom <= innerHeight, tapa: a.top <= b.top + 2 && a.bottom > b.top + 20}; });
+  espera(visible && tapa && avis.text.test(await text(p, '.error-editor')), 'l\'avís es veu a dalt, a sobre de l\'enunciat: ' + await text(p, '.error-editor'));
+  espera(Math.abs(await lloc() - y) < 1, 'l\'avís no mou les fletxes');
+  await p.locator('.exemple').nth(0).click(); await llest();
+  espera(await p.locator('.error-editor').isHidden(), 'un exemple treu l\'avís');
+}
+
 /**
  * Repassa tots els passos d'un DEMO obert (s'executa a la pàgina) i torna què hi ha malament: fórmules que KaTeX no dibuixa, coses
  * que surten per la dreta, caselles de l'editor buides, unitats o signes de puntuació que podrien quedar sols a la línia de sota, i
@@ -209,7 +254,8 @@ async function prova(b, nom) {
 
     // buscador
     const camp = p.getByRole('searchbox');
-    const cerca = async q => { await camp.fill(q); return p.locator('.exercici').count(); };
+    const EXERCICI = '.exercici:not(.es-demo)';
+    const cerca = async q => { await camp.fill(q); return p.locator(EXERCICI).count(); };
     for (const [q, minim] of web.cerques) {
       const k = await cerca(q);
       espera(k >= minim, `«${q}»: ${k} resultats (n'esperava ${minim} o més)`);
@@ -218,11 +264,17 @@ async function prova(b, nom) {
     await cerca('bayes');
     await captura(p, 'cerca');
     espera(await p.locator('.targetes').isHidden(), 'cercant, no es veuen les targetes');
-    await p.locator('.exercici a').first().click();
+    // les DEMO surten primer, amb el nombre al resum, i porten a la seva pàgina
+    espera(await p.locator('.es-demo').count() >= 1 && /^\d+ DEMO i \d+ exercicis amb «bayes»$/.test(await text(p, '.resum-cerca')), 'el cercador troba les DEMO: ' + await text(p, '.resum-cerca'));
+    espera(await p.locator('.exercici').first().evaluate(e => e.classList.contains('es-demo')) && /bayes\.html/.test(await p.locator('.es-demo a').first().getAttribute('href')), 'la DEMO de Bayes, la primera');
+    await p.locator(EXERCICI + ' a').first().click();
     await p.waitForTimeout(80);
+    // la fitxa de l'exercici enllaça les DEMO de les seves tècniques
+    const enllacos = await p.$$eval('.demos-exercici a', as => as.map(a => a.pathname));
+    espera(enllacos.some(a => a.endsWith('/bayes.html')) && enllacos.every(a => fs.existsSync(path.join(ARREL, a))), 'la fitxa enllaça les seves DEMO: ' + enllacos);
     await p.getByRole('link', {name: '← Torna a la cerca'}).click();
     await p.waitForTimeout(80);
-    espera(await camp.inputValue() === 'bayes' && await p.locator('.exercici').count() >= 5, 'en tornar, la cerca hi és');
+    espera(await camp.inputValue() === 'bayes' && await p.locator(EXERCICI).count() >= 5, 'en tornar, la cerca hi és');
     await camp.press('Escape');
     espera(await p.locator('.targeta').count() === 4 && await p.locator('.targetes').isVisible(), 'Escape esborra la cerca');
 
@@ -262,6 +314,7 @@ async function prova(b, nom) {
         const mal = await p.evaluate(miraPassos);
         espera(!mal.length, `${href}, ${mal}`);
       }
+      await provaEditor(p, URL_WEB + web.editor.adreca, web.editor);
     } else console.log('  (sense katex: no s\'obre cap DEMO)');
     await c.close();
 

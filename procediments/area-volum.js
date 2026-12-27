@@ -33,7 +33,7 @@ const PROBLEMES = Object.freeze([
   {id: 'triangle-arrel', nom: 'Àrea d\'un triangle (II)', A: punt(1, 1, 0), B: punt(2, 0, 1), C: punt(0, 2, 2)},
   {id: 'tetraedre', nom: 'Volum d\'un tetraedre', A: punt(1, 0, 0), B: punt(0, 1, 0), C: punt(0, 0, 1), D: punt(2, 2, 2)},
   {id: 'quart-vertex', nom: 'Quart vèrtex amb un volum donat', A: punt(1, 0, 0), B: punt(0, 1, 0), C: punt(0, 0, 1),
-    r: {P: punt(1, 1, 1), u: punt(1, 1, 0)}, V: fr(1)},
+    r: {P: punt(0, 2, 1), u: punt(1, 1, 0)}, V: fr(1)},       // r no passa per cap vèrtex: C, D₁ i D₂ no han de quedar alineats
 ].map(p => Object.freeze(p)));
 const FIXOS = arrel.Dades.problemesFixos(PROBLEMES);
 const {perId} = FIXOS;
@@ -82,7 +82,7 @@ function passos(valors) {
     g.afegeix('L\'àrea del triangle: la meitat del mòdul del producte vectorial.');
     const peces = [K('Fs', `\\dfrac{1}{2}${G.texModul(w)}`), ' = ' + K('Fa', `\\dfrac{1}{2}\\sqrt{${M.texNombre(W)}}`)];
     if (rW.m !== W || !rW.c.igual(1)) peces.push(' = ' + K('Fb', `\\dfrac{1}{2} \\cdot ${G.texArrel(rW)}`));
-    peces.push(' = ' + K('Fr', G.texArrel(area)));
+    peces.push(' = ' + K('Fr', G.texArrelGran(area)));
     g.files[FILA.formula] = F.enLinies(inici, peces);
     g.classes[FILA.formula] = 'final';
     g.afegeix(`El mòdul: $\\sqrt{${M.texNombre(W)}}${rW.m === 1 ? ` = ${M.texNombre(rW.c)}` : (rW.c.igual(1) ? '' : ` = ${G.texArrel(rW)}`)}$; i la meitat. `

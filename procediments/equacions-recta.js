@@ -35,8 +35,8 @@ const {Fraccio} = M;
 const {clau: K} = F;
 const fr = (a, b = 1) => new Fraccio(a, b);
 
-const FILA = Object.freeze({dades: 0, reescriu: 1, puntVector: 2, vector2: 3, vectorial: 4, parametriques: 5, continua: 6, det: 7, desenvolupa: 8, pla: 9});
-const NFILES = 10;
+const FILA = Object.freeze({dades: 0, reescriu: 1, puntVector: 2, vector2: 3, vectorial: 4, parametriques: 5, continua: 6, generic: 7, det: 8, desenvolupa: 9, pla: 10});
+const NFILES = 11;
 const VARS = ['x', 'y', 'z'];
 
 /* Una coordenada del punt és un nombre (Fraccio) o, amb un paràmetre, un text TeX («-m»). */
@@ -86,21 +86,23 @@ const DADES = {
   pla: p => `\\pi:\\ (x,\\ y,\\ z) = ${texPunt(p.P)} + \\lambda${texPunt(p.u)} + \\mu${texPunt(p.v)}`,
 };
 
+/** El nom de cada equació, a l'esquerra. */
+const NOM = (nom, plural = false) => `\\text{Equaci${plural ? 'ons' : 'ó'} ${nom}:}\\quad `;
 /** Les equacions que falten, una per pas, i al final destacades. */
 function passosEquacions(g, P, u, dona) {
   const files = [];
   if (dona !== 'vectorial') {
-    g.files[FILA.vectorial] = K('Vr', texVectorial('r', P, u));
+    g.files[FILA.vectorial] = NOM('vectorial') + K('Vr', texVectorial('r', P, u));
     g.afegeix('Equació vectorial: un punt de la recta més $\\lambda$ vegades el vector director ($\\lambda$ és qualsevol nombre real: cada valor dona un punt de la recta).');
     files.push(FILA.vectorial);
   }
   if (dona !== 'parametriques') {
-    g.files[FILA.parametriques] = K('Qr', texParametriques('r', P, u));
+    g.files[FILA.parametriques] = NOM('paramètriques', true) + K('Qr', texParametriques('r', P, u));
     g.afegeix('Equacions paramètriques: la vectorial, coordenada a coordenada.');
     files.push(FILA.parametriques);
   }
   if (dona !== 'continua') {
-    g.files[FILA.continua] = K('Cr', texContinua('r', P, u));
+    g.files[FILA.continua] = NOM('contínua') + K('Cr', texContinua('r', P, u));
     const zeros = u.map((c, i) => [c, VARS[i]]).filter(([c]) => c.esZero());
     g.afegeix(zeros.length
       ? `Equació contínua: aïlla $\\lambda$ de cada paramètrica i iguala. Però la component $${zeros[0][1]}$ del vector és $0$: a la paramètrica de $${zeros[0][1]}$ no hi ha $\\lambda$ i no pots dividir per $0$. Aquesta coordenada va a part: $${zeros[0][1]} = ${texC(P[VARS.indexOf(zeros[0][1])])}$ (és sempre la mateixa).`
@@ -197,7 +199,7 @@ function passos(valors) {
       g.afegeix('És l\'equació vectorial d\'un pla: un punt, i dos vectors directors (amb dos paràmetres, $\\lambda$ i $\\mu$).');
       g.files[FILA.puntVector] = K('Up', `P${texPunt(p.P)} \\in \\pi`) + ',\\quad ' + K('Uu', `\\vec{u} = ${texPunt(p.u)}`) + ',\\quad ' + K('Uv', `\\vec{v} = ${texPunt(p.v)}`);
       g.afegeix('El punt és el que no va multiplicat per cap paràmetre; els vectors, els que multipliquen $\\lambda$ i $\\mu$.');
-      const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.v, files: FILA, nomP: 'P'});
+      const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.v, files: FILA, nomP: 'P', noms: ['\\vec{u}', '\\vec{v}']});
       g.classes[FILA.pla] = 'final';
       g.afegeix(`Resposta: l'equació general del pla és $${G.texEsquerre(pla.n, pla.D)} = 0$.`);
       break;

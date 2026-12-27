@@ -22,12 +22,13 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const faltaElPunt = require('./milers.js');
+const {llegeixEsbos, fallaCorba} = require('./llegeix-esbos.js');
 
 const DIR = path.join(__dirname, '..');
-for (const fitxer of ['mates.js', 'formules.js', 'dades.js', 'recta-tangent.js', 'extrems.js', 'creixement.js', 'optimitzacio.js', 'matrius.js', 'polinomi-condicions.js', 'bolzano.js', 'asimptotes.js', 'arbres.js', 'probabilitat-total.js', 'bayes.js', 'binomial.js', 'determinant.js', 'rang.js', 'sistema-sci.js', 'discussio.js', 'inversa.js', 'equacio-matricial.js', 'esglaonar.js', 'geometria.js', 'pla.js', 'recta-plans.js', 'recta-pla.js', 'dues-rectes.js', 'distancies.js', 'projeccions.js', 'area-volum.js', 'perpendicular-comuna.js', 'primitiva.js', 'barrow.js', 'grafiques.js', 'integrals.js', 'area-eix.js', 'area-corbes.js', 'area-parametre.js', 'grafica-funcio.js', 'domini.js', 'tecnica-derivacio.js', 'operacions-matrius.js', 'integrals-immediates.js', 'equacions-recta.js', 'ruffini.js']) {
+for (const fitxer of ['mates.js', 'formules.js', 'dades.js', 'grafiques.js', 'recta-tangent.js', 'extrems.js', 'creixement.js', 'optimitzacio.js', 'matrius.js', 'polinomi-condicions.js', 'bolzano.js', 'asimptotes.js', 'arbres.js', 'probabilitat-total.js', 'bayes.js', 'binomial.js', 'determinant.js', 'rang.js', 'sistema-sci.js', 'discussio.js', 'inversa.js', 'equacio-matricial.js', 'esglaonar.js', 'geometria.js', 'pla.js', 'recta-plans.js', 'recta-pla.js', 'dues-rectes.js', 'distancies.js', 'projeccions.js', 'area-volum.js', 'perpendicular-comuna.js', 'primitiva.js', 'barrow.js', 'integrals.js', 'area-eix.js', 'area-corbes.js', 'area-parametre.js', 'grafica-funcio.js', 'domini.js', 'tecnica-derivacio.js', 'operacions-matrius.js', 'integrals-immediates.js', 'equacions-recta.js', 'ruffini.js', 'tres-plans.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(DIR, fitxer), 'utf8'), {filename: fitxer});
 }
-const {Mates: M, Formules: F, Dades: Dd, RectaTangent: RT, Extrems, Creixement, Optimitzacio, PolinomiCondicions, Bolzano, Asimptotes, ProbabilitatTotal, Bayes, Binomial, Matrius, Determinant, Rang, SistemaSCI, Discussio, Inversa, EquacioMatricial, Esglaonar, Geometria, Pla, RectaPlans, RectaPla, DuesRectes, Distancies, Projeccions, AreaVolum, PerpendicularComuna, Primitiva, Barrow, AreaEix, AreaCorbes, AreaParametre, Domini, TecnicaDerivacio, OperacionsMatrius, IntegralsImmediates, EquacionsRecta, Ruffini} = globalThis;
+const {Mates: M, Formules: F, Dades: Dd, RectaTangent: RT, Extrems, Creixement, Optimitzacio, PolinomiCondicions, Bolzano, Asimptotes, ProbabilitatTotal, Bayes, Binomial, Matrius, Determinant, Rang, SistemaSCI, Discussio, Inversa, EquacioMatricial, Esglaonar, Geometria, Pla, RectaPlans, RectaPla, DuesRectes, Distancies, Projeccions, AreaVolum, PerpendicularComuna, Primitiva, Barrow, AreaEix, AreaCorbes, AreaParametre, Domini, TecnicaDerivacio, OperacionsMatrius, IntegralsImmediates, EquacionsRecta, Ruffini, TresPlans} = globalThis;
 const {Fraccio} = M;
 const fr = (a, b = 1) => new Fraccio(a, b);
 
@@ -116,7 +117,7 @@ function textPla(tex) {
         i += ordre.length;
         switch (ordre) {
           case '\\htmlData': grup(); break;          // l'atribut k=…; el contingut és el grup següent
-          case '\\mathbin': case '\\mathrel': case '\\left': case '\\right': case '\\,': case '\\;': case '\\ ': case '\\quad': break;
+          case '\\mathbin': case '\\mathrel': case '\\mathord': case '\\left': case '\\right': case '\\,': case '\\;': case '\\ ': case '\\quad': break;
           case '\\pm': s += '±'; break;
           case '\\lbrack': s += '('; break;
           case '\\leftrightarrow': s += '↔'; break;
@@ -141,6 +142,7 @@ function textPla(tex) {
           case '\\xrightarrow': s += `→⟨${grup()}⟩`; break;      // branca d'un arbre, amb la probabilitat
           case '\\boxed': s += grup(); break;
           case '\\phantom': grup(); break;
+          case '\\rule': if (tex[i] === '[') i = tex.indexOf(']', i) + 1; grup(); grup(); break;   // un puntal invisible (0pt d'ample)
           case '\\textstyle': case '\\displaystyle': case '\\Bigl': case '\\Bigr': break;
           case '\\overline': s += '¬' + grup(); break;
           case '\\mid': s += '∣'; break;
@@ -158,7 +160,7 @@ function textPla(tex) {
           case '\\neq': case '\\ne': s += '≠'; break;
           case '\\hline': break;
           case '\\ge': s += '≥'; break;
-          case '\\ln': s += 'ln'; break;
+          case '\\ln': case '\\sin': case '\\cos': case '\\tan': s += ordre.slice(1); break;
           case '\\le': s += '≤'; break;
           case '\\binom': { const a = grup(), b = grup(); s += `C(${a},${b})`; break; }   // nombre combinatori
           case '\\limits': break;
@@ -315,8 +317,13 @@ function costat(text) {
   };
 }
 
+/** Una fila de text (§…), sense les claus de les frases i amb les fórmules en text pla. */
+const textPlaFrases = tex => tex.slice(1).replace(/\{\{[^|}]*\|[^|}]*\|(.*?)\}\}/g, '$1').replace(/\$([^$]*)\$/g, (_, t) => textPla(t));
+const quasiIgual = (a, b, tol = 1e-8) => (a === b) || Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 /** Polinomi exacte a partir dels coeficients [a0, a1, a2, …] (regla de Horner). */
 const polinomiExacte = coefs => t => coefs.reduceRight((s, a) => s.producte(t).suma(a), fr(0));
+/** La derivada de g en x, amb nombres decimals (fórmula dels cinc punts). */
+const derivadaNum = (g, x) => { const h = 1e-4 * Math.max(1, Math.abs(x)); return (-g(x + 2 * h) + 8 * g(x + h) - 8 * g(x - h) + g(x - 2 * h)) / (12 * h); };
 
 /*
  * Punts on es comprova cada igualtat. Dos polinomis de grau 3 o menys que
@@ -413,7 +420,7 @@ seccio('mates.js i formules.js', () => {
 
 seccio('adreça de recta-tangent', () => {
   const lectura = p => RT.llegeixAdreca(p);
-  const dades = (a3, a2, a1, a0, x0, m = 1, mode = 'tangent') => ({a3, a2, a1, a0, x0, m, mode});
+  const dades = (a3, a2, a1, a0, x0, m = 1, mode = 'tangent', fixa = '') => ({a3, a2, a1, a0, x0, m, mode, fixa});
 
   for (const [p, esperat] of [
     [{f: '2x^2-3x+1', x0: '2'}, dades(0, 2, -3, 1, 2)],
@@ -426,11 +433,15 @@ seccio('adreça de recta-tangent', () => {
     [{f: 'x^2-4x+5', x0: '3', recta: 'normal'}, dades(0, 1, -4, 5, 3, 1, 'normal')],
     [{f: 'x^3-3x', m: '9'}, dades(1, 0, -3, 0, 2, 9, 'pendent')],
     [{f: 'x^2-4x+1', m: '-2', x0: '4'}, dades(0, 1, -4, 1, 4, -2, 'pendent')],
+    [{f: 'ln(x)/x'}, dades(0, 0, 0, 0, 1, 1, 'tangent', 'logaritme')],
+    [{f: 'sqrt(x^3 + 8)', x0: '1'}, dades(0, 0, 0, 0, 1, 1, 'tangent', 'arrel')],
+    [{f: '6x/(x^2+2)', recta: 'normal'}, dades(0, 0, 0, 0, 2, 1, 'normal', 'quocient')],
   ]) comprova(iguals(lectura(p).valors, esperat), () => `llegeixAdreca(${JSON.stringify(p)}) → ${JSON.stringify(lectura(p))}`);
 
   for (const [p, patro] of [
     [{recta: 'secant'}, /pot ser «tangent» o «normal»/], [{m: '1', recta: 'normal'}, /alhora/], [{m: '1/2'}, /pendent de l'adreça/],
     [{f: '3x+1', m: '1'}, /posa algun terme de grau 2 o 3/], [{f: 'x^3', m: '2'}, /irracionals/], [{m: '10'}, /entre −9 i 9/],
+    [{f: 'ln(x)/x', x0: '3'}, /només es fa en el punt d'abscissa/], [{f: '4/x', m: '-1'}, /només es fa amb polinomis/],
     [{f: 'ln(x)'}, /no és un polinomi/], [{f: 'x^4'}, /de grau 4/], [{f: 'x/2'}, /no són enters/],
     [{f: '10x'}, /entre −9 i 9/], [{f: '5'}, /ha de dependre de x/], [{f: '2x^^2'}, /^No entenc l'adreça: Hi falta un nombre/],
     [{f: '2x 2'}, /Falta un signe/], [{x0: '1/2'}, /no és un nombre enter/], [{x0: '7'}, /entre −5 i 5/],
@@ -460,7 +471,7 @@ seccio('adreça de recta-tangent', () => {
 function casosRectaTangent() {
   const casos = [];
   const afegeix = (a3, a2, a1, a0, x0, mode = 'tangent', m = 1) => {
-    const v = {a3, a2, a1, a0, x0, m, mode};
+    const v = {a3, a2, a1, a0, x0, m, mode, fixa: ''};
     if ((a3 || a2 || a1) && RT.valida(v) === null) casos.push(v);
   };
   const densos = [-3, -1, 0, 1, 2];
@@ -477,6 +488,7 @@ function casosRectaTangent() {
   for (let i = 0; i < 3000; i++) afegeix(enter(-9, 9), enter(-9, 9), enter(-9, 9), enter(-9, 9), enter(-5, 5));
   for (let i = 0; i < 1500; i++) afegeix(enter(-9, 9), enter(-9, 9), enter(-9, 9), enter(-9, 9), enter(-5, 5), 'normal');
   for (let i = 0; i < 3000; i++) afegeix(enter(-3, 3), enter(-9, 9), enter(-9, 9), enter(-9, 9), 0, 'pendent', enter(-9, 9));
+  for (const id of Object.keys(RT.ALTRES)) for (const mode of ['tangent', 'normal']) casos.push({a3: 0, a2: 0, a1: 0, a0: 0, x0: RT.ALTRES[id].x0, m: 1, mode, fixa: id});
   return casos;
 }
 
@@ -530,86 +542,127 @@ function comprovaGuio(passos, nFiles, nom) {
 }
 
 /**
+ * La pissarra s'escriu de dalt a baix i no s'hi esborra res (David, 27/12/2026): una fila escrita no es buida mai; cap fila no
+ * apareix per sobre d'una altra que ja és escrita; i, quan n'hi ha una d'escrita més avall, ja no canvia (menys els colors).
+ * «dibuixos»: les files que són un dibuix (l'arbre) i es van completant: només s'hi pot afegir, el que hi ha no canvia.
+ */
+function comprovaCreix(passos, nom, dibuixos = []) {
+  const sense = t => t.replace(/\\htmlData\{[^}]*\}/g, '').replace(/\{\{([^|}]*)\|[^|}]*\|/g, '{{$1||');
+  passos.forEach((p, i) => {
+    if (!i) return;
+    const abans = passos[i - 1].files, ultima = abans.reduce((m, t, k) => (t ? k : m), -1);
+    p.files.forEach((t, k) => {
+      if (abans[k] && k === ultima) comprova(t, () => `${nom}, pas ${i + 1}: la fila ${k + 1} s'esborra`);
+      if (k < ultima && abans[k] && dibuixos.includes(k)) {
+        const [a, b] = [abans[k], t].map(x => Object.entries(grupsAmbClau(x)));
+        comprova(a.every(([c, x]) => b.some(([d, y]) => c === d && sense(x.tex) === sense(y.tex))), () => `${nom}, pas ${i + 1}: al dibuix de la fila ${k + 1} s'esborra alguna cosa`);
+      } else if (k < ultima) comprova(sense(t) === sense(abans[k]), () => `${nom}, pas ${i + 1}: la fila ${k + 1} canvia, i n'hi ha d'escrites més avall`);
+    });
+  });
+}
+
+/** El model de les funcions que no són polinomis: f i f' escrites a mà (f' es comprova amb una derivada numèrica), el punt i els valors. */
+const MODELS_RT = {
+  inversa: {f: x => 4 / x, df: x => -4 / x ** 2, x0: fr(2), y0: fr(2), m: fr(-1), punts: [-2, 0.5, 3]},
+  logaritme: {f: x => Math.log(x) / x, df: x => (1 - Math.log(x)) / x ** 2, x0: fr(1), y0: fr(0), m: fr(1), punts: [0.4, 1.7, 3]},
+  exponencial: {f: x => Math.exp(-3 * x), df: x => -3 * Math.exp(-3 * x), x0: fr(0), y0: fr(1), m: fr(-3), punts: [-0.5, 0.3, 1]},
+  arrel: {f: x => Math.sqrt(x ** 3 + 8), df: x => 3 * x * x / (2 * Math.sqrt(x ** 3 + 8)), x0: fr(1), y0: fr(3), m: fr(1, 2), punts: [-1, 0.5, 2]},
+  quocient: {f: x => 6 * x / (x * x + 2), df: x => (12 - 6 * x * x) / (x * x + 2) ** 2, x0: fr(2), y0: fr(2), m: fr(-1, 3), punts: [-1.5, 0.5, 3]},
+};
+
+/**
  * Les rectes que ha de trobar el guió, calculades aquí: la tangent en x₀; la normal
  * (pendent −1/f'(x₀), o vertical si f'(x₀) = 0); o les tangents de pendent m, als
- * punts on f'(x) = m. [{x0, m}] o [{x0, vertical: true}].
+ * punts on f'(x) = m. [{x0, y0, m}] o [{x0, y0, vertical: true}].
  */
 function rectesModel(v) {
-  const df = polinomiExacte([v.a1, 2 * v.a2, 3 * v.a3].map(c => fr(c)));
-  const mode = v.mode || 'tangent', x0 = fr(v.x0);
-  if (mode === 'tangent') return [{x0, m: df(x0)}];
-  if (mode === 'normal') return df(x0).esZero() ? [{x0, vertical: true}] : [{x0, m: fr(-1).quocient(df(x0))}];
-  const sols = arrelsDe(retallaP([fr(v.a1 - v.m), fr(2 * v.a2), fr(3 * v.a3)]));
-  return sols.map(a => ({x0: a, m: fr(v.m)}));
+  const p = v.fixa ? MODELS_RT[v.fixa] : null, mode = v.mode || 'tangent';
+  const f = p ? null : polinomiExacte([v.a0, v.a1, v.a2, v.a3].map(c => fr(c))), df = p ? null : polinomiExacte([v.a1, 2 * v.a2, 3 * v.a3].map(c => fr(c)));
+  if (mode === 'pendent') return arrelsDe(retallaP([fr(v.a1 - v.m), fr(2 * v.a2), fr(3 * v.a3)])).map(a => ({x0: a, y0: f(a), m: fr(v.m)}));
+  const x0 = p ? p.x0 : fr(v.x0), y0 = p ? p.y0 : f(x0), m = p ? p.m : df(x0);
+  if (mode === 'tangent') return [{x0, y0, m}];
+  return m.esZero() ? [{x0, y0, vertical: true}] : [{x0, y0, m: fr(-1).quocient(m)}];
+}
+
+/** El valor (un nombre) d'una expressió amb x, y, f, f' i «(…)'», per a les funcions que no són polinomis. */
+function valorReal(text, {x, y, f, df}) {
+  const derivada = /^\((.*)\)'$/.exec(text);
+  if (derivada) return derivadaNum(t => valorReal(derivada[1], {x: t, y, f, df}), x);
+  const ev = n => {
+    switch (n.tipus) {
+      case 'nombre': return n.valor.valor();
+      case 'variable': return n.nom === 'y' ? y : x;
+      case 'constant': return n.nom === 'e' ? Math.E : Math.PI;
+      case 'oposat': return -ev(n.a);
+      case 'suma': return ev(n.a) + ev(n.b);
+      case 'resta': return ev(n.a) - ev(n.b);
+      case 'producte': return ev(n.a) * ev(n.b);
+      case 'quocient': return ev(n.a) / ev(n.b);
+      case 'potencia': return ev(n.base) ** ev(n.exponent);
+      case 'crida': return {ln: Math.log, sqrt: Math.sqrt, exp: Math.exp, f, "f'": df}[n.nom](ev(n.arg));
+    }
+    throw new Error('valorReal: ' + n.tipus);
+  };
+  return ev(M.llegeix(text.replace(/([0-9x)])(?=sqrt\(|ln\(|e\^)/g, '$1*'), LECTURA));
 }
 
 /**
- * Veritat: cada línia de cada pas és certa.
- *   · Fila 0 (pot tenir diverses línies): l'equació d'una de les rectes del model, amb
- *     x₀ substituït pel seu punt: s'ha de complir en els punts de la recta i no en un punt
- *     de fora. La normal vertical és «x = x₀»; «No n'hi ha cap» només si no n'hi ha.
- *     Si la normal és vertical, la fórmula general −1/f'(x₀) no s'hi pot aplicar: una
- *     línia que divideix per f'(x₀) = 0 s'accepta (és la fórmula, no un càlcul).
- *   · Fila 1: una identitat (els dos costats valen el mateix per a tota x).
- *   · Files 2 i 3 (variant del pendent): «f'(x) = m» tal com es planteja i, després,
- *     equacions amb les mateixes solucions que f'(x) = m (a la 3, la fila de treball;
- *     al final, les solucions en lila).
- * f(a) i f'(a) valen el que valen de veritat.
+ * Veritat: cada línia de cada pas és certa. Les files són les de RT.FILA (tangent i normal) i RT.FILA_M (pendent donat):
+ *   · la fórmula, l'equació i la recta: es compleixen en els punts d'una de les rectes del model (amb x₀ substituït pel seu punt) i
+ *     no en un punt de fora. La normal vertical és «x = x₀», i llavors la fórmula −1/f'(x₀) no s'hi pot aplicar;
+ *   · les dades, f(x₀), f'(x), f'(x₀) i el pendent de la normal: cadenes d'igualtats (per a tota x);
+ *   · amb un pendent donat, «f'(x) = m» tal com es planteja i, després, equacions amb les mateixes solucions;
+ *   · el dibuix: un rodonet a cada punt de contacte, que és a la corba i a la recta que toca.
  */
-function comprovaVeritat(passos, v, nom) {
-  const f = polinomiExacte([v.a0, v.a1, v.a2, v.a3].map(c => fr(c)));
-  const df = polinomiExacte([v.a1, 2 * v.a2, 3 * v.a3].map(c => fr(c)));
-  const funcions = {f, "f'": df};
-  const rectes = rectesModel(v);
-  const solucions = conjunt(rectes.map(r => r.x0));
+function comprovaVeritat(passos, v, nom, ambDibuix = true) {
+  const p = v.fixa ? MODELS_RT[v.fixa] : null, rectes = rectesModel(v), FILA = v.mode === 'pendent' ? RT.FILA_M : RT.FILA;
+  const f = p ? p.f : polinomiExacte([v.a0, v.a1, v.a2, v.a3].map(c => fr(c))), df = p ? p.df : polinomiExacte([v.a1, 2 * v.a2, 3 * v.a3].map(c => fr(c)));
+  const funcions = {f, "f'": df}, solucions = conjunt(rectes.map(r => r.x0));
+  const FILES_RECTA = [FILA.formula].concat(v.mode === 'pendent' ? FILA.punts.flatMap(q => [q.equacio, q.recta]) : [FILA.equacio, FILA.recta]);
   let linies = 0;
+
+  /** Els dos costats d'una igualtat valen el mateix en (x, y). Els polinomis, exactament; la resta, amb nombres decimals. */
+  const certa = (pla, x, y) => {
+    const parts = pla.split('=');
+    if (p) { const vals = parts.map(t => valorReal(t, {x: fr(x).valor ? fr(x).valor() : x, y, f, df})); return vals.every(q => Math.abs(q - vals[0]) < 1e-6 * Math.max(1, Math.abs(q))); }
+    const vals = parts.map(t => costat(t)({variables: {x, y}, funcions}));
+    return vals.every(q => q.igual(vals[0]));
+  };
+  const num = q => (p ? q.valor() : q);
 
   /** Cert si la línia (text pla) és la recta r. */
   function esLaRecta(pla, r) {
     const text = pla.replace(/x_0/g, `(${r.x0.num}/${r.x0.den})`);
-    const [esquerre, dret] = text.split('=').map(costat);
-    const certa = (x, y) => esquerre({variables: {x, y}, funcions}).igual(dret({variables: {x, y}, funcions}));
-    if (r.vertical) return /^x=/.test(pla) && !pla.includes('y') && certa(r.x0, fr(0)) && certa(r.x0, fr(7)) && !certa(r.x0.suma(1), fr(0));
-    const recta = x => f(r.x0).suma(r.m.producte(x.resta(r.x0)));
-    return PUNTS.every(x => certa(x, recta(x))) && !certa(fr(1), recta(fr(1)).suma(1));
+    if (pla.split('=').length !== 2) return false;
+    if (r.vertical) return /^x=/.test(pla) && !pla.includes('y') && certaR(text, r.x0, fr(0)) && certaR(text, r.x0, fr(7)) && !certaR(text, r.x0.suma(1), fr(0));
+    const recta = x => r.y0.suma(r.m.producte(x.resta(r.x0)));
+    return PUNTS.every(x => certaR(text, x, recta(x))) && !certaR(text, fr(1), recta(fr(1)).suma(1));
   }
-  const liniesDe = tex => (tex.trim().startsWith('\\begin{array}') ? liniesDArray(tex) : [textPla(tex)]);
+  const certaR = (text, x, y) => (p ? (() => { const vals = text.split('=').map(t => valorReal(t, {x: num(x), y: num(y), f, df})); return Math.abs(vals[0] - vals[1]) < 1e-6; })() : certa(text, x, y));
 
   passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
     if (!tex) return;
     const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
-    for (const pla of liniesDe(tex)) {
-      linies++;
+    linies++;
+    if (fila === FILA.grafica) { if (ambDibuix) comprovaDibuixRT(tex, rectes, v, on); return; }
+    if (tex.startsWith('§')) { comprova(!rectes.length && /^§Cap punt de la gràfica/.test(tex), () => `${on}: diu que no n'hi ha cap, i n'hi ha`); return; }
+    for (const tros of tex.split('\\qquad ')) {
+      const pla = textPla(tros);
       try {
-        if (fila === 0) {
-          if (pla === "«Non'hihacap.»") { comprova(!rectes.length, () => `${on}: diu que no n'hi ha cap, i n'hi ha`); continue; }
-          if (pla.split('=').length !== 2) { comprova(false, () => `${on}: «${pla}» no és una igualtat`); continue; }
-          let bona = false, inaplicable = false;
-          for (const r of rectes) {
-            if (esLaRecta(pla, r)) bona = true;
-            // Normal vertical: la fórmula y − f(x₀) = −1/f'(x₀)·(x − x₀) no s'hi pot aplicar (divideix per f'(x₀) = 0).
-            if (r.vertical && pla.includes('y') && pla.includes("f'")) {
-              const text = pla.replace(/x_0/g, `(${r.x0.num}/${r.x0.den})`);
-              try { text.split('=').map(costat).forEach(c => c({variables: {x: fr(1), y: fr(0)}, funcions})); } catch (e) {
-                if (e instanceof RangeError) inaplicable = true; else throw e;
-              }
-            }
-          }
-          comprova(bona || inaplicable, () => `${on}: «${pla}» no és cap de les rectes (${rectes.map(r => r.vertical ? 'x = ' + r.x0.valor() : `pendent ${r.m.valor()} en ${r.x0.valor()}`)})`);
-        } else if (fila >= 2) {
-          comprova(v.mode === 'pendent', () => `${on}: la fila ${fila + 1} només es fa servir amb un pendent donat`);
-          if (fila === 2 && pla === `f'(x)=${textPla(M.texNombre(fr(v.m)))}`) continue;     // tal com es planteja
+        if (/^x_0=/.test(pla)) comprova(rectes[0].x0.igual(exacte(M.llegeix(pla.slice(4), LECTURA), {variables: {}, funcions: {}})), () => `${on}: ${pla}`);
+        else if (/^m=/.test(pla)) comprova(pla === `m=${textPla(M.texNombre(fr(v.m)))}`, () => `${on}: ${pla}`);
+        else if (FILES_RECTA.includes(fila)) {
+          const inaplicable = rectes.some(r => r.vertical) && fila === FILA.formula && pla.includes("f'");      // divideix per f'(x₀) = 0: és la fórmula, no un càlcul
+          comprova(inaplicable || rectes.some(r => esLaRecta(pla, r)), () => `${on}: «${pla}» no és cap de les rectes (${rectes.map(r => r.vertical ? 'x = ' + r.x0.valor() : `pendent ${r.m.valor()} en ${r.x0.valor()}`)})`);
+        } else if (v.mode === 'pendent' && (fila === FILA.equacio || fila === FILA.treball)) {
+          if (fila === FILA.equacio && pla === `f'(x)=${textPla(M.texNombre(fr(v.m)))}`) continue;     // tal com es planteja
           comprova(!pla.includes('f') && solucionsDeFila(pla) === solucions, () => `${on}: «${pla}» no és una equació equivalent a f'(x) = m`);
           const grupsT = grupsAmbClau(tex);
           const lila = [...tex.matchAll(/\\htmlData\{k=(\w+),marca=solucio\}\{/g)].map(q => exacte(M.llegeix(textPla(grupsT[q[1]].tex), LECTURA), {variables: {}, funcions: {}}));
           if (lila.length) comprova(conjunt(lila) === solucions, () => `${on}: en lila hi ha ${conjunt(lila)}, i les solucions són ${solucions}`);
         } else {
-          const costats = pla.split('=');
-          const identitat = !pla.includes('|') && !pla.includes('±') && costats.length >= 2 && (() => {
-            const parts = costats.map(costat);
-            return PUNTS.every(x => parts.every(p => p({variables: {x, y: fr(0)}, funcions}).igual(parts[0]({variables: {x, y: fr(0)}, funcions}))));
-          })();
-          comprova(identitat, () => `${on}: «${pla}» no és certa`);
+          comprova(pla.split('=').length >= 2 && (p ? p.punts.every(x => { const vals = pla.split('=').map(t => valorReal(t, {x, y: 0, f, df})); return vals.every(q => Math.abs(q - vals[0]) < 1e-5 * Math.max(1, Math.abs(q))); })
+            : PUNTS.every(x => certa(pla, x, fr(0)))), () => `${on}: «${pla}» no és certa`);
         }
       } catch (e) {
         comprova(false, () => `${on}: no es pot llegir «${pla || tex}»: ${e.message}`);
@@ -617,20 +670,42 @@ function comprovaVeritat(passos, v, nom) {
     }
   }));
 
-  if (v.mode === 'pendent') {
-    comprova(passos.some(q => q.files[2] && textPla(q.files[2]) === `f'(x)=${textPla(M.texNombre(fr(v.m)))}`), () => `${nom}: falta l'equació f'(x) = m tal com es planteja`);
-    if (solucions) comprova(passos.some(q => [2, 3].some(f => (q.files[f] || '').includes('marca=solucio'))), () => `${nom}: les solucions de f'(x) = m no surten en lila`);
-  }
-  // L'últim pas és la resposta: una recta acabada (y = … sense f, o x = …) per a cada recta del model.
   const final = passos[passos.length - 1];
-  const ls = liniesDe(final.files[0]);
-  comprova(final.classes[0] === 'final', () => `${nom}: la resposta no està destacada`);
-  if (!rectes.length) comprova(ls.length === 1 && ls[0] === "«Non'hihacap.»", () => `${nom}: la resposta hauria de dir que no n'hi ha cap`);
-  else {
-    comprova(ls.length === rectes.length && ls.every(l => /^(y=[^fy]+|x=[^xyf]+)$/.test(l)), () => `${nom}: la resposta no són ${rectes.length} rectes acabades: ${ls}`);
-    comprova(rectes.every(r => ls.some(l => { try { return esLaRecta(l, r); } catch (e) { return false; } })), () => `${nom}: a la resposta hi falta alguna recta`);
+  if (v.mode === 'pendent') {
+    comprova(passos.some(q => q.files[FILA.equacio] && textPla(q.files[FILA.equacio]) === `f'(x)=${textPla(M.texNombre(fr(v.m)))}`), () => `${nom}: falta l'equació f'(x) = m tal com es planteja`);
+    if (solucions) comprova(passos.some(q => [FILA.equacio, FILA.treball].some(k => (q.files[k] || '').includes('marca=solucio'))), () => `${nom}: les solucions de f'(x) = m no surten en lila`);
+    // Una equació de primer grau s'aïlla directament: 2x − 4 = −2 → 2x = 2, mai 2x − 2 = 0 (David, 27/12/2026)
+    if (!v.a3 && v.m) comprova(!passos.some(q => [FILA.equacio, FILA.treball].some(k => /[+-]\d+=0$/.test(textPla(q.files[k] || '')))), () => `${nom}: l'equació de primer grau passa per «… = 0»`);
+    if (!rectes.length) { comprova(final.classes[FILA.formula] === 'final' && final.files[FILA.formula].startsWith('§Cap punt'), () => `${nom}: la resposta hauria de dir que no n'hi ha cap`); return linies; }
   }
+  // L'últim pas és la resposta: una recta acabada (y = … sense f, o x = …) i destacada per a cada recta del model, i el dibuix.
+  const files = v.mode === 'pendent' ? FILA.punts.slice(0, rectes.length).map(q => q.recta) : [FILA.recta];
+  comprova(final.classes.filter(c => c === 'final').length === files.length && files.every(k => final.classes[k] === 'final'), () => `${nom}: la resposta no està destacada`);
+  const quines = files.map(k => rectes.findIndex(r => /^(y=[^fy]+|x=[^xyf]+)$/.test(textPla(final.files[k])) && esLaRecta(textPla(final.files[k]), r)));
+  comprova(!quines.includes(-1) && new Set(quines).size === rectes.length, () => `${nom}: les respostes, ${files.map(k => textPla(final.files[k])).join(' i ')}, no són les rectes acabades`);
+  comprova(final.files[FILA.grafica], () => `${nom}: falta el dibuix`);
+  // La darrera explicació diu la recta (o les rectes) amb les mateixes lletres que la pissarra.
+  files.forEach(k => comprova(final.text.replace(/\\d?frac/g, 'F').includes(final.files[k].replace(/\\htmlData\{[^}]*\}|\\math(bin|rel)/g, '').replace(/\\dfrac/g, 'F').replace(/[{}\s]/g, '')) || senseTex(final.text).includes(senseTex(final.files[k])), () => `${nom}: l'explicació no diu ${textPla(final.files[k])}`));
   return linies;
+}
+const senseTex = t => t.replace(/\\htmlData\{[^}]*\}|\\math(?:bin|rel)/g, '').replace(/\\dfrac/g, '\\frac').replace(/[{}\s]/g, '');
+
+/** El dibuix: un rodonet per punt de contacte, a menys d'un píxel i mig de la corba (si hi passa) i de la recta; tantes rectes com el model, i, si és una normal, la tangent discontínua, perpendicular. */
+function comprovaDibuixRT(svg, rectes, v, on) {
+  comprova(svg.startsWith('<svg') && !/NaN|Infinity|undefined/.test(svg), () => `${on}: dibuix mal fet`);
+  const punts = [...svg.matchAll(/class="punt-esbos" cx="([-\d.]+)" cy="([-\d.]+)"/g)].map(m => [+m[1], +m[2]]);
+  const segments = classe => [...svg.matchAll(new RegExp(`<line class="${classe}" x1="([-\\d.]+)" y1="([-\\d.]+)" x2="([-\\d.]+)" y2="([-\\d.]+)"`, 'g'))].map(m => m.slice(1).map(Number));
+  const dist = ([x, y], [a, b, c, d]) => Math.abs((c - a) * (b - y) - (a - x) * (d - b)) / Math.hypot(c - a, d - b);
+  const solides = segments('corba2'), auxiliars = segments('asimptota');
+  comprova(punts.length === rectes.length && solides.length === rectes.length, () => `${on}: ${punts.length} punts i ${solides.length} rectes; n'hi ha d'haver ${rectes.length}`);
+  punts.forEach((q, i) => comprova(solides[i] && dist(q, solides[i]) < 1.5, () => `${on}: la recta ${i + 1} no passa pel seu punt`));     // el dibuix fa servir el mateix ordre que els punts
+  const corba = [...svg.matchAll(/class="corba" d="([^"]+)"/g)].flatMap(m => [...m[1].matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map(q => [+q[1], +q[2]]));
+  punts.forEach((q, i) => comprova(corba.some((c, j) => j && c[0] >= q[0] - 2 && corba[j - 1][0] <= q[0] + 2 && dist(q, [...corba[j - 1], ...c]) < 1.5), () => `${on}: la corba no passa pel punt ${i + 1}`));
+  comprova(auxiliars.length === (v.mode === 'normal' ? 1 : 0) && /angle-recte/.test(svg) === (v.mode === 'normal'), () => `${on}: la tangent auxiliar`);
+  if (v.mode === 'normal' && auxiliars.length && solides.length) {
+    const [[a, b, c, d], [e, g, h, k]] = [auxiliars[0], solides[0]], cos = ((c - a) * (h - e) + (d - b) * (k - g)) / Math.hypot(c - a, d - b) / Math.hypot(h - e, k - g);
+    comprova(Math.abs(cos) < 0.03, () => `${on}: la normal i la tangent no es dibuixen perpendiculars (cosinus ${cos.toFixed(3)})`);
+  }
 }
 
 /* La secció de proves dels guions de la recta tangent s'executa al final: fa servir eines de les seccions 5 i 10. */
@@ -779,15 +854,12 @@ seccio('adreça de extrems', () => {
 });
 
 /**
- * Veritat d'un guió d'extrems. Files 0 i 1: identitats (f, f', f'' amb el
- * seu valor de veritat), amb un «< 0» o «> 0» final que també es comprova;
- * a la fila 1, una equació en x ha de tenir exactament els punts crítics
- * com a solucions. Files 2 i 3: un candidat (un punt crític, claus Kv…),
- * la conclusió, que es comprova amb f, f' i f'', o (fila 2, mentre es
- * resol f'(x) = 0) la fila de treball: una equació amb les mateixes
- * solucions, i al final els punts crítics en lila.
+ * Veritat d'un guió d'extrems (files d'Extrems.FILA): la funció, f', f'', f''(a) i f(a) són cadenes d'igualtats certes (f, f' i f'' amb
+ * el seu valor de veritat), amb un «< 0» o «> 0» final que també es comprova; l'equació i la fila de treball tenen exactament els
+ * punts crítics com a solucions (al final, en lila); i cada resultat es comprova amb f, f' i f''.
  */
 function comprovaExtrems(passos, v, nom) {
+  const FILA = Extrems.FILA, RESULTATS = FILA.punts.map(p => p.resultat);
   const coefs = [v.a0, v.a1, v.a2, v.a3].map(c => fr(c));
   const f = polinomiExacte(coefs), d1 = polinomiExacte([v.a1, 2 * v.a2, 3 * v.a3].map(c => fr(c))), d2 = polinomiExacte([2 * v.a2, 6 * v.a3].map(c => fr(c)));
   const funcions = {f, "f'": d1, "f''": d2};
@@ -801,7 +873,7 @@ function comprovaExtrems(passos, v, nom) {
     const relacio = /^(.*)([<>])0$/.exec(pla);
     const parts = (relacio ? relacio[1] : pla).split('=').map(costat);
     const valors = PUNTS.map(x => parts.map(p => p({variables: {x, y: fr(0)}, funcions})));
-    comprova(valors.every(vs => vs.every(w => w.igual(vs[0]))), () => `${on}: «${pla}» no és certa`);
+    comprova(parts.length >= 2 && valors.every(vs => vs.every(w => w.igual(vs[0]))), () => `${on}: «${pla}» no és certa`);
     if (relacio) comprova(valors[0][0].signe() === (relacio[2] === '<' ? -1 : 1), () => `${on}: «${pla}»: el signe no és correcte`);
   };
 
@@ -812,44 +884,36 @@ function comprovaExtrems(passos, v, nom) {
     try {
       pla = textPla(tex);
       linies++;
-      if (fila <= 1) {
-        if (fila === 1 && pla === "f'(x)=0") return;      // l'equació dels punts crítics, tal com es planteja
-        if (pla.includes('f')) identitat(pla, on);
-        else comprova(solucionsDeFila(pla) === critics, () => `${on}: «${pla}» no té per solucions els punts crítics (${critics})`);
-        return;
-      }
       let m;
-      if (tex.includes('{k=Kv') && (m = /^x=(.+)$/.exec(pla))) {
-        comprova(conjunt([valor(m[1])]) !== '' && critics.split(',').includes(conjunt([valor(m[1])])), () => `${on}: «${pla}» no és un punt crític`);
-      } else if (fila === 2 && !pla.startsWith('«')) {
-        // La fila de treball de f'(x) = 0: sempre les mateixes solucions; les marcades en lila, punts crítics.
-        comprova(solucionsDeFila(pla) === critics, () => `${on}: «${pla}» no té per solucions els punts crítics (${critics})`);
+      if (fila === FILA.equacio || fila === FILA.treball) {
+        if (fila === FILA.equacio && pla === "f'(x)=0") return;      // l'equació dels punts crítics, tal com es planteja
+        comprova(!pla.includes('f') && solucionsDeFila(pla) === critics, () => `${on}: «${pla}» no té per solucions els punts crítics (${critics})`);
         const grupsT = grupsAmbClau(tex);
         const lila = [...tex.matchAll(/\\htmlData\{k=(\w+),marca=solucio\}\{/g)].map(q => valor(textPla(grupsT[q[1]].tex)));
         if (lila.length) comprova(conjunt(lila) === critics, () => `${on}: en lila hi ha ${conjunt(lila)}, i els punts crítics són ${critics}`);
-      } else if ((m = /^«(Màxim|Mínim)relatiu:»\((.+),(.+)\)$/.exec(pla))) {
-        const a = valor(m[2]), b = valor(m[3]);
-        comprova(d1(a).esZero() && f(a).igual(b) && d2(a).signe() === (m[1] === 'Màxim' ? -1 : 1), () => `${on}: «${pla}» és fals`);
+      } else if (pla === '«Nohihapuntscrítics,ipertantnohihaextremsrelatius»') {
+        comprova(fila === FILA.segona && critics === '', () => `${on}: diu que no hi ha punts crítics, i n'hi ha (${critics})`);
+      } else if (!RESULTATS.includes(fila)) identitat(pla, on);
+      else if ((m = /^«(Màxim|Mínim)relatiu:»\((.+),(.+)\)$/.exec(pla))) {
+        const a = valor(m[2]), y = valor(m[3]);
+        comprova(d1(a).esZero() && f(a).igual(y) && d2(a).signe() === (m[1] === 'Màxim' ? -1 : 1), () => `${on}: «${pla}» és fals`);
       } else if ((m = /^«Nimàximnimínimen»x=(.+)$/.exec(pla))) {
         const a = valor(m[1]);
-        comprova(d1(a).esZero() && d2(a).esZero() && v.a3 !== 0, () => `${on}: «${pla}» és fals`);   // f''' = 6·a3 ≠ 0: inflexió
-      } else if (pla === '«Nohihapuntscrítics,ipertantnohihaextremsrelatius»') {
-        comprova(critics === '', () => `${on}: diu que no hi ha punts crítics, i n'hi ha (${critics})`);
-      } else {
-        comprova(false, () => `${on}: fila no prevista: «${pla}»`);
-      }
+        comprova(d1(a).esZero() && d2(a).esZero() && v.a3 !== 0, () => `${on}: «${pla}» és fals`);   // la tercera derivada, 6·a3, no és 0: inflexió
+      } else comprova(false, () => `${on}: fila no prevista: «${pla}»`);
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${pla || tex}»: ${e.message}`);
     }
   }));
 
-  if (critics !== '') comprova(passos.some(q => [1, 2].some(f => (q.files[f] || '').includes('marca=solucio'))), () => `${nom}: els punts crítics no surten mai en lila`);
-  comprova(passos.some(q => q.files[1] && textPla(q.files[1]) === "f'(x)=0"), () => `${nom}: falta l'equació f'(x) = 0 tal com es planteja`);
-  // L'últim pas: una conclusió per a cada punt crític, i cap més.
-  const final = passos[passos.length - 1].files.slice(2).filter(Boolean).map(textPla);
-  const xs = final.map(pla => (/x=(.+)$/.exec(pla) || /\((.+),/.exec(pla) || [])[1]).filter(Boolean).map(valor);
-  comprova(critics === '' ? final.length === 1 : conjunt(xs) === critics && final.length === xs.length && final.every(pla => pla.startsWith('«')),
-    () => `${nom}: el resultat final no correspon als punts crítics (${critics}): ${final}`);
+  if (critics !== '') comprova(passos.some(q => [FILA.equacio, FILA.treball].some(k => (q.files[k] || '').includes('marca=solucio'))), () => `${nom}: els punts crítics no surten mai en lila`);
+  comprova(passos.some(q => q.files[FILA.equacio] && textPla(q.files[FILA.equacio]) === "f'(x)=0"), () => `${nom}: falta l'equació f'(x) = 0 tal com es planteja`);
+  // L'últim pas: una conclusió destacada per a cada punt crític, i cap més; i el signe de f'' que la justifica continua escrit.
+  const ultim = passos[passos.length - 1], destacades = ultim.files.filter((t, k) => t && ultim.classes[k] === 'final').map(textPla);
+  const xs = destacades.map(pla => (/x=(.+)$/.exec(pla) || /\((.+),/.exec(pla) || [])[1]).filter(Boolean).map(valor);
+  comprova(critics === '' ? destacades.length === 1 : conjunt(xs) === critics && destacades.length === xs.length && destacades.every(pla => pla.startsWith('«')),
+    () => `${nom}: el resultat final no correspon als punts crítics (${critics}): ${destacades}`);
+  xs.forEach((_, j) => comprova(/^f''\(.*(<0|>0|=0)$/.test(textPla(ultim.files[FILA.punts[j].signe])), () => `${nom}: al final no hi ha el signe de f'' del punt ${j + 1}`));
   return linies;
 }
 
@@ -880,6 +944,7 @@ seccio('guions i veritat de extrems', () => {
       continue;
     }
     comprovaGuio(llista, Extrems.files, nom);
+    comprovaCreix(llista, nom);
     linies += comprovaExtrems(llista, v, nom);
     passos += llista.length;
     maxim = Math.max(maxim, llista.length);
@@ -1016,7 +1081,7 @@ function comprovaCreixement(passos, v, nom) {
           const resta = text.slice(prefix.length);
           const js = intervals(s);
           if (!js.length) { comprova(resta === '«capinterval»', () => `${on}: «${text}» hauria de ser «cap interval»`); continue; }
-          const parts = resta.split('∪');
+          const parts = parteixIntervals(resta);
           comprova(parts.length === js.length, () => `${on}: «${text}» no té ${js.length} intervals`);
           parts.forEach((t, k) => comprovaInterval(t, js[k], on));
         }
@@ -1034,6 +1099,7 @@ function comprovaCreixement(passos, v, nom) {
   // Al final, la taula és completa i hi ha la conclusió.
   const final = passos[passos.length - 1];
   comprova(Boolean(final.files[4]), () => `${nom}: falta la conclusió`);
+  comprova(!final.text.includes('\\cup') && (final.text.match(/ a \$\(/g) || []).length === nI, () => `${nom}: la frase final no diu els ${nI} intervals, cada un amb la seva «a»: ${final.text}`);
   const [, dFinal, fFinal] = cellesDeTaula(final.files[3]);
   const puntsSenseCanvi = punts.filter((p, j) => !fora(p) && signes[j] === signes[j + 1]).length;
   comprova(dFinal.every(c => c !== '') && fFinal.filter(c => c === '').length === puntsSenseCanvi,
@@ -1710,7 +1776,7 @@ seccio('polinomi a partir de condicions', () => {
 });
 
 
-/* ── 9. TEOREMA DE BOLZANO I BISECCIÓ ──────────────────────────────── */
+/* ── 9. TEOREMA DE BOLZANO ─────────────────────────────────────────── */
 
 /** Nombre escrit amb coma decimal («-0,375») → Fraccio, calculat aquí mateix. */
 function llegeixDecimal(t) {
@@ -1720,126 +1786,172 @@ function llegeixDecimal(t) {
   const v = fr(Number(m[2] + dec), 10 ** dec.length);
   return m[1] ? v.oposada() : v;
 }
-/** Cel·la de f(m): «v<0», «≈v>0» o «0». Torna {valor, aprox, decimals, signe}. */
-function cellaValor(t) {
-  if (t === '0') return {valor: fr(0), aprox: false, decimals: 0, signe: 0};
-  const m = /^(≈?)(-?[\d,]+)([<>])0$/.exec(t);
-  if (!m) throw new Error(`cel·la de valor «${t}» no prevista`);
-  return {valor: llegeixDecimal(m[2]), aprox: m[1] === '≈', decimals: (m[2].split(',')[1] || '').length, signe: m[3] === '<' ? -1 : 1};
-}
-/** Interval amb signes «[l⁽s⁾;r⁽t⁾]». */
-function cellaInterval(t) {
-  const m = /^\[(-?[\d,]+)⁽([+-])⁾;(-?[\d,]+)⁽([+-])⁾\]$/.exec(t);
-  if (!m) throw new Error(`interval «${t}» no previst`);
-  return {l: llegeixDecimal(m[1]), sl: m[2] === '-' ? -1 : 1, r: llegeixDecimal(m[3]), sr: m[4] === '-' ? -1 : 1};
+
+/** El model dels problemes fixos: la funció que ha de valer 0, el seu nom, i, si l'equació és f(x) = k, f i k. */
+const MODELS_BOLZANO = {
+  igualada: {nom: 'g', F: x => Math.exp(x) + x - 5, f: x => Math.exp(x) + x, k: 5, a: 0, b: 3},
+  logaritme: {nom: 'f', F: x => Math.log(x) + x - 3, a: 1, b: 4},
+  unica: {coefs: [7, 3, 0, 1], a: -2, b: 0, unica: true},
+};
+/** «≈-1,28» o «-5,559»: el valor escrit, i si és el bo (els valors exactes, exactes; els arrodonits, al nombre de decimals que porten). */
+function valorEscrit(t, exacteV, num) {
+  const aprox = t.startsWith('≈'), v = llegeixDecimal(aprox ? t.slice(1) : t), decimals = (t.split(',')[1] || '').length;
+  const bo = exacteV ? (aprox ? v.resta(exacteV).abs().producte(2 * 10 ** decimals).resta(1).signe() <= 0 && !v.igual(exacteV) : v.igual(exacteV))
+    : (aprox ? Math.abs(v.valor() - num) <= 0.5 * 10 ** -decimals + 1e-12 && Math.abs(v.valor() - num) > 1e-12 : Math.abs(v.valor() - num) < 1e-12);
+  return {v, bo: bo && !(v.esZero() && aprox)};
 }
 
 /**
- * Veritat d'un guió de Bolzano, amb un model calculat aquí: f, f(a), f(b), i la bisecció
- * feta de nou. Files: f(x) (identitat); la continuïtat (text amb l'interval); f(a) i f(b)
- * (cadenes d'igualtats, amb el signe final); la conclusió; la taula (cada interval amb els
- * signes certs de f, cada punt mitjà, cada valor exacte o ben arrodonit, i l'interval
- * següent, la meitat amb canvi de signe); la resposta.
+ * Veritat d'un guió de Bolzano, amb un model calculat aquí: la funció F que ha de valer 0 (exacta si és un polinomi). Files: f(x) i, si cal,
+ * g(x) = f(x) − k (identitats); la continuïtat (el text porta l'interval); F(a) i F(b), cadenes d'igualtats amb el signe al final; la
+ * conclusió; les dues taules de valors (comprovaTaula: comencen a l'extrem de l'interval, salts d'1 i de 0,1, cada valor exacte o ben
+ * arrodonit, tots amb el mateix signe menys l'últim, i en lila els dos on canvia); la resposta (una dècima amb un canvi de signe, o l'arrel);
+ * i, si demanen quantes arrels hi ha, la derivada (positiva) i la conclusió. Cada frase que diu un signe o un interval es comprova també.
+ * No s'esborra res (comprovaCreix).
  */
 function comprovaBolzano(passos, v, nom) {
-  const FILA = Bolzano.FILA;
-  const coefs = [v.a0, v.a1, v.a2, v.a3].map(c => fr(c));
-  const f = polinomiExacte(coefs);
-  const funcions = {f};
-  const [a, b] = [fr(v.a), fr(v.b)];
-  const s = x => f(x).signe();
+  const FILA = Bolzano.FILA, fix = v.fixa ? MODELS_BOLZANO[v.fixa] : null, G = (fix && fix.nom) || 'f';
+  const coefs = fix ? (fix.coefs ? fix.coefs.map(c => fr(c)) : null) : [v.a0, v.a1, v.a2, v.a3].map(c => fr(c));
+  const pol = coefs ? polinomiExacte(coefs) : null;
+  const F = pol ? x => pol(x).valor() : x => fix.F(x.valor());
+  const s = x => (pol ? pol(x).signe() : Math.sign(F(x)));
+  const [a, b] = [fr(v.a), fr(v.b)], ab = `(${v.a},${v.b})`;
   const aplica = s(a) * s(b) < 0;
-  // La bisecció del model.
-  const model = [];                       // {l, r, m, fm}
-  let arrel = null;
-  if (aplica) {
-    let [l, r] = [a, b];
-    for (let k = 0; k < v.n; k++) {
-      const m = l.suma(r).quocient(2);
-      model.push({l, r, m, fm: f(m)});
-      if (f(m).esZero()) { arrel = m; break; }
-      if (s(m) !== s(l)) r = m; else l = m;
-    }
-    if (!arrel) model.push({l, r});
-  }
-  const valor = t => exacte(M.llegeix(t, LECTURA), {variables: {}, funcions});
+  /** El valor numèric d'una expressió en x. */
+  const num = (t, x) => M.avalua(M.llegeix(t.replace(/^≈/, ''), {variables: ['x']}), {variables: {x}});
+  comprovaCreix(passos, nom);
   let linies = 0;
-  passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
-    if (!tex) return;
-    const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
-    let pla = '';
-    linies++;
-    try {
-      if (fila === FILA.continuitat) {
-        comprova(tex.startsWith('§') && tex.includes(`$[${v.a}, ${v.b}]$`), () => `${on}: la continuïtat no parla de [${v.a}, ${v.b}]`);
-        return;
-      }
-      if (fila === FILA.taula) {
-        const [cap, ...files] = cellesDeTaula(tex);
-        comprova(cap.join('|') === '«Interval»|m|f(m)' && tex.includes('\\textbf{Interval}'), () => `${on}: capçalera «${cap}» (en negreta i amb majúscula)`);
-        files.forEach((c, k) => {
-          const mod = model[k];
-          const iv = cellaInterval(c[0]);
-          comprova(mod && iv.l.igual(mod.l) && iv.r.igual(mod.r) && iv.sl === s(iv.l) && iv.sr === s(iv.r) && iv.sl !== iv.sr,
-            () => `${on}: l'interval ${k + 1} «${c[0]}» no és el de la bisecció o té els signes malament`);
-          if (c[1]) comprova(mod.m && llegeixDecimal(c[1]).igual(mod.m), () => `${on}: el punt mitjà «${c[1]}» no és ${mod.m && mod.m.valor()}`);
-          if (c[2]) {
-            const cv = cellaValor(c[2]);
-            const error = cv.valor.resta(mod.fm).abs();
-            comprova(cv.signe === mod.fm.signe() && (cv.aprox ? !cv.valor.esZero() && error.producte(2 * 10 ** cv.decimals).resta(1).signe() <= 0 : error.esZero()),
-              () => `${on}: «f(${c[1]})» val ${mod.fm.valor()}, no «${c[2]}»`);
-          }
-          if (k < files.length - 1) comprova(c[1] && c[2], () => `${on}: una fila de la taula sense acabar`);
-        });
-        return;
-      }
-      pla = textPla(tex);
-      if (fila === FILA.bolzano) {
-        comprova(aplica ? pla === `∃c∈(${v.a},${v.b}):f(c)=0` : pla === "«mateixsigne:Bolzanonos'hipotaplicar»", () => `${on}: conclusió «${pla}»`);
-      } else if (fila === FILA.resposta) {
-        const esperat = arrel ? `c=${pla.slice(2)}` : `c∈(${pla.slice(3, -1)})`;
-        if (arrel) comprova(pla === esperat && llegeixDecimal(pla.slice(2)).igual(arrel), () => `${on}: «${pla}» no és l'arrel`);
-        else {
-          const [l, r] = pla.slice(3, -1).split(';').map(llegeixDecimal);
-          const ultim = model[model.length - 1];
-          comprova(pla === esperat && l.igual(ultim.l) && r.igual(ultim.r) && r.resta(l).igual(b.resta(a).quocient(2 ** v.n)), () => `${on}: resposta «${pla}»`);
-        }
-      } else if (fila === FILA.funcio) {
-        const [esq, dre] = pla.split('=').map(costat);
-        comprova(PUNTS.every(x => esq({variables: {x}, funcions}).igual(dre({variables: {x}, funcions}))), () => `${on}: «${pla}» no és certa`);
-      } else {
-        const x = fila === FILA.fa ? v.a : v.b;
-        const relacio = /^(.*)([<>])0$/.exec(pla);
-        const parts = (relacio ? relacio[1] : pla).split('=');
-        comprova(parts[0] === `f(${x})` && parts.map(valor).every(w => w.igual(f(fr(x)))), () => `${on}: «${pla}» no és certa`);
-        if (relacio) comprova(s(fr(x)) === (relacio[2] === '<' ? -1 : 1), () => `${on}: «${pla}»: signe`);
-      }
-    } catch (e) {
-      comprova(false, () => `${on}: no es pot llegir «${pla || tex}»: ${e.message}`);
-    }
-  }));
-  // Al final: la conclusió o la resposta destacada, i la taula completa.
-  const final = passos[passos.length - 1];
-  if (!aplica) {
-    comprova(final.classes[FILA.bolzano] === 'final' && !final.files[FILA.taula], () => `${nom}: amb el mateix signe, el procediment ha d'acabar a la conclusió`);
-  } else {
-    comprova(final.classes[FILA.resposta] === 'final', () => `${nom}: la resposta no està destacada`);
-    comprova(cellesDeTaula(final.files[FILA.taula]).length - 1 === model.length, () => `${nom}: la taula final no té ${model.length} files`);
+  // El model: el primer canvi de signe entre enters i, després, entre dècimes (o l'arrel, si hi surt).
+  const busca = (l, r, salt) => {
+    let x = l;
+    for (;;) { const y = x.suma(salt); if (s(y) === 0) return {arrel: y}; if (s(y) !== s(l)) return {l: x, r: y}; x = y; if (x.resta(r).signe() >= 0) throw new Error('no hi ha canvi de signe'); }
+  };
+  let on1 = null, on2 = null;
+  if (aplica) {
+    on1 = busca(a, b, fr(1));
+    on2 = on1.arrel ? on1 : busca(on1.l, on1.r, fr(1, 10));
   }
+  const calEnters = v.b - v.a > 1;
+
+  /** Una taula: x i F(x), de l'extrem l amb salts «salt», fins al model «on». */
+  function comprovaTaula(tex, l, salt, on, lloc) {
+    const [xs, ys] = cellesDeTaula(tex);
+    comprova(xs[0] === 'x' && ys[0] === `${G}(x)` && xs.length === ys.length, () => `${lloc}: capçalera o columnes: «${xs}» / «${ys}»`);
+    const vs = xs.slice(1).map(llegeixDecimal);
+    vs.forEach((x, i) => {
+      comprova(x.igual(l.suma(salt.producte(i))), () => `${lloc}: la columna ${i + 1} és x = ${xs[i + 1]}`);
+      const {bo} = valorEscrit(ys[i + 1], pol && pol(x), F(x));
+      comprova(bo, () => `${lloc}: ${G}(${xs[i + 1]}) = ${F(x)}, no «${ys[i + 1]}»`);
+      if (i < vs.length - 1) comprova(s(x) === s(l), () => `${lloc}: abans de l'última columna, el signe ja canvia`);
+    });
+    const ultim = vs[vs.length - 1], acaba = on.arrel ? ultim.igual(on.arrel) : ultim.igual(on.r), marques = contingutsMarcats(tex, 'tria').map(textPla);
+    comprova(acaba || vs.every(x => s(x) === s(l)), () => `${lloc}: la taula acaba a ${xs[xs.length - 1]}`);
+    const lila = !acaba ? [] : on.arrel ? [xs[xs.length - 1], ys[ys.length - 1]] : [xs[xs.length - 2], xs[xs.length - 1], ys[ys.length - 2], ys[ys.length - 1]];
+    comprova(iguals(marques, lila), () => `${lloc}: en lila «${marques}» i no «${lila}»`);
+    return acaba;
+  }
+
+  passos.forEach((pas, i) => {
+    const aqui = `${nom}, pas ${i + 1}`;
+    pas.files.forEach((tex, fila) => {
+      if (!tex || (i && passos[i - 1].files[fila] === tex)) return;
+      const lloc = `${aqui}, fila ${fila + 1}`;
+      let pla = '';
+      linies++;
+      try {
+        if (fila === FILA.continuitat) {
+          comprova(tex.startsWith(`§$${G}$ és contínua en $[${v.a}, ${v.b}]$, perquè `), () => `${lloc}: la continuïtat: «${tex}»`);
+          return;
+        }
+        if (fila === FILA.enters || fila === FILA.decimes) {
+          comprova(fila === FILA.decimes || calEnters, () => `${lloc}: una taula d'enters en un interval de longitud 1`);
+          if (fila === FILA.enters) comprovaTaula(tex, a, fr(1), on1, lloc);
+          else comprovaTaula(tex, on1.l, fr(1, 10), on2, lloc);
+          return;
+        }
+        pla = textPla(tex);
+        if (fila === FILA.funcio || fila === FILA.auxiliar) {
+          const parts = pla.split('='), aux = fila === FILA.auxiliar, h = !aux && fix && fix.f ? fix.f : x => F(fr(Math.round(x * 4), 4));
+          comprova(parts[0] === (aux ? 'g(x)' : 'f(x)') && (!aux || parts[1] === `f(x)-${fix.k}`), () => `${lloc}: «${pla}»`);
+          comprova([0.5, 1, 2, 2.75].every(x => parts.slice(aux ? 2 : 1).every(t => quasiIgual(num(t, x), h(x), 1e-12))), () => `${lloc}: «${pla}» no és certa`);
+        } else if (fila === FILA.bolzano) {
+          comprova(aplica ? pla === `∃c∈${ab}:${G}(c)=0` : pla === "«mateixsigne:Bolzanonos'hipotaplicar»", () => `${lloc}: conclusió «${pla}»`);
+        } else if (fila === FILA.resposta) {
+          if (on2.arrel) comprova(pla.startsWith('c=') && llegeixDecimal(pla.slice(2)).igual(on2.arrel), () => `${lloc}: «${pla}» no és l'arrel`);
+          else {
+            const m = /^c∈\((-?[\d,]+);(-?[\d,]+)\)$/.exec(pla), [l, r] = m ? [m[1], m[2]].map(llegeixDecimal) : [];
+            comprova(m && l.igual(on2.l) && r.igual(on2.r) && r.resta(l).igual(fr(1, 10)) && s(l) * s(r) < 0, () => `${lloc}: resposta «${pla}»`);
+          }
+        } else if (fila === FILA.derivada) {
+          const m = /^f'\(x\)=(.*?)(>0)?$/.exec(pla), d = derivadaP(coefs);
+          comprova(m && [-2, -0.5, 0, 1, 3].every(x => quasiIgual(num(m[1], x), polinomiExacte(d)(fr(Math.round(2 * x), 2)).valor(), 1e-12)), () => `${lloc}: «${pla}» no és la derivada`);
+          // «> 0»: un quadrat més un nombre positiu (c·x² + d, amb c, d > 0).
+          if (m && m[2]) comprova(d.length === 3 && d[2].signe() > 0 && d[1].esZero() && d[0].signe() > 0, () => `${lloc}: «${pla}» no és sempre positiva pel motiu que diu`);
+        } else if (fila === FILA.unica) {
+          comprova(pla === '«Téexactamentunaarrel»' && fix.unica, () => `${lloc}: «${pla}»`);
+        } else {
+          const x = fila === FILA.fa ? v.a : v.b;
+          const m = /^(.*?)([<>])0$/.exec(pla), parts = (m ? m[1] : pla).replace(/≈/g, '=≈').split('=');
+          comprova(parts[0] === `${G}(${x})` && parts.length > 1, () => `${lloc}: «${pla}»`);
+          parts.slice(1).forEach((t, j) => {
+            const bo = t.startsWith('≈') ? valorEscrit(t, null, F(fr(x))).bo : pol ? exacte(M.llegeix(t, LECTURA), {variables: {}, funcions: {}}).igual(pol(fr(x))) : quasiIgual(num(t, 0), F(fr(x)), 1e-12);
+            comprova(bo && (!t.startsWith('≈') || j === parts.length - 2), () => `${lloc}: «${t}» no és ${G}(${x}) = ${F(fr(x))}`);
+          });
+          if (m) comprova(s(fr(x)) === (m[2] === '<' ? -1 : 1), () => `${lloc}: «${pla}»: signe`);
+        }
+      } catch (e) {
+        comprova(false, () => `${lloc}: no es pot llegir «${pla || tex}»: ${e.message}`);
+      }
+    });
+
+    // Les frases: cada «F(x) = y … positiu | negatiu», i cada interval d'on es diu que hi ha una arrel.
+    const t = textPlaFrases('§' + pas.text);
+    for (const m of t.matchAll(new RegExp(`${G}\\((-?[\\d,]+)\\)(=|≈)(-?[\\d,]+)(?:, que és |: encara és | és )(positiu|negatiu)`, 'g'))) {
+      const x = llegeixDecimal(m[1]);
+      comprova(s(x) === (m[4] === 'positiu' ? 1 : -1) && valorEscrit((m[2] === '≈' ? '≈' : '') + m[3], pol && pol(x), F(x)).bo, () => `${aqui}: «${m[0]}» no és cert`);
+    }
+    for (const m of t.matchAll(/arrel a l'interval \((-?[\d,]+?)([,;])(-?[\d,]+)\)/g)) {
+      const [l, r] = [m[1], m[3]].map(llegeixDecimal);
+      comprova(s(l) * s(r) < 0 && (m[2] === ',') === (l.esEnter() && r.esEnter()), () => `${aqui}: «${m[0]}»: no hi ha canvi de signe, o el separador no és el que toca`);
+    }
+    const encara = /imatges encara són (positives|negatives)/.exec(t);
+    if (encara) comprova((encara[1] === 'positives') === (s(a) > 0), () => `${aqui}: «${encara[0]}», i f(${v.a}) té el signe ${s(a)}`);
+  });
+
+  // Al final: la conclusió o la resposta destacada, i les taules completes.
+  const final = passos[passos.length - 1], te = fila => Boolean(final.files[fila]);
+  if (!aplica) {
+    comprova(final.classes[FILA.bolzano] === 'final' && !te(FILA.enters) && !te(FILA.decimes) && !te(FILA.resposta), () => `${nom}: amb el mateix signe, el procediment ha d'acabar a la conclusió`);
+  } else {
+    comprova(final.classes[FILA.resposta] === 'final' && te(FILA.enters) === calEnters && te(FILA.decimes) === !on1.arrel, () => `${nom}: hi falta la resposta destacada o una taula`);
+    for (const [fila, l, salt, on] of [[FILA.enters, a, fr(1), on1], [FILA.decimes, on1.l, fr(1, 10), on2]]) if (te(fila)) comprova(comprovaTaula(final.files[fila], l, salt, on, `${nom}, final`), () => `${nom}: la taula final no acaba al canvi de signe`);
+    comprova(te(FILA.unica) === Boolean(fix && fix.unica), () => `${nom}: quantes arrels té`);
+  }
+  comprova(te(FILA.auxiliar) === Boolean(fix && fix.k !== undefined), () => `${nom}: la funció auxiliar`);
   return linies;
 }
 
-seccio('Bolzano i bisecció', () => {
+seccio('Bolzano', () => {
   const B = p => Bolzano.llegeixAdreca(p);
-  const d = (a3, a2, a1, a0, a, b, n) => ({a3, a2, a1, a0, a, b, n});
+  const d = (a3, a2, a1, a0, a, b, fixa = '') => ({a3, a2, a1, a0, a, b, fixa});
   for (const [p, esperat] of [
-    [{}, d(1, 0, 1, -1, 0, 1, 3)], [{f: 'x^2-2', a: '1', b: '2', n: '4'}, d(0, 1, 0, -2, 1, 2, 4)], [{f: 'x^3+3x+2', a: '-2', b: '0'}, d(1, 0, 3, 2, -2, 0, 3)],
+    [{}, d(1, 0, 1, -1, 0, 1)], [{f: 'x^2-2', a: '1', b: '2', n: '4'}, d(0, 1, 0, -2, 1, 2)], [{f: 'x^3+3x+2', a: '-2', b: '0'}, d(1, 0, 3, 2, -2, 0)],
+    [{p: 'unica'}, d(1, 0, 3, 7, -2, 0, 'unica')],
   ]) comprova(iguals(B(p).valors, esperat), () => `Bolzano.llegeixAdreca(${JSON.stringify(p)}) → ${JSON.stringify(B(p))}`);
   for (const [p, patro] of [
-    [{a: '2', b: '1'}, /a < b/], [{n: '0'}, /bisseccions/], [{n: '6'}, /bisseccions/], [{a: '1/2'}, /no és un nombre enter/],
+    [{a: '2', b: '1'}, /a < b/], [{a: '1/2'}, /no és un nombre enter/], [{p: 'res'}, /cap problema «res»/],
     [{f: 'x^2-1', a: '1', b: '2'}, /ja és una arrel/], [{b: '7'}, /entre −5 i 5/], [{f: 'x^4'}, /grau 4/], [{f: '(x'}, /^No entenc l'adreça/],
   ]) comprova(patro.test(B(p).error || ''), () => `Bolzano.llegeixAdreca(${JSON.stringify(p)}) hauria de donar ${patro}: ${JSON.stringify(B(p))}`);
   for (const v of Bolzano.exemples) comprova(Bolzano.valida(v) === null, () => `l'exemple ${JSON.stringify(v)} no és vàlid`);
+  comprova(iguals(Object.keys(MODELS_BOLZANO), Object.keys(Bolzano.ALTRES)) && Bolzano.exemples.filter(v => v.fixa).length === Object.keys(MODELS_BOLZANO).length, 'hi ha problemes fixos sense model o que no són a la llista');
+  // L'enunciat dels problemes fixos parla del model: la funció i l'interval.
+  for (const v of Bolzano.exemples.filter(w => w.fixa)) {
+    const m = MODELS_BOLZANO[v.fixa], t = textPlaFrases('§' + Bolzano.enunciat(v)), f = /f\(x\)=([^,. ]*[^,. ])/.exec(t.replace('f(x)=5', ''))[1];
+    const h = m.f || (m.coefs ? x => polinomiExacte(m.coefs.map(c => fr(c)))(fr(x)).valor() : m.F);
+    comprova([1, 2, 3].every(x => quasiIgual(M.avalua(M.llegeix(f), {variables: {x}}), h(x), 1e-12)) && t.includes(`[${m.a},${m.b}]`) && (m.k === undefined || t.includes(`f(x)=${m.k}`)), () => `${v.fixa}: l'enunciat «${t}»`);
+    // «Exactament una arrel»: la derivada no s'anul·la (discriminant negatiu) i és positiva.
+    if (m.unica) comprova(m.coefs[2] ** 2 * 4 - 12 * m.coefs[3] * m.coefs[1] < 0 && m.coefs[3] > 0, () => `${v.fixa}: pot tenir més d'una arrel`);
+  }
   // L'arrodoniment: exacte fins a 4 decimals; si no, amb ≈ i prou decimals perquè no surti 0.
   for (const [x, tex, aprox] of [[fr(-3, 8), '-0{,}375', false], [fr(121, 64), '1{,}891', true], [fr(1, 4096), '0{,}0002', true], [fr(-5), '-5', false], [fr(1, 3), '0{,}333', true]]) {
     const r = Bolzano.decimal(x);
@@ -1848,20 +1960,21 @@ seccio('Bolzano i bisecció', () => {
   const casos = Bolzano.exemples.slice();
   const atzar = aleatori(2029);
   const enter = (min, max) => min + Math.floor(atzar() * (max - min + 1));
-  for (let i = 0; i < 3000; i++) casos.push(d(enter(-3, 3), enter(-5, 5), enter(-9, 9), enter(-9, 9), enter(-5, 4), 0, enter(1, 5)));
-  for (const c of casos) if (!c.b) c.b = enter(c.a + 1, 5);
+  for (let i = 0; i < 3000; i++) casos.push(d(enter(-3, 3), enter(-5, 5), enter(-9, 9), enter(-9, 9), enter(-5, 4), 0));
+  for (const c of casos.slice(Bolzano.exemples.length)) c.b = enter(c.a + 1, 5);
+  casos.push(...dadesAtzar(Bolzano, 'Bolzano', 300));
   let valids = 0, linies = 0, passos = 0, exactes = 0, sense = 0;
   for (const v of casos) {
     if (Bolzano.valida(v)) continue;
     valids++;
-    const nom = `f = ${Dd.textFuncio(v)}, [${v.a}, ${v.b}], n = ${v.n}`;
+    const nom = v.fixa || `f = ${Dd.textFuncio(v)}, [${v.a}, ${v.b}]`;
     comprova(iguals(B(Bolzano.escriuAdreca(v)).valors, v), () => `${nom}: anada i tornada de l'adreça`);
     const llista = Bolzano.passos(v);
     comprovaGuio(llista, Bolzano.files, nom);
     linies += comprovaBolzano(llista, v, nom);
     passos += llista.length;
-    if (llista[llista.length - 1].text.includes('arrel exacta')) exactes++;
-    if (llista[llista.length - 1].files[Bolzano.FILA.taula] === '') sense++;
+    if (/arrel exacta/.test(llista.map(p => p.text).join())) exactes++;
+    if (!llista[llista.length - 1].files[Bolzano.FILA.resposta]) sense++;
   }
   comprova(exactes > 0 && sense > 0, 'la mostra no té casos d\'arrel exacta o de mateix signe');
   return `${valids} casos vàlids, ${passos} passos, ${linies} línies comprovades (${exactes} amb arrel exacta, ${sense} sense Bolzano)`;
@@ -1941,11 +2054,12 @@ const liniesDArray = tex => {
  * verticals), el signe de Q a cada costat d'una arrel (per la seva multiplicitat), els graus
  * (horitzontal) i la divisió P = Q·S + R (obliqua, si S és de grau 1).
  */
-function comprovaAsimptotes(passos, v, nom) {
+function comprovaAsimptotes(passos, v, nom, ccss) {
   const FILA = Asimptotes.FILA;
   const P = retallaP([v.p0, v.p1, v.p2, v.p3].map(c => fr(c))), Q = retallaP([v.q0, v.q1, v.q2].map(c => fr(c)));
   const val = p => x => p.reduceRight((s, c) => s.producte(x).suma(c), fr(0));
   const f = x => val(P)(x).quocient(val(Q)(x));
+  const f_ = x => [P, Q].map(p => p.reduceRight((s, c) => s * x + c.valor(), 0)).reduce((a, b) => a / b);
   const arrelsQ = arrelsDe(Q);
   // Signe de Q just a la dreta (s = 1) o a l'esquerra (s = −1) d'una arrel a: la primera derivada que no s'anul·la.
   const signeCostat = (a, s) => {
@@ -1975,12 +2089,11 @@ function comprovaAsimptotes(passos, v, nom) {
         const [esq, dre] = textPla(tex).split('=').map(costat);
         const punts = [-7, -3, -1, 1, 3, 5, 9, 11, -9, 13].map(k => fr(k, 4)).filter(x => !val(Q)(x).esZero());
         comprova(punts.every(x => esq({variables: {x}, funcions: {f}}).igual(dre({variables: {x}, funcions: {f}}))), () => `${on}: «${textPla(tex)}» no és certa`);
-      } else if (fila === FILA.calcul) {
+      } else if (fila === FILA.equacio) {
         comprova(solucionsDeFila(textPla(tex)) === conjunt(arrelsQ), () => `${on}: «${textPla(tex)}» no té per solucions les arrels de Q`);
-      } else if (fila === FILA.domini && !tex.includes('{k=Vt}')) {
-        // Mentre es resol Q(x) = 0, la fila del domini fa de fila de treball (sota l'equació, que es queda a la fila de
-        // càlcul): les mateixes solucions; en lila, totes.
-        comprova(Boolean(pas.files[FILA.calcul]), () => `${on}: la fila de treball no té l'equació a sobre`);
+      } else if (fila === FILA.treball) {
+        // La fila de treball de Q(x) = 0, sota l'equació: les mateixes solucions; en lila, totes.
+        comprova(Boolean(pas.files[FILA.equacio]), () => `${on}: la fila de treball no té l'equació a sobre`);
         comprova(solucionsDeFila(textPla(tex)) === conjunt(arrelsQ), () => `${on}: «${textPla(tex)}» no té per solucions les arrels de Q`);
         const grupsT = grupsAmbClau(tex);
         const valor = t => exacte(M.llegeix(t, {variables: []}), {variables: {}, funcions: {}});
@@ -2001,6 +2114,7 @@ function comprovaAsimptotes(passos, v, nom) {
           comprova(!k.esZero() && (m[3] === '-' ? -1 : 1) === k.signe() * signeCostat(a, s), () => `${on}: «${l}» és fals`);
         }
       } else if (fila === FILA.infinit || fila === FILA.obliqua) {
+        comprova(!ccss || fila === FILA.infinit, () => `${on}: a CCSS no es busca l'asímptota obliqua`);
         for (const l of liniesDArray(tex)) {
           const [esq, dre] = l.split('=');
           let m;
@@ -2017,9 +2131,13 @@ function comprovaAsimptotes(passos, v, nom) {
             throw new Error(`línia «${l}» no prevista`);
           }
         }
-      } else if (fila === FILA.resum) {
+      } else if ([FILA.verticals, FILA.horitzontal, FILA.conclusioObliqua].includes(fila)) {
+        // Una conclusió per a cada tipus, a sota del seu càlcul i destacada.
         const valor = t => exacte(M.llegeix(t, {variables: []}), {variables: {}, funcions: {}});
+        const lletra = {[FILA.verticals]: 'V', [FILA.horitzontal]: 'H', [FILA.conclusioObliqua]: 'O'}[fila];
+        comprova(pas.classes[fila] === 'final' && !(ccss && lletra === 'O'), () => `${on}: la conclusió no està destacada, o no hi ha de ser`);
         for (const l of liniesDArray(tex)) {
+          comprova(tipusResum(l) === lletra, () => `${on}: «${l}» no va en aquesta fila`);
           let m;
           if ((m = /^«Asímptotaverticald'equació»x=(.+)$/.exec(l))) comprova(arrelsQ.some(r => r.igual(valor(m[1]))), () => `${on}: «${l}» no és una asímptota vertical`);
           else if (l === RESUM_SENSE.V) comprova(!arrelsQ.length, () => `${on}: diu que no hi ha asímptotes verticals`);
@@ -2031,21 +2149,27 @@ function comprovaAsimptotes(passos, v, nom) {
           } else if (l === RESUM_SENSE.O) comprova(!AO, () => `${on}: sí que hi ha asímptota obliqua`);
           else throw new Error(`línia «${l}» no prevista`);
         }
+      } else if (fila === FILA.esbos) {
+        // El dibuix: les asímptotes del model (l'obliqua, no a CCSS) amb el seu rètol, i la corba, que és la gràfica de f.
+        const e = llegeixEsbos(tex), nf = x => f_(x), prop = (a, b) => Math.abs(a - b) <= 0.02 + 1.5 * Math.max(e.dx, e.dy);
+        const model = arrelsQ.map(a => ({v: a.valor()})).concat(AH ? {h: AH.valor()} : [], AO && !ccss ? {m: AO.m.valor(), n: AO.n.valor()} : []);
+        comprova(e.asimptotes.length === model.length && model.every(a => e.asimptotes.some(b => (a.v !== undefined ? b.v !== undefined && prop(a.v, b.v) : a.h !== undefined ? b.h !== undefined && prop(a.h, b.h) : b.m !== undefined && Math.abs(a.m - b.m) < 0.05 && prop(a.n, b.n)))),
+          () => `${on}: les asímptotes dibuixades, ${JSON.stringify(e.asimptotes)}, no són ${JSON.stringify(model)}`);
+        comprova(e.retols.filter(t => /^Equació: [xy] = /.test(t)).length === model.length, () => `${on}: rètols ${e.retols}`);
+        if (i === passos.length - 1) comprova(!fallaCorba(e, nf, {ymin: e.y(284), ymax: e.y(16)}), () => `${on}: ${fallaCorba(e, nf, {ymin: e.y(284), ymax: e.y(16)})}`);
       }
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`);
     }
   }));
-  // Al final: el resum, complet i destacat; i, si el límit a l'infinit és infinit, la fila destacada.
+  // Al final: les conclusions, completes i destacades, i l'esbós.
   const final = passos[passos.length - 1];
-  const resum = liniesDArray(final.files[FILA.resum]);
-  comprova(final.classes[FILA.resum] === 'final', () => `${nom}: el resum no està destacat`);
-  comprova(resum.filter(l => tipusResum(l) === 'V').length === Math.max(1, arrelsQ.length) && resum.some(l => tipusResum(l) === 'H') && resum.some(l => tipusResum(l) === 'O'),
-    () => `${nom}: al resum hi falten asímptotes: ${resum}`);
-  comprova((final.classes[FILA.infinit] === 'destacat') === !AH, () => `${nom}: la fila dels límits a l'infinit s'ha de destacar si i només si són infinits`);
+  comprova(liniesDArray(final.files[FILA.verticals]).length === Math.max(1, arrelsQ.length) && final.files[FILA.horitzontal] && Boolean(final.files[FILA.conclusioObliqua]) === !ccss && final.files[FILA.esbos],
+    () => `${nom}: hi falten conclusions o l'esbós`);
+  comprova(!ccss || !passos.some(q => /obliq/i.test(q.files.join('') + q.text)), () => `${nom}: a CCSS no es parla d'asímptotes obliqües`);
   comprova(liniesDArray(final.files[FILA.laterals] || '\\begin{array}{l}\\end{array}').length === 2 * arrelsQ.length || (!arrelsQ.length && !final.files[FILA.laterals]),
     () => `${nom}: falten límits laterals`);
-  if (arrelsQ.length) comprova(passos.some(q => [FILA.calcul, FILA.domini].some(f => (q.files[f] || '').includes('marca=solucio'))), () => `${nom}: les arrels de Q no surten en lila`);
+  if (arrelsQ.length) comprova(passos.some(q => [FILA.equacio, FILA.treball].some(k => (q.files[k] || '').includes('marca=solucio'))), () => `${nom}: les arrels de Q no surten en lila`);
   return linies;
 }
 
@@ -2071,16 +2195,27 @@ seccio('asímptotes', () => {
     valids++;
     const nom = `f = ${Asimptotes.escriuAdreca(v).f}`;
     comprova(iguals(A(Asimptotes.escriuAdreca(v)).valors, v), () => `${nom}: anada i tornada de l'adreça`);
-    let llista;
-    try { llista = Asimptotes.passos(v); } catch (e) { comprova(false, () => `${nom}: passos() llança ${e.stack}`); continue; }
-    comprovaGuio(llista, Asimptotes.files, nom);
-    linies += comprovaAsimptotes(llista, v, nom);
-    passos += llista.length;
-    const res = liniesDArray(llista[llista.length - 1].files[Asimptotes.FILA.resum]).join();
-    tipus.add((res.includes("«Asímptotahoritzontal") ? 'H' : '') + (res.includes("«Asímptotaobliqua") ? 'O' : '') + (res.includes(RESUM_SENSE.V) ? '' : 'V'));
+    for (const [web, P] of [['', Asimptotes], [' (CCSS)', Object.assign({}, Asimptotes, Asimptotes.web.ccss)]]) {
+      if (web && valids % 4 !== 1) continue;                      // la variant de CCSS, a la quarta part dels casos
+      let llista;
+      try { llista = P.passos(v); } catch (e) { comprova(false, () => `${nom}${web}: passos() llança ${e.stack}`); continue; }
+      comprovaGuio(llista, P.files, nom + web);
+      comprovaCreix(llista, nom + web);
+      linies += comprovaAsimptotes(llista, v, nom + web, Boolean(web));
+      passos += llista.length;
+      if (web) continue;
+      const res = ['verticals', 'horitzontal', 'conclusioObliqua'].flatMap(q => liniesDArray(llista[llista.length - 1].files[Asimptotes.FILA[q]])).join();
+      tipus.add((res.includes("«Asímptotahoritzontal") ? 'H' : '') + (res.includes("«Asímptotaobliqua") ? 'O' : '') + (res.includes(RESUM_SENSE.V) ? '' : 'V'));
+    }
+  }
+  // Els exemples de CCSS i «Un altre exemple»: vàlids i sense asímptota obliqua.
+  const ccss = Asimptotes.web.ccss, sort = {enter, tria: l => l[enter(0, l.length - 1)]};
+  for (const v of [...ccss.exemples, ccss.perDefecte, ...Array.from({length: 300}, () => ccss.atzar(sort))]) {
+    if (Asimptotes.valida(v)) { comprova(!ccss.exemples.includes(v), () => `l'exemple de CCSS ${JSON.stringify(v)} no és vàlid`); continue; }
+    comprova(ccss.passos(v).pop().files[Asimptotes.FILA.horitzontal].includes('Asímptota horitzontal'), () => `CCSS: ${JSON.stringify(v)} no té asímptota horitzontal`);
   }
   comprova(['HV', 'OV', 'V', 'H', 'O'].every(t => tipus.has(t)), () => `la mostra no té tots els tipus de casos: ${[...tipus]}`);
-  return `${valids} casos vàlids, ${passos} passos, ${linies} línies comprovades (tipus: ${[...tipus].sort().join(' ')})`;
+  return `${valids} casos vàlids (des de les dues webs), ${passos} passos, ${linies} línies comprovades (tipus: ${[...tipus].sort().join(' ')})`;
 });
 
 
@@ -2158,7 +2293,7 @@ function comprovaProbabilitatTotal(passos, problema, model, nom) {
         comprovaArbrePT(tex, model, model.camins, on);
         return;
       }
-      const linies_ = fila === FILA.dades ? liniesDArray(tex) : [textPla(tex)];
+      const linies_ = fila === FILA.total ? [textPla(tex)] : liniesDArray(tex);
       for (const l of linies_) {
         const parts = l.split('=');
         const esq = probabilitatPT(model, parts[0]);
@@ -2169,7 +2304,7 @@ function comprovaProbabilitatTotal(passos, problema, model, nom) {
           const v = termes ? termes.map(valorPT).reduce((s, w) => s.suma(w)) : valorPT(t.replace(/^1-/, '1-'));
           return v.igual(valor);
         }), () => `${on}: «${l}» és fals`);
-        if (pregunta) comprova(fila !== FILA.dades && total.igual(valor), () => `${on}: «${l}»`);
+        comprova(pregunta === (fila === FILA.total) && (fila !== FILA.contraris || parts[1].startsWith('1-')), () => `${on}: «${l}» no va en aquesta fila`);
       }
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 100)}»: ${e.message}`);
@@ -2180,8 +2315,11 @@ function comprovaProbabilitatTotal(passos, problema, model, nom) {
   const pla = textPla(final.files[FILA.arbre]);
   comprova(!pla.includes('→⟨⟩'), () => `${nom}: a l'arbre final hi falten probabilitats`);
   comprova((pla.match(/\*/g) || []).length === model.camins.length, () => `${nom}: l'arbre final no té un producte per camí`);
-  comprova(final.classes[FILA.resposta] === 'final' && valorPT(textPla(final.files[FILA.resposta]).split('=')[1]).igual(total), () => `${nom}: la resposta final`);
+  comprova(final.classes[FILA.total] === 'final' && textPla(final.files[FILA.total]).split('=').length >= 3 && valorPT(textPla(final.files[FILA.total]).split('=')[2]).igual(total), () => `${nom}: la resposta final`);
   comprova(liniesDArray(final.files[FILA.dades]).length === model.dades, () => `${nom}: la llista de dades no té ${model.dades} línies`);
+  // Els contraris: una línia per a cada branca que no diu l'enunciat ni es dedueix; el càlcul es queda escrit.
+  const quantsContraris = [problema.arbre].concat(Object.values(problema.fills)).flat().filter(x => x.resta).length;
+  comprova(liniesDArray(final.files[FILA.contraris]).length === quantsContraris, () => `${nom}: hi ha d'haver ${quantsContraris} contraris`);
   const marques = [...final.files[FILA.enunciat].matchAll(/\{\{[^|]*\|([^|]*)\|/g)].map(m => m[1]);
   comprova(marques.length && marques.every(m => m === 'condicio'), () => `${nom}: hi ha frases sense marcar`);
   return linies;
@@ -2194,7 +2332,7 @@ function comprovaProbabilitatTotal(passos, problema, model, nom) {
 function comprovaColorsCamins(llista, FILA, camins, nom) {
   llista.forEach((pas, n) => {
     const on = `${nom}, pas ${n + 1}`;
-    for (const [, i, c] of (pas.files[FILA.calcul] || '').matchAll(/\\htmlData\{k=S(\d+),marca=(cami\d)\}/g)) {
+    for (const [, i, c] of (pas.files[FILA.total] || '').matchAll(/\\htmlData\{k=S(\d+),marca=(cami\d)\}/g)) {
       comprova(c === `cami${Number(i) % 3}`, () => `${on}: el terme ${i} de la suma té el color ${c}`);
     }
     for (const [, a, b, c] of (pas.files[FILA.arbre] || '').matchAll(/\\htmlData\{k=P[pr](\d)(\d),marca=(cami\d)\}/g)) {
@@ -2212,6 +2350,7 @@ seccio('arbre i probabilitat total', () => {
     if (!model) continue;
     const llista = ProbabilitatTotal.passos({p: problema.id});
     comprovaGuio(llista, ProbabilitatTotal.files, problema.id);
+    comprovaCreix(llista, problema.id, [ProbabilitatTotal.FILA.arbre]);
     linies += comprovaProbabilitatTotal(llista, problema, model, problema.id);
     comprovaColorsCamins(llista, ProbabilitatTotal.FILA, problema.objectiu, problema.id);
     passos += llista.length;
@@ -2269,6 +2408,7 @@ function formulaBayes(pla) {
   return [pla, m[1], dins.slice(1, fiN), dins.slice(fiN + 3, -1), r && r[1], r && r[2]];
 }
 
+
 /** Veritat d'un guió de Bayes. */
 function comprovaBayes(passos, problema, model, by, nom) {
   const FILA = Bayes.FILA;
@@ -2280,7 +2420,7 @@ function comprovaBayes(passos, problema, model, by, nom) {
   const pregunta = `P(${by.A}∣${by.B})`;
   let linies = 0;
   passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
-    if (!tex || fila === FILA.enunciat || fila === FILA.llegenda) return;
+    if (!tex || [FILA.enunciat, FILA.llegenda, FILA.demanat].includes(fila)) return;
     const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
     linies++;
     try {
@@ -2288,30 +2428,24 @@ function comprovaBayes(passos, problema, model, by, nom) {
       const pla = textPla(tex);
       if (fila === FILA.formula) {
         const m = formulaBayes(pla);
-        comprova(m && `P(${m[1]})` === pregunta, () => `${on}: «${pla}» no és ${pregunta}`);
-        if (m && m[2] !== undefined) {
-          const numOk = m[2] === `P(${by.A}∩${by.B})` || valorPT(m[2]).igual(num);
-          const denOk = m[3] === `P(${by.B})` || valorPT(m[3]).igual(den);
-          comprova(numOk && denOk, () => `${on}: «${pla}»: el numerador o el denominador no són els de Bayes`);
-          if (m[4]) {
-            const final = m[5].split('=');             // «1/2 = 0,5» en format fracció
-            comprova(final.every((t, k) => resultatCert(k === 0 ? m[4] : '=', t, resultat)), () => `${on}: «${pla}»: el resultat val ${resultat.valor()}`);
-          }
-        }
-      } else if (fila === FILA.calcul) {
+        comprova(m && `P(${m[1]})` === pregunta && m[2] === `P(${by.A}∩${by.B})` && m[3] === `P(${by.B})` && !m[4], () => `${on}: «${pla}» no és la definició de ${pregunta}`);
+      } else if (fila === FILA.total) {
         const parts = pla.split('=');
         comprova(parts.length === 3 && parts[0] === (by.camins ? `P(${by.B})` : parts[0]) && valorPT(parts[2]).igual(den)
           && parts[1].split('+').map(valorPT).reduce((s, v) => s.suma(v)).igual(den), () => `${on}: «${pla}» no és ${den.valor()}`);
       } else if (fila === FILA.resposta) {
-        const m = /^P\(([^)]*)\)(=|≈)(.*)$/.exec(pla);
-        comprova(m && `P(${m[1]})` === pregunta && m[3].split('=').every((t, k) => resultatCert(k === 0 ? m[2] : '=', t, resultat)), () => `${on}: resposta «${pla}»`);
+        const m = formulaBayes(pla);
+        comprova(m && `P(${m[1]})` === pregunta && valorPT(m[2]).igual(num) && valorPT(m[3]).igual(den), () => `${on}: «${pla}»: el numerador o el denominador no són els de Bayes`);
+        // «1/2 = 0,5» en format fracció
+        if (m[4]) comprova(m[5].split('=').every((t, k) => resultatCert(k === 0 ? m[4] : '=', t, resultat)), () => `${on}: «${pla}»: el resultat val ${resultat.valor()}`);
       }
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 100)}»: ${e.message}`);
     }
   }));
   const final = passos[passos.length - 1];
-  comprova(final.classes[FILA.resposta] === 'final', () => `${nom}: la resposta no està destacada`);
+  comprova(final.classes[FILA.resposta] === 'final' && formulaBayes(textPla(final.files[FILA.resposta]))[4], () => `${nom}: la resposta no està destacada`);
+  comprova(textPlaFrases(final.files[FILA.demanat]).startsWith(`Et demanen ${pregunta}: la probabilitat que `), () => `${nom}: què demanen: ${textPlaFrases(final.files[FILA.demanat])}`);
   comprova((textPla(final.files[FILA.arbre]).match(/\*/g) || []).length === camins.length, () => `${nom}: l'arbre final no té un producte per camí`);
   const marques = [...final.files[FILA.enunciat].matchAll(/\{\{([^|]*)\|([^|]*)\|/g)];
   comprova(marques.every(([, k, m]) => (k === 'Eq1' ? m === 'objectiu' : m === 'condicio')), () => `${nom}: les marques de l'enunciat`);
@@ -2326,11 +2460,12 @@ seccio('Bayes', () => {
     if (!model || !by) continue;
     const llista = Bayes.passos({p: problema.id});
     comprovaGuio(llista, Bayes.files, problema.id);
+    comprovaCreix(llista, problema.id, [Bayes.FILA.arbre]);
     linies += comprovaBayes(llista, problema, model, by, problema.id);
     comprovaColorsCamins(llista, Bayes.FILA, problema.bayes.objectiu || problema.objectiu, problema.id);
     // Quan s'escriu P(A | B), la llegenda ja diu què vol dir cada lletra.
-    const primeraFormula = llista.findIndex(pas => pas.files[Bayes.FILA.formula]);
-    comprova(primeraFormula > 0 && Boolean(llista[primeraFormula].files[Bayes.FILA.llegenda]), () => `${problema.id}: P(A | B) surt abans que la llegenda`);
+    const primeraFormula = llista.findIndex(pas => pas.files[Bayes.FILA.demanat]);
+    comprova(primeraFormula > 0 && Boolean(llista[primeraFormula - 1].files[Bayes.FILA.llegenda]), () => `${problema.id}: P(A | B) surt abans que la llegenda`);
     passos += llista.length;
   }
   // L'arrodoniment: «≈» exigeix que el valor no sigui exacte i que la diferència sigui com a màxim mitja unitat de l'última xifra.
@@ -2487,6 +2622,14 @@ function comprovaBinomial(passos, v, nom) {
   comprova(termes.length === Math.min(nS, nC) && iguals(calculats, perContrari ? S.map(x => 1 - x) : S), () => `${nom}: no calcula els casos del camí més curt`);
   comprova(!perContrari || textPla(final.files[FILA.pregunta]).startsWith(`${P}=1-`), () => `${nom}: el contrari no surt a la pregunta`);
   comprova(final.classes[FILA.resposta] === 'final', () => `${nom}: la resposta no està destacada`);
+  // Els casos són incompatibles, no independents: per això se sumen (David, 27/12/2026).
+  const queVolDir = passos.find(pas => / vol dir /.test(pas.text));
+  if (!perContrari && v.r !== 0 && nS > 1) {
+    const QUANTS_B = ['', 'un', 'dos', 'tres', 'quatre', 'cinc', 'sis'];
+    const ks = queVolDir ? [...queVolDir.text.split('Són')[0].matchAll(/\$k = (\d+)(?:, \\ldots, (\d+))?\$/g)].flatMap(m => (m[2] ? Array.from({length: m[2] - m[1] + 1}, (_, j) => Number(m[1]) + j) : [Number(m[1])])) : [];
+    comprova(queVolDir && queVolDir.text.includes(`Són ${QUANTS_B[nS]} casos incompatibles`) && iguals(Array.from({length: v.n + 1}, (_, j) => (ks.includes(j) ? 1 : 0)), S),
+      () => `${nom}: la frase dels casos: ${queVolDir && queVolDir.text}`);
+  }
   comprova(passos.some(pas => pas.files[FILA.dades].includes('\\sim')) && passos.some(pas => /\\binom\{n\}/.test(pas.files[FILA.formula])), () => `${nom}: falten la distribució o la fórmula`);
   // El text de la resposta: el mateix valor, i el percentatge (si n'hi ha), exacte o ben arrodonit.
   const text = final.text;
@@ -3045,7 +3188,7 @@ const cossosVmatrix = tex => [...tex.matchAll(/\\begin\{vmatrix\}(.*?)\\end\{vma
  */
 function comprovaCadenaGauss(tex, S, on) {
   const liniesG = /^\\begin\{array\}\{l\}(.*)\\end\{array\}$/.exec(tex.trim());
-  const ls = liniesG ? liniesG[1].split(/\\\\\[\d+pt\]/) : [tex];
+  const ls = liniesG ? liniesG[1].split(/\\\\\[[\d.]+em\]/) : [tex];
   const mats = [], ets = [];
   for (const l of ls) {
     const m = /\\begin\{array\}\{(r+\|?r*)\}(.*?)\\end\{array\}/.exec(l);
@@ -3094,13 +3237,40 @@ function comprovaCadenaGauss(tex, S, on) {
 }
 
 /**
+ * La fila on es resol cap amunt (sistema-sci, esglaonar): una cadena «a ⇒ b ⇒ v = …» per a cada incògnita, potser en més d'una línia. Cada
+ * peça ha de ser certa per a la solució (certa(pla)) i dir alguna cosa (no «0 = 0»); l'última de cada cadena és un valor requadrat, el del
+ * model (valorDe(j, pla)). Torna les incògnites requadrades, en ordre.
+ */
+function comprovaCadenes(tex, certa, valorDe, on) {
+  const cos = tex.startsWith('\\begin{array}{l}') ? tex.replace(/^\\begin\{array\}\{l\} /, '').replace(/ \\end\{array\}$/, '').split(/ \\\\(?:\[[^\]]*\])? /) : [tex];
+  const caixes = [];
+  let oberta = false;                                            // la cadena encara no té el valor
+  cos.forEach(l => {
+    const peces = l.split('\\Rightarrow'), segueix = !textPla(peces[0]);
+    comprova(segueix === oberta || (!segueix && !oberta), () => `${on}: una cadena acaba sense valor requadrat, o continua després: «${l.slice(0, 90)}»`);
+    oberta = true;
+    peces.slice(segueix ? 1 : 0).forEach(p => {
+      comprova(oberta, () => `${on}: després d'un valor requadrat, la línia continua`);
+      const pla = textPla(p);
+      comprova(/[xyz]/.test(pla) && pla.split('=').length === 2 && certa(pla), () => `${on}: «${pla}» no és certa per a la solució`);
+      if (!p.includes('\\boxed')) return;
+      const j = 'xyz'.indexOf(pla[0]);
+      comprova(pla[1] === '=' && valorDe(j, pla.slice(2)), () => `${on}: «${pla}» no és el valor del model`);
+      caixes.push(pla[0]);
+      oberta = false;
+    });
+  });
+  return {caixes, oberta};
+}
+
+/**
  * Veritat d'un guió de «Resol el sistema» (compatible indeterminat) per Gauss. Model: el sistema
  * de les dades; la incògnita lliure és la columna sense pivot de la forma esglaonada reduïda
- * (calculada aquí, sense Matrius); per a cada λ, les altres dues incògnites. Files: el sistema (les
+ * (calculada aquí, sense Matrius); per a cada t, les altres dues incògnites. Files: el sistema (les
  * equacions de les dades); la cadena de Gauss (comprovaCadenaGauss: algorisme, enters, acaba
  * esglaonada amb l'última fila de zeros); el sistema esglaonat (files de la darrera matriu; «0 = 0»
- * només marcat); els càlculs (cada línia és una equació certa per a la solució del model, per a
- * tot λ); els valors (cada «v = …» val el del model); les solucions; la recta, P + λ·v.
+ * només marcat); els càlculs (comprovaCadenes: cada peça és certa per a tot t, i els valors requadrats
+ * són els del model); les solucions; la recta, P + t·v. No s'esborra res (comprovaCreix).
  */
 function comprovaSCI(passos, v, nom) {
   const FILA = SistemaSCI.FILA;
@@ -3124,7 +3294,6 @@ function comprovaSCI(passos, v, nom) {
   comprova(PUNTS_LAMBDA.every(t => satisfa(model(t))), () => `${nom}: el model no és una solució`);
   const valsDe = t => { const s_ = model(t); return {x: s_[0], y: s_[1], z: s_[2], t}; };
   const eqCerta = pla => { const [e, d] = pla.split('='); return PUNTS_LAMBDA.every(t => valorXYZ(`(${e})-(${d})`, valsDe(t)).esZero()); };
-  const liniesDe = tex => (tex.startsWith('\\begin{array}{l}') ? liniesDArray(tex) : [textPla(tex)]);
   const afi = text => { const [e, d] = text.split('='); const f0 = vals => valorXYZ(`(${e})-(${d})`, Object.assign({t: fr(0)}, vals));
     const c0 = f0({x: fr(0), y: fr(0), z: fr(0)});
     return [f0({x: fr(1), y: fr(0), z: fr(0)}).resta(c0), f0({x: fr(0), y: fr(1), z: fr(0)}).resta(c0), f0({x: fr(0), y: fr(0), z: fr(1)}).resta(c0), c0.oposada()]; };
@@ -3150,20 +3319,15 @@ function comprovaSCI(passos, v, nom) {
           comprova(Bfinal && afi(pla).every((x, k) => x.igual(Bfinal[q][k])), () => `${on}: l'equació «${pla}» no és la fila ${q + 1} de la matriu esglaonada`);
         });
       } else if (fila === FILA.calcul) {
-        for (const l of liniesDe(tex)) comprova(eqCerta(l), () => `${on}: «${l}» no és certa per a les solucions`);
-      } else if (fila === FILA.valors) {
-        comprova((tex.match(/\\boxed\{/g) || []).length === liniesDe(tex).length, () => `${on}: els valors trobats han d'anar requadrats`);
-        for (const l of liniesDe(tex)) {
-          const m = /^([xyz])=(.+)$/.exec(l);
-          const j = m ? 'xyz'.indexOf(m[1]) : -1;
-          comprova(m && PUNTS_LAMBDA.every(t => valorXYZ(m[2], valsDe(t)).igual(model(t)[j])) && (j !== lliure || m[2] === 'λ'), () => `${on}: «${l}» no és el valor del model`);
-        }
+        const {caixes, oberta} = comprovaCadenes(tex, eqCerta, (j, t) => (j === lliure ? t === 't' : true) && PUNTS_LAMBDA.every(q => valorXYZ(t, valsDe(q)).igual(model(q)[j])), on);
+        comprova(caixes[0] === 'xyz'[lliure], () => `${on}: la primera és la incògnita lliure`);
+        if (pas.files[FILA.solucio]) comprova(!oberta && caixes.slice().sort().join('') === 'xyz', () => `${on}: hi falta algun valor requadrat (${caixes})`);
       } else if (fila === FILA.solucio) {
-        const m = /^\(x,y,z\)=\((.*)\),λ∈ℝ$/.exec(textPla(tex));
+        const m = /^\(x,y,z\)=\((.*)\),t∈ℝ$/.exec(textPla(tex));
         const comps = m ? partsPerComes(m[1]) : [];
         comprova(comps.length === 3 && PUNTS_LAMBDA.every(t => comps.every((c, j) => valorXYZ(c, valsDe(t)).igual(model(t)[j]))), () => `${on}: «${textPla(tex)}» no és el conjunt de solucions`);
       } else if (fila === FILA.recta) {
-        const m = /^\(x,y,z\)=\((.*)\)\+λ\((.*)\)$/.exec(textPla(tex));
+        const m = /^\(x,y,z\)=\((.*)\)\+t\((.*)\)$/.exec(textPla(tex));
         const [pp, vv] = m ? [partsPerComes(m[1]), partsPerComes(m[2])] : [[], []];
         comprova(pp.length === 3 && vv.length === 3 && PUNTS_LAMBDA.every(t => [0, 1, 2].every(j => valorXYZ(pp[j], valsDe(t)).suma(valorXYZ(vv[j], valsDe(t)).producte(t)).igual(model(t)[j]))),
           () => `${on}: «${textPla(tex)}» no és la recta de les solucions`);
@@ -3218,14 +3382,15 @@ seccio('sistema compatible indeterminat', () => {
       continue;
     }
     comprovaGuio(llista, SistemaSCI.files, nom);
+    comprovaCreix(llista, nom);
     linies += comprovaSCI(llista, v, nom);
     passos += llista.length;
     const sol = textPla(llista[llista.length - 1].files[SistemaSCI.FILA.solucio]);
-    const k = sol.includes('(λ,') ? 'x' : sol.includes(',λ)') ? 'z' : 'y';
+    const k = sol.includes('(t,') ? 'x' : sol.includes(',t)') ? 'z' : 'y';
     lliures[k] = (lliures[k] || 0) + 1;
   }
   comprova(['x', 'y', 'z'].every(k => lliures[k] > 0), () => `falten casos amb cada incògnita lliure: ${JSON.stringify(lliures)}`);
-  return `${valids} sistemes vàlids, ${passos} passos, ${linies} línies comprovades (λ = ${Object.entries(lliures).map(([k, n]) => `${k}: ${n}`).join(', ')})`;
+  return `${valids} sistemes vàlids, ${passos} passos, ${linies} línies comprovades (t = ${Object.entries(lliures).map(([k, n]) => `${k}: ${n}`).join(', ')})`;
 });
 
 
@@ -3234,11 +3399,11 @@ seccio('sistema compatible indeterminat', () => {
 /**
  * Veritat d'un guió de discussió. El determinant i |A| = 0 es comproven com a la pàgina del
  * determinant (comprovaDeterminant, amb les files i el prefix d'aquí). Model: S llegit de les
- * dades; per a cada valor, els rangs de A i A* per Gauss. Files: el sistema (cada equació, a
- * diversos valors del paràmetre); A*; el cas |A| ≠ 0 (exactament fora de les arrels de |A|);
- * cada cas |A| = 0 (A* amb el valor; els menors, trossos de A* amb el valor que diuen; els
- * rangs, certs; les marques); la taula (els rangs i el tipus de cada fila, certs, i hi són tots
- * els casos).
+ * dades; per a cada valor, els rangs de A i A′ per Gauss. Files: el sistema (cada equació, a
+ * diversos valors del paràmetre); A′; el resum de |A| = 0; el cas |A| ≠ 0 (exactament fora de les
+ * arrels de |A|); cada cas |A| = 0, a la seva fila (A′ amb el valor; els menors, trossos de A′ amb
+ * el valor que diuen; els rangs, certs; les marques; la conclusió); la taula (els rangs i el tipus
+ * de cada fila, certs, i hi són tots els casos). No s'esborra res (comprovaCreix).
  */
 function comprovaDiscussio(passos, v, nom) {
   const FILA = Discussio.FILA;
@@ -3246,28 +3411,27 @@ function comprovaDiscussio(passos, v, nom) {
   const S = v.S.split(';').map(f => f.split(',').map(e => M.llegeix(e, {variables: [X]})));
   const numeric = t => S.map(f => f.map(e => exacte(e, {variables: {[X]: t}, funcions: {}})));
   const tipus = (rA, rS) => (rA < rS ? 'Sistemaincompatible' : rA === 3 ? 'Sistemacompatibledeterminat' : 'Sistemacompatibleindeterminat');   // el nom sencer, sense sigles
-  // Les files lliures resolen |A| = 0 fins al resum (la fila de l'equació amb la clau Zf); després, hi ha els casos i la taula.
-  const iResum = passos.findIndex(q => (q.files[FILA.equacio] || '').includes('{k=Zf}'));
+  // Després de |A| = 0 (l'equació i les files lliures), a sota: el resum, el cas |A| ≠ 0, un estudi per a cada valor i la taula.
+  const iResum = passos.findIndex(q => q.files[FILA.resum]);
   comprova(iResum > 0, () => `${nom}: falta el resum de |A| = 0`);
   const {linies: ld, solucionsDet} = comprovaDeterminant(passos, v, nom, {
-    FILA: {matriu: FILA.det, sarrus: FILA.sarrus, calcul: FILA.calcul, equacio: FILA.equacio, lliures: FILA.lliures},
-    P: 'd', X, A: v.S.split(';').map(f => f.split(',').slice(0, 3).join(',')).join(';'), rapid: true, nomesDet: true, fase: i => i < iResum,
+    FILA: {matriu: FILA.det, sarrus: FILA.sarrus, calcul: FILA.calcul, equacio: FILA.equacio, lliures: FILA.lliures, factors: FILA.factors},
+    P: 'd', X, A: v.S.split(';').map(f => f.split(',').slice(0, 3).join(',')).join(';'), rapid: true, nomesDet: true,
   });
   const arrels = solucionsDet ? solucionsDet.split(',').map(x => M.llegeixNombre(x)) : [];
   let linies = ld;
   const casosVistos = new Set();
   passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
     if (!tex) return;
-    const resumit = i >= iResum;
-    if (resumit && fila === FILA.equacio) {
-      // El resum: |A| = 0 ⟺ m = … o m = … (o |A| ≠ 0 per a tot m); i les files lliures, buides en aquest pas.
+    if (fila === FILA.resum) {
+      // El resum: |A| = 0 ⟺ m = … o m = … (o |A| ≠ 0 per a tot m).
       const pla = textPla(tex);
       const m = /^\|A\|=0⇔(.*)$/.exec(pla);
       comprova(m ? solucionsX(m[1], X) === solucionsDet : pla === `|A|≠0«peratot»${X}` && solucionsDet === '', () => `${nom}, pas ${i + 1}: resum «${pla}» (|A| = 0 per a ${solucionsDet})`);
-      if (i === iResum) comprova(FILA.lliures.every(f => !pas.files[f]), () => `${nom}, pas ${i + 1}: al resum, els càlculs s'esborren`);
       return;
     }
-    if (![FILA.sistema, FILA.matriu].includes(fila) && !(resumit && [FILA.scd, FILA.cas, FILA.taula].includes(fila))) return;
+    const c = FILA.casos.indexOf(fila);
+    if (c < 0 && ![FILA.sistema, FILA.matriu, FILA.scd, FILA.taula].includes(fila)) return;
     const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
     linies++;
     try {
@@ -3286,22 +3450,23 @@ function comprovaDiscussio(passos, v, nom) {
         const m = /\\begin\{array\}\{rrr\|r\}(.*)\\end\{array\}/.exec(tex);
         const cel = m[1].split('\\\\').map(f => f.split('&').map(c => textPla(c.trim())));
         comprova(cel.length === 3 && cel.every((f, a) => f.length === 4 && f.every((c, b) => PUNTS_DET.every(t => valorX(c, X, t).igual(numeric(t)[a][b])))),
-          () => `${on}: la matriu no és A*`);
+          () => `${on}: la matriu no és A′`);
+        comprova(textPla(grups.Mn.tex) === "A'", () => `${on}: la matriu ampliada es diu A′`);
       } else if (fila === FILA.scd) {
-        const pla = textPla(tex);
-        const m = new RegExp(`^${X}≠(.*):\\|A\\|≠0⇒«rang»\\(A\\)=«rang»\\(A\\^\\(\\*\\)\\)=3$`).exec(pla);
-        const tot = pla === `«tot»${X}:|A|≠0⇒«rang»(A)=«rang»(A^(*))=3`;
-        comprova(m ? conjunt(m[1].split(',').map(x => M.llegeixNombre(x))) === solucionsDet : tot && solucionsDet === '', () => `${on}: «${pla}» (|A| = 0 per a ${solucionsDet})`);
-      } else if (fila === FILA.cas) {
-        const c = Object.keys(grups).map(k => /^K(\d+)n$/.exec(k)).filter(Boolean).map(x => x[1])[0];
+        const pla = liniesDArray(tex);
+        const m = new RegExp(`^${X}≠(.*):\\|A\\|≠0$`).exec(pla[0]);
+        comprova(pla.length === 2 && (m ? conjunt(m[1].split(',').map(x => M.llegeixNombre(x))) === solucionsDet : pla[0] === `«tot»${X}:|A|≠0` && solucionsDet === '')
+          && pla[1] === '«rang»(A)=3,«rang»(A\')=3⇒«Sistemacompatibledeterminat»', () => `${on}: «${pla.join(' / ')}» (|A| = 0 per a ${solucionsDet})`);
+      } else if (c >= 0) {
         const P = `K${c}`;
         const r = M.llegeixNombre(textPla(grups[`${P}n`].tex).split('=')[1]);
         comprova(arrels.some(a => a.igual(r)), () => `${on}: ${X} = ${r.num} no anul·la |A|`);
         casosVistos.add(r.num);
+        comprova(textPla(grups[`${P}N`].tex) === "A'", () => `${on}: la matriu ampliada es diu A′`);
         const N = numeric(r), A = N.map(f => f.slice(0, 3));
         const [rA, rS] = [rangGauss(A), rangGauss(N)];
         const matriu = /\\begin\{array\}\{rrr\|r\}(.*?)\\end\{array\}/.exec(tex)[1].split('\\\\').map(f => f.split('&').map(x => textPla(x.trim())));
-        comprova(matriu.every((f, a) => f.every((x, b) => M.llegeixNombre(x).igual(N[a][b]))), () => `${on}: A* amb ${X} = ${r.num} no és aquesta`);
+        comprova(matriu.every((f, a) => f.every((x, b) => M.llegeixNombre(x).igual(N[a][b]))), () => `${on}: A′ amb ${X} = ${r.num} no és aquesta`);
         // Els menors i els rangs.
         if (grups[`${P}m`]) {
           const t = textPla(grups[`${P}m`].tex);
@@ -3315,22 +3480,24 @@ function comprovaDiscussio(passos, v, nom) {
         }
         if (grups[`${P}M`]) {
           const t = textPla(grups[`${P}M`].tex);
-          if (t.startsWith('«')) comprova(rS === 1, () => `${on}: les files de A* no són proporcionals`);
+          if (t.startsWith('«')) comprova(rS === 1, () => `${on}: les files de A′ no són proporcionals`);
           else {
             const B = nombresDeMatriu(grups[`${P}M`].tex);
             const llocs = llocsDeMenor(N, B);
             const d = detMenor(B);
-            comprova(llocs.some(l => l.cs.includes(3)) && textPla(grups[`${P}V`].tex) === `${d.num}${d.esZero() ? '' : '≠0'}`, () => `${on}: el menor de A* (amb els termes independents) no és correcte`);
+            comprova(llocs.some(l => l.cs.includes(3)) && textPla(grups[`${P}V`].tex) === `${d.num}${d.esZero() ? '' : '≠0'}`, () => `${on}: el menor de A′ (amb els termes independents) no és correcte`);
             if (B.length === 3) {
               const ps = SARRUS_POS.map(s_ => s_.reduce((p, [a, b]) => p.producte(B[a][b]), fr(1)));
               const pla = textPla(grups[`${P}P`].tex);
               const tr = productesSarrus(pla);
               comprova(tr && tr.every((x, k) => x.igual(ps[k])), () => `${on}: «${pla}» no són els productes de Sarrus`);
-              comprova(rA !== 2 || d.esZero() === (rS === 2), () => `${on}: aquest menor no decideix el rang de A*`);
+              comprova(rA !== 2 || d.esZero() === (rS === 2), () => `${on}: aquest menor no decideix el rang de A′`);
             }
           }
-          comprova(textPla(grups[`${P}R`].tex) === `«rang»(A^(*))=${rS}`, () => `${on}: rang(A*) = ${rS}`);
+          comprova(textPla(grups[`${P}R`].tex) === `«rang»(A')=${rS}`, () => `${on}: rang(A′) = ${rS}`);
         }
+        // La conclusió del cas, amb els dos rangs i el tipus; no pot sortir abans que els rangs.
+        if (grups[`${P}c`]) comprova(grups[`${P}r`] && grups[`${P}R`] && textPla(grups[`${P}c`].tex) === `«rang»(A)=${rA},«rang»(A')=${rS}` && textPla(grups[`${P}t`].tex) === `«${tipus(rA, rS)}»`, () => `${on}: la conclusió de ${X} = ${r.num}`);
         // Marques: verd, un menor no nul de A; groc, l'orla.
         const marcats = Object.entries(grups).filter(([k, g]) => g.marca && k.startsWith(`${P}a`)).map(([k, g]) => ({i: Number(k.slice(-2, -1)) - 1, j: Number(k.slice(-1)) - 1, marca: g.marca}));
         const verds = marcats.filter(x => x.marca === 'mes');
@@ -3341,7 +3508,7 @@ function comprovaDiscussio(passos, v, nom) {
         }
       } else if (fila === FILA.taula) {
         const cos = /\\begin\{array\}\{c\|c\|c\|c\}(.*)\\end\{array\}/.exec(tex)[1].split('\\\\').map(f => f.replace('\\hline', '').split('&').map(x => textPla(x.trim())));
-        comprova(cos[0].join('|') === `${X}|«rang»(A)|«rang»(A^(*))|«Tipusdesistema»`, () => `${on}: la capçalera de la taula: ${cos[0].join('|')}`);
+        comprova(cos[0].join('|') === `${X}|«rang»(A)|«rang»(A')|«Tipusdesistema»`, () => `${on}: la capçalera de la taula: ${cos[0].join('|')}`);
         cos.slice(1).forEach(([valor, a, b, t], n) => {
           if (n === 0) {
             comprova(a === '3' && b === '3' && t === '«Sistemacompatibledeterminat»' && (valor === `«tot»${X}` ? solucionsDet === '' : conjunt(valor.replace(`${X}≠`, '').split(',').map(x => M.llegeixNombre(x))) === solucionsDet),
@@ -3362,6 +3529,7 @@ function comprovaDiscussio(passos, v, nom) {
   comprova(final.classes[FILA.taula].split(' ').includes('final'), () => `${nom}: la taula no està destacada`);
   const filesTaula = (final.files[FILA.taula].match(/\\hline/g) || []).length;
   comprova(filesTaula === 1 + arrels.length && casosVistos.size === arrels.length, () => `${nom}: la taula no té tots els casos (${arrels.length} valors)`);
+  comprova(arrels.every((_, c) => final.files[FILA.casos[c]].includes(`{k=K${c}t}`)), () => `${nom}: algun cas no té conclusió`);
   return linies;
 }
 
@@ -3400,6 +3568,7 @@ seccio('discussió de sistemes', () => {
       continue;
     }
     comprovaGuio(llista, Discussio.files, nom);
+    comprovaCreix(llista, nom);
     linies += comprovaDiscussio(llista, v, nom);
     passos += llista.length;
     const sigla = {'Sistema compatible determinat': 'SCD', 'Sistema compatible indeterminat': 'SCI', 'Sistema incompatible': 'SI'};
@@ -3425,82 +3594,82 @@ function inversaGauss(N) {
   }
   return B.map(f => f.slice(3));
 }
-/** Les cel·les (TeX) de cada pmatrix d'un TeX, en ordre. */
-const cossosPmatrix = tex => [...tex.matchAll(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/g)].map(m => m[1].split('\\\\').map(f => f.replace(/^\s*\[[^\]]*\]/, '').split('&').map(c => c.trim())));
+/** Les cel·les (TeX) de cada pmatrix de primer nivell d'un TeX, en ordre (a dins hi pot haver determinants, vmatrix). */
+const cossosPmatrix = tex => [...tex.matchAll(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/g)].map(m => {
+  const dets = [], cos = m[1].replace(/\\begin\{vmatrix\}.*?\\end\{vmatrix\}/g, d => `⟦${dets.push(d) - 1}⟧`);
+  return cos.split('\\\\').map(f => f.replace(/^\s*\[[^\]]*\]/, '').split('&').map(c => c.trim().replace(/⟦(\d+)⟧/g, (_, k) => dets[k])));
+});
 
 /**
- * Veritat d'un guió de la inversa. Model: A llegida de les dades, |A| per la primera fila i la
- * inversa per Gauss-Jordan. Files: A i les marques (la fila i la columna de l'adjunt que es
- * calcula, en vermell; el menor, en verd); |A| (productes de Sarrus i valor); cada adjunt (el
- * menor que toca, el signe del tauler, el càlcul i el valor); la matriu adjunta (cada element
- * al seu lloc, i després transposada); la inversa (1/|A|, la transposada i la inversa del
- * model); la comprovació.
+ * Veritat d'un guió de la inversa. Model: A llegida de les dades, |A| per la primera fila i la inversa per Gauss-Jordan. Files: A (amb un
+ * color per fila mentre es transposa); |A| (productes de Sarrus i valor); la transposada (les columnes, del color de la fila d'on surten;
+ * i, a cada adjunt, la fila i la columna tapades en vermell i el menor en verd); l'adjunta de la transposada (cada menor amb el seu signe,
+ * al seu lloc, i el valor al costat; s'omple d'un en un, i el text en diu el càlcul); i la inversa (1/|A| per l'adjunta, i el resultat).
  */
 function comprovaInversa(passos, v, nom) {
   const FILA = Inversa.FILA;
   const N = v.A.split(';').map(f => f.split(',').map(e => M.llegeixNombre(e)));
+  const T = [0, 1, 2].map(i => [0, 1, 2].map(j => N[j][i]));
   const d = detLaplace(N);
   const inv = inversaGauss(N);
-  const cof = (i, j) => { const B = [0, 1, 2].filter(a => a !== i).map(a => [0, 1, 2].filter(b => b !== j).map(b => N[a][b])); const m = detMenor(B); return {B, valor: (i + j) % 2 ? m.oposada() : m}; };
-  let linies = 0, adjuntsVistos = 0;
+  const cof = (i, j) => { const B = [0, 1, 2].filter(a => a !== i).map(a => [0, 1, 2].filter(b => b !== j).map(b => T[a][b])); const m = detMenor(B); return {B, valor: (i + j) % 2 ? m.oposada() : m}; };
+  const num = c => exacte(M.llegeix(textPla(c), {variables: []}), {variables: {}, funcions: {}});
+  let linies = 0, plens = 0;
   passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
     if (!tex) return;
     const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
     linies++;
     try {
       const grups = grupsAmbClau(tex);
+      const marcats = Object.entries(grups).filter(([, g]) => g.marca).map(([k, g]) => { const [, a, b] = /a(\d)(\d)$/.exec(k); return {i: a - 1, j: b - 1, marca: g.marca}; });
       if (fila === FILA.matriu) {
-        const files = nombresDeMatriu(tex);
-        comprova(files.every((f, a) => f.every((c, b) => c.igual(N[a][b]))), () => `${on}: la matriu no és A`);
-        const marcats = Object.entries(grups).filter(([, g]) => g.marca).map(([k, g]) => ({i: Number(k[1]) - 1, j: Number(k[2]) - 1, marca: g.marca}));
-        if (marcats.length) {
-          const adj = /^A_(\d)(\d)$/.exec(textPla((grupsAmbClau(pas.files[FILA.adjunt] || '').Jl || {tex: ''}).tex));
-          const [ai, aj] = adj ? [adj[1] - 1, adj[2] - 1] : [-1, -1];
-          comprova(marcats.length === 9 && marcats.every(x => x.marca === (x.i === ai || x.j === aj ? 'menys' : 'mes')), () => `${on}: les marques no són les de l'adjunt A_${ai + 1}${aj + 1}`);
-        }
+        comprova(nombresDeMatriu(tex).every((f, a) => f.every((c, b) => c.igual(N[a][b]))), () => `${on}: la matriu no és A`);
+        comprova(!marcats.length || (marcats.length === 9 && marcats.every(x => x.marca === `cami${x.i}`)), () => `${on}: cada fila ha de tenir el seu color`);
       } else if (fila === FILA.det) {
         const pla = tex.startsWith('\\begin{array}') ? liniesDArray(tex).join('') : textPla(tex);
         const m = /^\|A\|=(.*)=(-?\d+)≠0$/.exec(pla);
         const ps = SARRUS_POS.map(s => s.reduce((p, [a, b]) => p.producte(N[a][b]), fr(1)));
         const tr = productesSarrus(m ? m[1] : "");
         comprova(tr && tr.every((x, k) => x.igual(ps[k])) && fr(Number(m[2])).igual(d) && !d.esZero(), () => `${on}: «${pla}», i |A| = ${d.num}`);
-      } else if (fila === FILA.adjunt) {
-        const [a, b] = /^A_(\d)(\d)$/.exec(textPla(grups.Jl.tex)).slice(1).map(x => Number(x) - 1);
-        const {B, valor} = cof(a, b);
-        const signe = (a + b) % 2 ? '-' : '+';
-        const Bt = nombresDeMatriu(grups.Jm.tex);
-        comprova(textPla(grups.Js.tex) === signe && Bt.every((f, x) => f.every((c, y) => c.igual(B[x][y]))), () => `${on}: el menor o el signe de A_${a + 1}${b + 1} no són correctes`);
-        const esperat = `${signe}(${M.texEntreParentesis(B[0][0])}*${M.texEntreParentesis(B[1][1])}-${M.texEntreParentesis(B[0][1])}*${M.texEntreParentesis(B[1][0])})`;
-        comprova(textPla(grups.Jp.tex) === esperat.replace(/\s/g, '') && M.llegeixNombre(textPla(grups.Jv.tex)).igual(valor), () => `${on}: A_${a + 1}${b + 1} = ${valor.num}`);
-        adjuntsVistos++;
+      } else if (fila === FILA.transposada) {
+        comprova(textPla(grups.Tn.tex) === 'A^(t)' && nombresDeMatriu(tex).every((f, a) => f.every((c, b) => c.igual(T[a][b]))), () => `${on}: la matriu no és la transposada`);
+        const cel = cossosPmatrix(pas.files[FILA.adjunta] || '')[0], ultim = cel ? cel.flat().filter(c => !c.startsWith('\\phantom')).length - 1 : -1;
+        if (ultim < 0) comprova(marcats.length === 9 && marcats.every(x => x.marca === `cami${x.j}`), () => `${on}: cada columna ha de tenir el color de la fila d'on surt`);
+        else if (marcats.length) {
+          const [ai, aj] = [Math.floor(ultim / 3), ultim % 3];
+          comprova(marcats.length === 9 && marcats.every(x => x.marca === (x.i === ai || x.j === aj ? 'menys' : 'mes')), () => `${on}: les marques no són les de la fila ${ai + 1} i la columna ${aj + 1}`);
+        }
       } else if (fila === FILA.adjunta) {
-        const transposada = textPla(grups.Jn.tex).endsWith('^(t)');
-        const cel = cossosPmatrix(tex)[0];
-        cel.forEach((f, x) => f.forEach((c, y) => {
-          const k = /\\htmlData\{k=C(\d)(\d)\}/.exec(c);
-          if (!k) { comprova(!transposada && c.includes('phantom'), () => `${on}: hi falta l'element ${x + 1}, ${y + 1}`); return; }
-          const [a, b] = [Number(k[1]), Number(k[2])];
-          comprova((transposada ? a === y && b === x : a === x && b === y) && M.llegeixNombre(textPla(c)).igual(cof(a, b).valor),
-            () => `${on}: l'element ${x + 1}, ${y + 1} de la ${transposada ? 'transposada' : 'adjunta'} no és correcte`);
+        const [menors, valors] = cossosPmatrix(tex), ple = c => !c.startsWith('\\phantom');
+        const quants = menors.flat().filter(ple).length;
+        comprova(textPla(grups.Jn.tex) === '«Adj»(A^(t))' && menors.flat().every((c, k) => ple(c) === k < quants) && valors.flat().every((c, k) => ple(c) === k < quants), () => `${on}: l'adjunta no s'omple en ordre`);
+        comprova(quants === plens || quants === plens + 1, () => `${on}: l'adjunta s'omple de ${quants - plens} en ${quants - plens}`);
+        menors.forEach((f, a) => f.forEach((c, b) => {
+          if (!ple(c)) return;
+          const {B, valor} = cof(a, b), signe = (a + b) % 2 ? '-' : '+', dins = /\\htmlData\{k=M(\d)(\d)\}\{([+-])(\\begin\{vmatrix\}.*\\end\{vmatrix\})\}$/.exec(c);
+          comprova(dins && +dins[1] === a + 1 && +dins[2] === b + 1 && dins[3] === signe && nombresDeMatriu(dins[4]).every((q, x) => q.every((z, y) => z.igual(B[x][y]))), () => `${on}: el menor o el signe de la fila ${a + 1}, columna ${b + 1}`);
+          comprova(num(valors[a][b]).igual(valor), () => `${on}: el valor de la fila ${a + 1}, columna ${b + 1}`);
+          if (quants > plens && a * 3 + b === quants - 1) {
+            const m = /\$([+-]\(.*\)) = (-?[\d.]+)\$/.exec(pas.text);
+            comprova(m && m[1].startsWith(signe) && num(m[1].replace(/^\+/, '')).igual(valor) && M.llegeixNombre(m[2]).igual(valor) && (quants < 3 || pas.text.startsWith(`Fila ${a + 1}, columna ${b + 1}: `)), () => `${on}: l'explicació: ${pas.text}`);
+          }
         }));
+        plens = quants;
       } else if (fila === FILA.inversa) {
-        const mats = cossosPmatrix(tex).map(m => m.map(f => f.map(c => exacte(M.llegeix(textPla(c), {variables: []}), {variables: {}, funcions: {}}))));
-        const ultima = mats[mats.length - 1];
-        comprova(ultima.every((f, a) => f.every((c, b) => c.igual(inv[a][b]))), () => `${on}: la inversa no és correcta`);
-        if (mats.length === 2) {
-          comprova(mats[0].every((f, a) => f.every((c, b) => c.igual(cof(b, a).valor))) && exacte(M.llegeix(textPla(grups.Iu.tex), {variables: []}), {variables: {}, funcions: {}}).igual(fr(1).quocient(d)),
-            () => `${on}: 1/|A| per la transposada de l'adjunta no és correcte`);
-        } else comprova(d.igual(1), () => `${on}: sense 1/|A| només si |A| = 1`);
-      } else if (fila === FILA.comprovacio) {
-        comprova(false, () => `${on}: no s'ha d'escriure la comprovació A · A⁻¹ = I`);
-      }
+        const mats = cossosPmatrix(tex).map(m => m.map(f => f.map(num)));
+        comprova(mats[mats.length - 1].every((f, a) => f.every((c, b) => c.igual(inv[a][b]))), () => `${on}: la inversa no és correcta`);
+        if (mats.length === 2) comprova(mats[0].every((f, a) => f.every((c, b) => c.igual(cof(a, b).valor))) && num(grups.Iu.tex).igual(fr(1).quocient(d)), () => `${on}: 1/|A| per l'adjunta de la transposada no és correcte`);
+        else comprova(d.igual(1), () => `${on}: sense 1/|A| només si |A| = 1`);
+      } else comprova(false, () => `${on}: fila no prevista`);
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`);
     }
   }));
   const final = passos[passos.length - 1];
-  comprova(adjuntsVistos === 9 && final.classes[FILA.inversa] === 'final', () => `${nom}: no es calculen els 9 adjunts, o la inversa no està destacada`);
-  comprova(textPla(grupsAmbClau(final.files[FILA.adjunta]).Jn.tex).endsWith('^(t)'), () => `${nom}: l'adjunta no s'ha transposat`);
+  comprova(plens === 9 && final.classes[FILA.inversa] === 'final' && final.files.every(Boolean), () => `${nom}: no es calculen els 9 adjunts, o la inversa no està destacada, o falta alguna fila`);
+  // L'ordre de les pistes (David, 27/12/2026): el determinant, la transposada, l'adjunta i dividir pel determinant.
+  const surt = ['det', 'transposada', 'adjunta', 'inversa'].map(k => passos.findIndex(p => p.files[FILA[k]]));
+  comprova(surt.every((x, k) => x > 0 && (!k || x > surt[k - 1])), () => `${nom}: l'ordre no és determinant, transposada, adjunta i inversa`);
   return linies;
 }
 
@@ -3527,6 +3696,7 @@ seccio('inversa per adjunts', () => {
     comprova(L(Inversa.escriuAdreca(v)).valors.A === v.A, () => `${nom}: anada i tornada de l'adreça`);
     const llista = Inversa.passos(v);
     comprovaGuio(llista, Inversa.files, nom);
+    comprovaCreix(llista, nom);
     linies += comprovaInversa(llista, v, nom);
     passos += llista.length;
     const fin = llista[llista.length - 1].files[Inversa.FILA.inversa];
@@ -3556,12 +3726,13 @@ const opM = {
     return {m: [[a.m[1][1].quocient(d), a.m[0][1].oposada().quocient(d)], [a.m[1][0].oposada().quocient(d), a.m[0][0].quocient(d)]]};
   },
 };
-const igualsM = (a, b) => (a.s && b.s ? a.s.igual(b.s) : a.m && b.m ? a.m.every((f, i) => f.every((x, j) => x.igual(b.m[i][j]))) : false);
+/** Un element buit (null: encara no s'ha escrit) és igual que qualsevol. */
+const igualsM = (a, b) => (a.s && b.s ? a.s.igual(b.s) : a.m && b.m ? a.m.every((f, i) => f.every((x, j) => x === null || b.m[i][j] === null || x.igual(b.m[i][j]))) : false);
 /** TeX → {pla, mats}: les pmatrix canviades per ⟦n⟧ (amb els seus valors exactes). */
 function plaAmbMatrius(tex) {
   const mats = [];
   const t = tex.replace(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/g, (_, cos) => {
-    mats.push(cos.split('\\\\').map(f => f.replace(/^\s*\[[^\]]*\]/, '').split('&').map(c => exacte(M.llegeix(textPla(c.trim()), {variables: []}), {variables: {}, funcions: {}}))));
+    mats.push(cos.split('\\\\').map(f => f.replace(/^\s*\[[^\]]*\]/, '').split('&').map(c => { const t = textPla(c.trim()).replace(/^\+/, ''); return t ? exacte(M.llegeix(t, {variables: []}), {variables: {}, funcions: {}}) : null; })));
     return `\\text{M${mats.length - 1}}`;
   });
   return {pla: textPla(t).replace(/«M(\d+)»/g, '⟦$1⟧'), mats};
@@ -3585,11 +3756,19 @@ function avaluaM(pla, entorn, mats) {
   }
   function factor() {
     let v = atom();
-    while (pla.startsWith('^(-1)', i)) { i += 5; v = opM.inv(v); }
+    for (;;) {
+      if (pla.startsWith('^(-1)', i)) { i += 5; v = opM.inv(v); } else if (pla.startsWith('^(t)', i)) { i += 4; v = {m: [[v.m[0][0], v.m[1][0]], [v.m[0][1], v.m[1][1]]]}; } else break;
+    }
     return v;
   }
   function atom() {
     const c = mira();
+    if (pla.startsWith('«Adj»(', i)) {                                  // els adjunts d'una 2×2: (d −c; −b a), sense transposar
+      i += 6;
+      const {m: [[p, q], [r, s]]} = expr();
+      if (pla[i++] !== ')') throw new Error(`falta «)» a «${pla}»`);
+      return {m: [[s, r.oposada()], [q.oposada(), p]]};
+    }
     if (c === '(') { i++; const v = expr(); if (pla[i++] !== ')') throw new Error(`falta «)» a «${pla}»`); return v; }
     if (c === '⟦') { const f = pla.indexOf('⟧', i); const v = {m: mats[Number(pla.slice(i + 1, f))]}; i = f + 1; return v; }
     if (/\d/.test(c)) { let j = i; while (/\d/.test(pla[j])) j++; const v = {s: fr(Number(pla.slice(i, j)))}; i = j; return v; }
@@ -3649,7 +3828,7 @@ function comprovaEquacioMatricial(passos, v, nom) {
     try {
       const {pla, mats} = plaAmbMatrius(tex.startsWith('\\begin{array}') ? tex.replace(/\\begin\{array\}\{l\}|\\end\{array\}|\\\\\[4pt\]|\\qquad|\\quad/g, ' ') : tex);
       const real = Object.assign({}, dadesReals, {X: Xreal});
-      if (fila === FILA.equacio) {
+      if (fila === FILA.equacio || fila === FILA.aillada) {
         const [L, Rr] = pla.split('=');
         comprova([real].concat(jocs).every(d => igualsM(avaluaM(L, d, mats), avaluaM(Rr, d, mats))), () => `${on}: «${pla}» no és equivalent a l'equació`);
       } else if (fila === FILA.dades) {
@@ -3674,7 +3853,11 @@ function comprovaEquacioMatricial(passos, v, nom) {
   }));
   const final = passos[passos.length - 1];
   comprova(final.classes[FILA.resposta] === 'final', () => `${nom}: la resposta no està destacada`);
-  comprova(plaAmbMatrius(final.files[FILA.equacio]).pla.startsWith('X='), () => `${nom}: la X no queda aïllada`);
+  comprova(plaAmbMatrius(final.files[FILA.aillada]).pla.startsWith('X='), () => `${nom}: la X no queda aïllada`);
+  // El determinant, abans de fer servir la inversa; i la inversa, com a classe: transposada, adjunta i dividir (David, 27/12/2026).
+  const surt = ['equacio', 'dades', 'det', 'aillada', 'transposada', 'adjunta', 'inversa', 'producte', 'resposta'].map(k => passos.findIndex(q => q.files[FILA[k]]));
+  comprova(surt.every((x, k) => x >= 0 && (!k || x > surt[k - 1])) && !passos.slice(0, surt[2]).some(q => /\^\{-1\}/.test(q.files.join('') + q.text)), () => `${nom}: l'ordre dels passos: ${surt}`);
+  comprova(!passos.some(q => q.files.some((t, k) => k !== FILA.adjunta && /phantom/.test(t))) && !/phantom/.test(final.files.join('')), () => `${nom}: queda algun element buit`);
   return linies;
 }
 
@@ -3688,15 +3871,69 @@ seccio('equació matricial', () => {
     linies += comprovaEquacioMatricial(llista, v, problema.id);
     passos += llista.length;
     // «I · X» i «X · I», sempre amb el punt (IX semblaria un nombre romà).
-    llista.forEach((pas, i) => comprova(!/IX|XI/.test(textPla(pas.files[EquacioMatricial.FILA.equacio] || '')), () => `${problema.id}, pas ${i + 1}: «IX» o «XI» sense el punt`));
+    llista.forEach((pas, i) => comprova(!['equacio', 'aillada'].some(k => /IX|XI/.test(textPla(pas.files[EquacioMatricial.FILA[k]] || ''))), () => `${problema.id}, pas ${i + 1}: «IX» o «XI» sense el punt`));
+    comprovaCreix(llista, problema.id);
     // Si el membre de la dreta té més d'un terme, el pas de la inversa en destaca els parèntesis.
-    if (problema.beta) comprova(llista.some(pas => (pas.files[EquacioMatricial.FILA.equacio] || '').includes('\\htmlData{marca=tria}{(}')), () => `${problema.id}: no es destaquen els parèntesis del membre de la dreta`);
+    if (problema.beta) comprova(llista.some(pas => (pas.files[EquacioMatricial.FILA.aillada] || '').includes('\\htmlData{marca=tria}{(}')), () => `${problema.id}: no es destaquen els parèntesis del membre de la dreta`);
   }
   return `${EquacioMatricial.problemes.length} problemes, ${passos} passos, ${linies} línies comprovades`;
 });
 
 
 /* ── 20. ESGLAONAR UNA MATRIU (GAUSS) ──────────────────────────────── */
+
+/**
+ * Veritat d'un guió d'esglaonar, des de Matemàtiques o, amb «ccss», des de CCSS. Model: els rangs per Gauss i, si n'hi ha una de sola, la
+ * solució per Gauss-Jordan (inversaGauss). Files: la cadena de Gauss (comprovaCadenaGauss), amb els pivots en verd; els rangs (no a CCSS);
+ * el sistema esglaonat, que són les files de la darrera matriu; els càlculs (comprovaCadenes); i la solució o, a CCSS, la frase.
+ */
+function comprovaEsglaonar(passos, S, nom, ccss) {
+  const FILA = Esglaonar.FILA, A = S.map(f => f.slice(0, 3));
+  const [rA, rS] = [rangGauss(A), rangGauss(S)];
+  const sol = rA === 3 ? inversaGauss(A).map(f => f.reduce((s, x, k) => s.suma(x.producte(S[k][3])), fr(0))) : null;
+  const vals = sol && {x: sol[0], y: sol[1], z: sol[2]};
+  const dif = (pla, v) => { const [e, d] = pla.split('='); return valorXYZ(`(${e})-(${d})`, Object.assign({t: fr(0)}, v)); };
+  let linies = 0, canvis = 0, B = null, esglaonada = false;
+  passos.forEach((pas, i) => pas.files.forEach((tex, fila) => {
+    if (!tex) return;
+    const on = `${nom}, pas ${i + 1}, fila ${fila + 1}`;
+    linies++;
+    try {
+      if (fila === FILA.gauss) {
+        ({B, esglaonada} = comprovaCadenaGauss(tex, S, on));
+        if (/leftrightarrow/.test(tex)) canvis++;
+      } else if (fila === FILA.rangs) {
+        comprova(!ccss && esglaonada && textPla(tex) === `«rang»(A)=${rA},«rang»(A')=${rS}`, () => `${on}: «${textPla(tex)}», i els rangs són ${rA} i ${rS}`);
+      } else if (fila === FILA.sistema) {
+        const eqs = /\\left\\\{\\begin\{array\}\{l\}(.*)\\end\{array\}\\right\./.exec(tex)[1].split('\\\\').map(e => textPla(e.trim()));
+        const E = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]].map(p => ({x: fr(p[0]), y: fr(p[1]), z: fr(p[2])}));
+        comprova(esglaonada && eqs.length === 3 && eqs.every((e, q) => { const c0 = dif(e, E[0]); return c0.oposada().igual(B[q][3]) && [0, 1, 2].every(k => dif(e, E[k + 1]).resta(c0).igual(B[q][k])); }), () => `${on}: ${eqs} no són les files de la matriu`);
+      } else if (fila === FILA.calcul) {
+        const {caixes, oberta} = comprovaCadenes(tex, pla => dif(pla, vals).esZero(), (j, t) => valorXYZ(t, {}).igual(sol[j]), on);
+        if (pas.files[FILA.solucio]) comprova(!oberta && caixes.join('') === 'zyx', () => `${on}: els valors requadrats són ${caixes}`);
+      } else if (fila === FILA.solucio && sol) {
+        const m = /^\(x,y,z\)=\((.*)\)$/.exec(textPla(tex)), comps = m ? partsPerComes(m[1]) : [];
+        comprova(comps.length === 3 && comps.every((c, j) => valorXYZ(c, {}).igual(sol[j])), () => `${on}: «${textPla(tex)}» no és la solució`);
+      } else if (fila === FILA.solucio) {
+        comprova(ccss && textPlaFrases(tex) === (rA < rS ? 'El sistema no té cap solució.' : 'El sistema té infinites solucions.'), () => `${on}: «${tex}», i els rangs són ${rA} i ${rS}`);
+      }
+    } catch (e) { comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`); }
+  }));
+  const final = passos[passos.length - 1];
+  comprova(esglaonada, () => `${nom}: la matriu final no és esglaonada`);
+  if (ccss) {
+    comprova(final.classes[FILA.solucio] === (sol ? 'final' : 'resposta-text') && final.files[FILA.solucio], () => `${nom}: falta la solució`);
+    comprova(!passos.some(p => /rang/i.test(p.files.join(' ') + p.text)), () => `${nom}: a CCSS no es parla de rangs`);
+    if (!sol) comprova(final.files[FILA.sistema].split('\\\\').some(e => /marca=tria/.test(e) && /^0=/.test(textPla(e.replace(/^.*?(?=\\htmlData)/, '').replace(/ \\end\{array\}.*$/, '')))), () => `${nom}: l'equació 0 = … no està marcada`);
+  } else {
+    comprova(final.files[FILA.rangs] && final.classes[FILA.rangs] === (sol ? '' : 'final') && Boolean(final.files[FILA.solucio]) === Boolean(sol) && (!sol || final.classes[FILA.solucio] === 'final'), () => `${nom}: els rangs o la solució`);
+  }
+  // Els pivots, en verd: el primer element no nul de cada fila no nul·la.
+  const marcats = [...final.files[FILA.gauss].matchAll(/k=G\d+a(\d)(\d),marca=mes/g)].map(m => `${Number(m[1]) - 1}${Number(m[2]) - 1}`).sort().join();
+  const pivots = B ? B.map((f, i) => [i, f.findIndex(x => !x.esZero())]).filter(([, j]) => j >= 0).map(([i, j]) => `${i}${j}`).join() : '';
+  comprova(marcats === pivots, () => `${nom}: els pivots marcats (${marcats}) no són ${pivots}`);
+  return {linies, canvis, tipus: `${rA}/${rS}`};
+}
 
 seccio('esglaonar per Gauss', () => {
   const L = p => Esglaonar.llegeixAdreca(p);
@@ -3705,7 +3942,7 @@ seccio('esglaonar per Gauss', () => {
     [{A: '1,1,1;1,1,1;1,1,1'}, /4/], [{A: '1,1,1,m;1,1,1,1;1,1,1,1'}, /paràmetre/], [{A: '0,0,0,1;0,0,0,2;0,0,0,3'}, /coeficient 0/], [{A: '1,1,(1,1;1,1,1,1;1,1,1,1'}, /^No entenc/],
   ]) comprova(patro.test(L(p).error || ''), () => `Esglaonar.llegeixAdreca(${JSON.stringify(p)}) hauria de donar ${patro}: ${JSON.stringify(L(p))}`);
   for (const v of Esglaonar.exemples) comprova(Esglaonar.valida(v) === null, () => `l'exemple ${v.A} no és vàlid`);
-  // Els exemples: de rang(A) 3, 2 i 1, i amb rang(A*) igual o un més; amb un canvi de files.
+  // Els exemples: de rang(A) 3, 2 i 1, i amb rang(A′) igual o un més; amb un canvi de files.
   const tipusEx = new Set(Esglaonar.exemples.map(v => { const S = v.A.split(';').map(f => f.split(',').map(e => fr(Number(e)))); return `${rangGauss(S.map(f => f.slice(0, 3)))}/${rangGauss(S)}`; }));
   comprova(['3/3', '2/2', '2/3', '1/2'].every(t => tipusEx.has(t)), () => `als exemples hi falten tipus de rangs: ${[...tipusEx]}`);
 
@@ -3730,35 +3967,24 @@ seccio('esglaonar per Gauss', () => {
     if (r.error) continue;
     const v = r.valors;
     valids++;
-    const nom = `A* = ${v.A}`;
+    const nom = `A′ = ${v.A}`;
     comprova(L(Esglaonar.escriuAdreca(v)).valors.A === v.A, () => `${nom}: anada i tornada de l'adreça`);
     const S = v.A.split(';').map(f => f.split(',').map(e => M.llegeixNombre(e)));
-    let llista;
-    try { llista = Esglaonar.passos(v); } catch (e) { comprova(false, () => `${nom}: passos() llança ${e.stack}`); continue; }
-    comprovaGuio(llista, Esglaonar.files, nom);
-    passosT += llista.length;
-    let B = null, esglaonada = false;
-    llista.forEach((pas, i) => {
-      const on = `${nom}, pas ${i + 1}`;
-      try {
-        ({B, esglaonada} = comprovaCadenaGauss(pas.files[Esglaonar.FILA.gauss], S, on));
-        linies++;
-        if (/leftrightarrow/.test(pas.files[Esglaonar.FILA.gauss])) canvis++;
-      } catch (e) { comprova(false, () => `${on}: no es pot llegir: ${e.message}`); }
-    });
-    const final = llista[llista.length - 1];
-    const [rA, rS] = [rangGauss(S.map(f => f.slice(0, 3))), rangGauss(S)];
-    tipus[`${rA}/${rS}`] = (tipus[`${rA}/${rS}`] || 0) + 1;
-    comprova(esglaonada, () => `${nom}: la matriu final no és esglaonada`);
-    comprova(textPla(final.files[Esglaonar.FILA.resultat]) === `«rang»(A)=${rA},«rang»(A^(*))=${rS}` && final.classes[Esglaonar.FILA.resultat] === 'final',
-      () => `${nom}: «${textPla(final.files[Esglaonar.FILA.resultat])}», i els rangs són ${rA} i ${rS}`);
-    // Els pivots, en verd: el primer element no nul de cada fila no nul·la (a les tres primeres columnes).
-    const marcats = [...final.files[Esglaonar.FILA.gauss].matchAll(/k=G\d+a(\d)(\d),marca=mes/g)].map(m => `${Number(m[1]) - 1}${Number(m[2]) - 1}`).sort().join();
-    const pivots = B ? B.map((f, i) => [i, f.findIndex(x => !x.esZero())]).filter(([, j]) => j >= 0).map(([i, j]) => `${i}${j}`).join() : '';
-    comprova(marcats === pivots, () => `${nom}: els pivots marcats (${marcats}) no són ${pivots}`);
+    // Les dues webs: des de CCSS, el motor hi posa les propietats de web.ccss.
+    for (const [web, P] of [['', Esglaonar], [' (CCSS)', Object.assign({}, Esglaonar, Esglaonar.web.ccss)]]) {
+      let llista;
+      try { llista = P.passos(v); } catch (e) { comprova(false, () => `${nom}${web}: passos() llança ${e.stack}`); continue; }
+      comprovaGuio(llista, P.files, nom + web);
+      comprovaCreix(llista, nom + web);
+      passosT += llista.length;
+      const r2 = comprovaEsglaonar(llista, S, nom + web, Boolean(web));
+      linies += r2.linies;
+      canvis += r2.canvis;
+      tipus[r2.tipus] = (tipus[r2.tipus] || 0) + 1;
+    }
   }
   comprova(['3/3', '2/2', '2/3', '1/1', '1/2'].every(t => tipus[t] > 0) && canvis > 0, () => `falten casos: ${JSON.stringify(tipus)}, canvis de files ${canvis}`);
-  return `${valids} matrius, ${passosT} passos, ${linies} cadenes comprovades (rangs ${Object.entries(tipus).map(([k, n]) => `${k}: ${n}`).join(', ')}; amb canvis de files: ${canvis})`;
+  return `${valids} matrius (des de les dues webs), ${passosT} passos, ${linies} línies comprovades (rangs ${Object.entries(tipus).map(([k, n]) => `${k}: ${n}`).join(', ')}; amb canvis de files: ${canvis})`;
 });
 
 
@@ -3795,6 +4021,22 @@ const ambMenorsCalculats = tex => tex.replace(/\\begin\{vmatrix\}((?:(?!\\end\{v
   return `(${M.texNombre(detMenor(B))})`;
 });
 
+/** La fila que presenta el punt qualsevol del pla: «G(x, y, z), AG = (x − 1, y, z − 1)», amb el punt A de la pissarra. */
+function comprovaPuntG(tex, valorNom, on) {
+  const g = grupsAmbClau(tex), m = /^«([A-Z])G»=\((.*)\)$/.exec(textPla(g.Gv.tex));
+  comprova(textPla(g.Gg.tex) === 'G(x,y,z)' && m, () => `${on}: «${textPla(tex)}» no presenta el punt G`);
+  if (!m) return;
+  const P = valorNom(m[1]), comps = m[2].split(',');
+  comprova(P && [[0, 0, 0], [1, 2, 3], [-2, 5, 1]].every(q => comps.every((t, i) => valorXYZD(t, {x: fr(q[0]), y: fr(q[1]), z: fr(q[2])}).igual(fr(q[i]).resta(P[i])))),
+    () => `${on}: «${m[0]}» no és el vector de ${m[1]} a G`);
+}
+/** La frase del determinant: els dos vectors que diu són, per ordre, la segona i la tercera fila. */
+function comprovaTextDet(text, cos, valorNom, on) {
+  const m = /^Els vectors \$(.+?)\$, \$(.+?)\$ i \$(.+?)\$ són tots tres al mateix pla/.exec(text);
+  comprova(m && [2, 3].every(k => { const w = valorNom(textPla(m[k])); return w && igualsV(w, cos[k - 1].map(t => M.llegeixNombre(t))); }),
+    () => `${on}: la frase no diu els vectors del determinant: ${text}`);
+}
+
 /**
  * Veritat d'un guió del pla. Model: les condicions que defineixen el pla, segons el problema
  * (conté uns punts; és perpendicular a una recta o a un pla; és paral·lel a un pla; és el
@@ -3805,6 +4047,7 @@ const ambMenorsCalculats = tex => tex.replace(/\\begin\{vmatrix\}((?:(?!\\end\{v
  */
 function comprovaPla(passos, p, nom) {
   const FILA = Pla.FILA;
+  const determinant = ['tres', 'punt-recta', 'rectes', 'conte-perp', 'perp-plans', 'paral-rectes'].includes(p.id);
   const sumaV = (a, b) => a.map((x, i) => x.suma(b[i]));
   const menysV = (a, b) => a.map((x, i) => x.resta(b[i]));
   const final = passos[passos.length - 1];
@@ -3823,21 +4066,23 @@ function comprovaPla(passos, p, nom) {
     'perp-recta': () => conte(p.P) && paralV(n, p.r.u),
     'paralel': () => conte(p.P) && paralV(n, p.pi.n),
     'mediador': () => paralV(n, menysV(p.B, p.A)) && conte(mig),
+    'perp-plans': () => conte(p.P) && perp(n, p.pi1.n) && perp(n, p.pi2.n) && !paralV(p.pi1.n, p.pi2.n),
+    'paral-rectes': () => conte(p.P) && perp(n, p.r.u) && perp(n, p.s.u) && !paralV(p.r.u, p.s.u) && !conte(p.r.P) && !conte(p.s.P),   // paral·lel: no les conté
   }[p.id];
   comprova(!n.every(x => x.esZero()) && conds(), () => `${nom}: el pla final no compleix les condicions del problema`);
   // Els punts i vectors amb nom, per llegir les files.
   const punts = {A: p.A, B: p.B, C: p.C, P: p.P || null, M: mig, Q: p.r && p.id === 'punt-recta' ? p.r.P : null};
   const vectors = {
     'AB': p.A && p.B ? menysV(p.B, p.A) : null, 'AC': p.A && p.C ? menysV(p.C, p.A) : null, 'QP': p.P && p.r ? menysV(p.P, p.r.P) : null,
-    'u': p.r ? p.r.u : null, 'v': p.s ? p.s.u : null, 'n_π': p.pi ? p.pi.n : null,
+    'u': p.r ? p.r.u : null, 'v': p.s ? p.s.u : null, 'n_π': p.pi ? p.pi.n : null, 'n_1': p.pi1 ? p.pi1.n : null, 'n_2': p.pi2 ? p.pi2.n : null,
     'n': {'perp-recta': p.r && p.r.u, 'paralel': p.pi && p.pi.n, 'mediador': p.A && p.B && menysV(p.B, p.A)}[p.id],
   };
   const valorNom = t => {
     if (/^\(.*\)$/.test(t)) return vectorPla(t);
     const resta = /^([A-Z])-([A-Z])$/.exec(t);
     if (resta) return punts[resta[1]] && punts[resta[2]] ? menysV(punts[resta[1]], punts[resta[2]]) : null;
-    const v = /^«(.*)»(_\(pi\))?$/.exec(t);
-    if (v) return vectors[v[1] + (v[2] ? '_π' : '')];
+    const v = /^«(.*)»(_\(pi\)|_[12])?$/.exec(t);
+    if (v) return vectors[v[1] + (v[2] ? v[2].replace('(pi)', 'π') : '')];
     if (/^[A-Z]$/.test(t)) return p.id === 'rectes' || p.id === 'conte-perp' ? (t === 'P' ? p.r.P : null) : punts[t];
     return undefined;
   };
@@ -3849,6 +4094,7 @@ function comprovaPla(passos, p, nom) {
     try {
       if (fila === FILA.esquema) { comprova(tex.startsWith('<svg') && tex.endsWith('</svg>'), () => `${on}: no és un esquema`); return; }
       if (fila === FILA.dades) return;                                     // les dades, tal com les dona l'enunciat
+      if (fila === FILA.generic) { comprovaPuntG(tex, valorNom, on); return; }
       if (fila === FILA.elements) {
         for (const l of tex.startsWith('\\begin{array}') ? liniesDArray(tex) : [textPla(tex)]) {
           // Un punt s'escriu «A(1,0,1)», sense «=» (David).
@@ -3870,6 +4116,7 @@ function comprovaPla(passos, p, nom) {
       }
       if (fila === FILA.det) {
         const cos = /\\begin\{vmatrix\}(.*)\\end\{vmatrix\}/.exec(tex)[1].split('\\\\').map(f => f.split('&').map(c => textPla(c.trim())));
+        if (pas.text.startsWith('Els vectors')) comprovaTextDet(pas.text, cos, valorNom, on);
         const fx = (x, y, z) => detLaplace(cos.map(f => f.map(c => valorXYZD(c, {x: fr(x), y: fr(y), z: fr(z)}))));
         const D = fx(0, 0, 0);
         comprova(proporcionals4([fx(1, 0, 0).resta(D), fx(0, 1, 0).resta(D), fx(0, 0, 1).resta(D), D], finalPla), () => `${on}: el determinant no defineix el mateix pla`);
@@ -3894,25 +4141,14 @@ function comprovaPla(passos, p, nom) {
         }
         return;
       }
-      if (fila === FILA.comprovacio) {
-        for (const l of tex.startsWith('\\begin{array}') ? liniesDArray(tex) : [textPla(tex)]) {
-          const [nomQ, resta] = l.split(':');
-          const [e, z] = resta.split('=');
-          const val = valorXYZD(e, {});
-          comprova(z === '0' && val.esZero(), () => `${on}: «${l}» no val 0`);
-          const Q = nomQ.endsWith('+«u»') ? sumaV(p.r.P, p.r.u) : nomQ === 'Q' ? p.r.P : nomQ === 'P' && (p.id === 'rectes' || p.id === 'conte-perp') ? p.r.P : punts[nomQ];
-          const Qreal = p.id === 'rectes' && nomQ === 'Q' ? p.s.P : Q;
-          // Els nombres substituïts són les coordenades del punt (en ordre, les dels coeficients no nuls).
-          const xs = [...e.matchAll(/\*\(?(-?\d+(?:\/\d+)?)\)?/g)].map(m => M.llegeixNombre(m[1]));
-          const esperats = Qreal ? Qreal.filter((_, k) => !n[k].esZero()) : [];
-          comprova(Qreal && val.igual(valorPla(Qreal)) && igualsV(xs, esperats), () => `${on}: «${l}» no és el pla al punt ${nomQ}`);
-        }
-      }
+      comprova(false, () => `${on}: fila sense comprovació`);
     } catch (e) {
       comprova(false, () => `${on}: no es pot llegir «${tex.slice(0, 120)}»: ${e.message}`);
     }
   }));
   comprova(final.classes[FILA.pla] === 'final', () => `${nom}: la resposta no està destacada`);
+  // Cap símbol sense presentar (David): el punt G surt abans que el determinant.
+  if (determinant) comprova(passos.findIndex(q => q.files[FILA.generic]) >= 0 && passos.findIndex(q => q.files[FILA.generic]) < passos.findIndex(q => q.files[FILA.det]), () => `${nom}: el punt G no es presenta abans del determinant`);
   return linies;
 }
 
@@ -4165,6 +4401,12 @@ function comprovaRectaPlans(passos, v, nom) {
     }
   }));
   comprova(passos[passos.length - 1].classes[FILA.recta] === 'final', () => `${nom}: la resposta no està destacada`);
+  // Quines incògnites no es poden triar: les de component 0 al vector director (hi valen sempre el mateix).
+  const tria = passos.find(q => q.files[FILA.punt]).text;
+  const fixes = [0, 1, 2].filter(j => w[j].esZero());
+  const diuen = [...tria.matchAll(/La (primera|segona|tercera) component|la (primera|segona|tercera) component/g)].map(m => ['primera', 'segona', 'tercera'].indexOf(m[1] || m[2]));
+  comprova(iguals(diuen, fixes) && fixes.every(j => new RegExp(`Això vol dir que .*la \\$${'xyz'[j]}\\$`).test(tria)) && !fixes.includes(fixa.j) && /la que vulguis/.test(tria) === !fixes.length,
+    () => `${nom}: la frase no diu bé quines incògnites no es poden triar: ${tria}`);
   return linies;
 }
 const escalarV = (a, b) => a.reduce((s, x, i) => s.suma(x.producte(b[i])), fr(0));
@@ -4692,7 +4934,7 @@ function comprovaDistancies(passos, p, nom) {
   const FILA = Distancies.FILA;
   const npD = (pl, Q) => escalarV(pl.n, Q).suma(pl.D);
   const S = pl => escalarV(pl.n, pl.n);
-  const esquemes = {'punt-pla': 'distancia-punt-pla', 'punt-pla-arrel': 'distancia-punt-pla', 'plans-paralels': 'paralels', 'plans-secants': 'dos-plans',
+  const esquemes = {'punt-pla': 'distancia-punt-pla', 'punt-pla-arrel': 'distancia-punt-pla', 'plans-paralels': 'distancia-plans', 'plans-secants': 'dos-plans',
     'recta-paralela': 'recta-paralela', 'recta-secant': 'recta-secant', 'plans-distancia': 'plans-a-distancia', 'punts-recta': 'punts-a-distancia', 'punt-recta': 'distancia-punt-recta'};
   // La distància del model.
   let d = null, punt = null, pla = p.pi;
@@ -5321,7 +5563,7 @@ function comprovaPrimitiva(passos, v, nom) {
         } else if (pla.startsWith('C=')) {
           const parts = pla.split('=').slice(1);
           comprova(parts.every(p => valorAmb(p, {}).igual(C0)) && parts.length >= 1, () => `${on}: «${pla}»: C no és ${C0.num}/${C0.den}`);
-          comprova(parts.length === 1 || valorAmb(parts[0], {}).igual(C0), () => `${on}: «${pla}»`);
+          comprova(new Set(parts).size === parts.length, () => `${on}: «${pla}» diu dues vegades el mateix`);
         } else {
           const [esq, dre] = pla.split('=');
           comprova(esq.endsWith('+C') && Cs.every(C => valorAmb(esq, {C}).igual(Fm(x0).suma(C))) && valorAmb(dre, {}).igual(y0), () => `${on}: «${pla}» no és F(x₀) = y₀`);
@@ -5511,6 +5753,12 @@ function comprovadorTalls({passos, FILA, X, coefs, nom, nomEq = null, fase = () 
   function fila(tex, filaPissarra, i, on) {
     const pas = passos[i];
     if (!fase(i)) return false;
+    // «factors» (si la pàgina en té): el producte que surt de Ruffini, a sota de la taula, i l'equació no es toca.
+    if (FILA.factors !== undefined && filaPissarra === FILA.factors) {
+      const pla = textPla(tex);
+      comprova(pla.includes('*(') && solucionsX(pla, X) === totes && pas.files[FILA.lliures[1]], () => `${on}: «${pla}» no és l'equació factoritzada`);
+      return true;
+    }
     const fila = filaPissarra === FILA.equacio ? 'equacio' : FILA.lliures.includes(filaPissarra) ? paper(tex) : null;
     if (fila === 'equacio') {
       const pla = textPla(tex);
@@ -5773,12 +6021,23 @@ function comprovaAreaCorbes(passos, v, nom) {
 
 seccio('àrea entre dues corbes', () => {
   const L = p => AreaCorbes.llegeixAdreca(p);
-  const d = (a3, a2, a1, a0, b3, b2, b1, b0) => ({a3, a2, a1, a0, b3, b2, b1, b0});
+  const d = (a3, a2, a1, a0, b3, b2, b1, b0) => ({a3, a2, a1, a0, b3, b2, b1, b0, fixa: ''});
   comprova(iguals(L({}).valors, d(0, 1, 0, 0, 0, 0, 1, 2)) && iguals(L({f: 'x^3', g: 'x'}).valors, d(1, 0, 0, 0, 0, 0, 1, 0)), 'AreaCorbes.llegeixAdreca');
   for (const [p, patro] of [[{f: 'x^2', g: 'x^2+1'}, /constant/], [{f: 'x', g: 'x'}, /iguals/], [{f: 'x^2', g: '2'}, /racionals/], [{f: 'x^2', g: '2x-1'}, /dos punts/], [{g: 'x^4'}, /grau 4/], [{f: '(x'}, /^No entenc/]]) {
     comprova(patro.test(L(p).error || ''), () => `AreaCorbes.llegeixAdreca(${JSON.stringify(p)}) hauria de donar ${patro}: ${JSON.stringify(L(p))}`);
   }
-  const casos = AreaCorbes.exemples.slice();
+  for (const [id, F1, F2, r, escrit, esperat] of [['sinus', x => 4 * Math.cos(x / 2), x => 4 * Math.sin(x / 2), Math.PI / 2, 8 * Math.SQRT2 - 8, '3{,}31'],
+    ['exponencial', x => 4 * Math.exp(2 * x), () => 4, 1, 2 * Math.exp(2) - 6, '8{,}78'], ['racional', x => 4 - x, x => 4 / (x + 1), 3, 7.5 - 4 * Math.log(4), '1{,}95']]) {
+    // Problemes fixos: la regió no té cap tall a dins, i l'àrea (Simpson) és l'escrita.
+    const n = 2000, h = r / n;
+    let suma = F1(0) - F2(0) + F1(r) - F2(r);
+    for (let k = 1; k < n; k++) { suma += (k % 2 ? 4 : 2) * (F1(k * h) - F2(k * h)); if (!(F1(k * h) > F2(k * h))) comprova(false, `${id}: les corbes es tallen a dins`); }
+    comprova(Math.abs(suma * h / 3 - escrit) < 1e-8 && AreaCorbes.ALTRES[id].area[1] === esperat && escrit.toFixed(2) === esperat.replace('{,}', '.'), `${id}: l'àrea`);
+    const ll = AreaCorbes.passos({fixa: id});
+    comprovaGuio(ll, AreaCorbes.files, id);
+    comprovaCreix(ll, id);
+  }
+  const casos = AreaCorbes.exemples.filter(v => !v.fixa);
   const atzar = aleatori(2043);
   const enter = (a, b) => a + Math.floor(atzar() * (b - a + 1));
   for (let i = 0; i < 2000; i++) {
@@ -5952,10 +6211,10 @@ seccio('paràmetre a partir d\'una integral', () => {
 
 seccio('guions i veritat de recta-tangent', () => {
   const casos = casosRectaTangent();
-  let linies = 0, passos = 0, maxim = 0;
+  let linies = 0, passos = 0, maxim = 0, n = 0;
   const modes = {};
   for (const v of casos) {
-    const nom = `f = ${M.textPolinomi(M.termes([v.a0, v.a1, v.a2, v.a3]))}, ${v.mode === 'pendent' ? 'm = ' + v.m : v.mode + ' en x0 = ' + v.x0}`;
+    const nom = `f = ${v.fixa ? RT.ALTRES[v.fixa].adreca : M.textPolinomi(M.termes([v.a0, v.a1, v.a2, v.a3]))}, ${v.mode === 'pendent' ? 'm = ' + v.m : v.mode + ' en x0 = ' + v.x0}`;
     let llista;
     try {
       llista = RT.passos(v);
@@ -5964,12 +6223,17 @@ seccio('guions i veritat de recta-tangent', () => {
       continue;
     }
     comprovaGuio(llista, RT.files, nom);
-    linies += comprovaVeritat(llista, v, nom);
+    comprovaCreix(llista, nom);
+    linies += comprovaVeritat(llista, v, nom, v.fixa || n++ % 8 === 0);        // el dibuix, un de cada vuit (triga més que tota la resta)
     passos += llista.length;
     maxim = Math.max(maxim, llista.length);
     const clau = v.mode + (v.mode === 'pendent' ? rectesModel(v).length : v.mode === 'normal' && rectesModel(v)[0].vertical ? '-vertical' : '');
     modes[clau] = (modes[clau] || 0) + 1;
   }
+  for (const [id, m] of Object.entries(MODELS_RT)) {
+    comprova(m.punts.every(x => Math.abs(m.df(x) - derivadaNum(m.f, x)) < 1e-6) && Math.abs(m.f(m.x0.valor()) - m.y0.valor()) < 1e-9 && Math.abs(m.df(m.x0.valor()) - m.m.valor()) < 1e-9, `recta tangent, ${id}: el model`);
+  }
+  comprova(Object.keys(MODELS_RT).join() === Object.keys(RT.ALTRES).join() && Object.keys(MODELS_RT).every(id => RT.exemples.some(e => e.fixa === id)), 'recta tangent: les funcions que no són polinomis, totes amb model i exemple');
   comprova(['tangent', 'normal', 'normal-vertical', 'pendent0', 'pendent1', 'pendent2'].every(k => modes[k] > 0), () => `falten tipus de casos: ${JSON.stringify(modes)}`);
   return `${casos.length} casos (${Object.entries(modes).map(([k, n]) => k + ' ' + n).join(', ')}), ${passos} passos (fins a ${maxim} per cas), ${linies} línies comprovades`;
 });
@@ -6012,6 +6276,14 @@ const MODELS_GRAFICA = (() => {
       dom: [[-3, Infinity, true, false]], fora: [], zeros: [-3, 0], critics: [[-2, 'mínim']], inflexions: []},
     'arrel-obliques': {f: x => Math.sqrt(x * x - 4), f1: x => x / Math.sqrt(x * x - 4), f2: x => -4 / (x * x - 4) ** 1.5,
       dom: [[-Infinity, -2, false, true], [2, Infinity, true, false]], fora: [], zeros: [-2, 2], critics: [], inflexions: []},
+    // Exponencials, logaritmes i trigonomètriques. imposat: el domini el diu l'enunciat (la funció també existeix fora).
+    'producte-exp': {f: x => x * Math.exp(-x), f1: x => (1 - x) * Math.exp(-x), f2: x => (x - 2) * Math.exp(-x),
+      fora: [], zeros: [0], critics: [[1, 'màxim']], inflexions: [2]},
+    'quocient-ln': {f: x => 2 * Math.log(x) / x, f1: x => (2 - 2 * Math.log(x)) / x ** 2, f2: x => (4 * Math.log(x) - 6) / x ** 3,
+      dom: [[0, Infinity, false, false]], fora: [], zeros: [1], critics: [[Math.E, 'màxim']], inflexions: [Math.E ** 1.5]},
+    'sinus-cosinus': {f: x => Math.sin(x) + Math.cos(x), f1: x => Math.cos(x) - Math.sin(x), f2: x => -Math.sin(x) - Math.cos(x), imposat: true,
+      dom: [[0, 2 * Math.PI, true, true]], fora: [], zeros: [3 * Math.PI / 4, 7 * Math.PI / 4], critics: [[Math.PI / 4, 'màxim'], [5 * Math.PI / 4, 'mínim']],
+      inflexions: [3 * Math.PI / 4, 7 * Math.PI / 4]},
   };
 })();
 const TITOLS_GRAFICA = ['A. Domini i possibles asímptotes verticals', 'B. Límits en l\'infinit i possibles asímptotes horitzontals i asímptotes obliqües',
@@ -6020,9 +6292,6 @@ const TITOLS_GRAFICA = ['A. Domini i possibles asímptotes verticals', 'B. Lími
 const TIPUS_GRAFICA = new Set(['f', 'apartat', 'domini', 'inequacio', 'equacio:Q', 'equacio:f', 'equacio:f1', 'equacio:f2', 'limits', 'asimptotes', 'valors', 'punts',
   'derivada1', 'derivada2', 'proves1', 'proves2', 'taula1', 'taula2', 'conclusio1', 'conclusio2', 'taula-valors', 'grafica', 'llegenda1', 'llegenda2']);
 
-/** Derivada numèrica (cinc punts). */
-const derivadaNum = (g, x) => { const h = 1e-4 * Math.max(1, Math.abs(x)); return (-g(x + 2 * h) + 8 * g(x + h) - 8 * g(x - h) + g(x - 2 * h)) / (12 * h); };
-const quasiIgual = (a, b, tol = 1e-8) => (a === b) || Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 
 /**
  * Les línies lògiques d'una fila (TeX): una llista {l} dona una línia per element; una llista {rl} (f'(x) & = A \\ & = B)
@@ -6085,6 +6354,7 @@ function zerosNum(g, [a, b]) {
   }
   return zeros.sort((p, q) => p - q);
 }
+const mateixosAprox = (A, B, prop) => A.length === B.length && A.every(a => B.some(b => prop(a, b)));
 const mateixosValors = (A, B) => A.length === B.length && A.every((a, i) => Math.abs(a - B[i]) < 1e-6);
 
 /** Límit numèric de g en un punt: {a, costat} (lateral) o {inf: ±1}. Torna ±Infinity, un nombre o NaN. */
@@ -6117,17 +6387,25 @@ function llegeixParell(text) {
   }
   return null;
 }
-/** «(a,b)∪(c,d)» → [[a, b], [c, d]]; «capinterval» → []. */
-function llegeixIntervals(text) {
-  if (text === '«capinterval»') return [];
-  const peces = [];
+/** Els intervals de creixement o de concavitat, «(a,b),(c,d)«i»(e,f)» → [«(a,b)», «(c,d)», «(e,f)»]. Mai units amb ∪ (David, 27/12/2026). */
+function parteixIntervals(text) {
+  const peces = [], separadors = [];
   let prof = 0, inici = 0;
   for (let i = 0; i < text.length; i++) {
-    if (text[i] === '(') prof++; else if (text[i] === ')') prof--; else if (text[i] === '∪' && prof === 0) { peces.push(text.slice(inici, i)); inici = i + 1; }
+    if (text[i] === '(') prof++; else if (text[i] === ')') prof--;
+    const sep = prof ? '' : text.startsWith('«i»', i) ? '«i»' : text[i] === ',' ? ',' : '';
+    if (!sep) continue;
+    peces.push(text.slice(inici, i));
+    separadors.push(sep);
+    inici = i + sep.length;
+    i = inici - 1;
   }
   peces.push(text.slice(inici));
-  return peces.map(llegeixParell);
+  if (text.includes('∪') || separadors.some((x, k) => (x === '«i»') !== (k === separadors.length - 1))) throw new Error(`els intervals van units amb «i»: ${text}`);
+  return peces;
 }
+/** «(a,b)«i»(c,d)» → [[a, b], [c, d]]; «capinterval» → []. */
+const llegeixIntervals = text => (text === '«capinterval»' ? [] : parteixIntervals(text).map(llegeixParell));
 /** «P_1(a,b),P_2(c,d)», «Q(a,b)»: [{nom, x, y}]. */
 function llegeixPunts(text) {
   const punts = [];
@@ -6149,8 +6427,8 @@ function cellesTaula(tex) {
 }
 
 /** La veritat de tots els passos d'un problema de la gràfica d'una funció. */
-function comprovaGrafica(id) {
-  const G = GraficaFuncio, model = MODELS_GRAFICA[id], nom = `grafica-funcio ${id}`;
+function comprovaGrafica(id, ccss = false) {
+  const G = ccss ? Object.assign({}, GraficaFuncio, GraficaFuncio.web.ccss) : GraficaFuncio, model = MODELS_GRAFICA[id], nom = `grafica-funcio ${id}`;
   const passos = G.passos({p: id});
   comprovaGuio(passos, G.files, nom);
   const W = [-12, 12];                               // la finestra de cerca numèrica
@@ -6174,7 +6452,7 @@ function comprovaGrafica(id) {
   const fins = g => x => (foraDe(x) ? NaN : g(x));
   comprova(mateixosValors(zerosG(fins(model.f)), model.zeros), () => `${nom}: el model té zeros mal posats`);
   const crit = zerosNum(fins(model.f1), W), infl = zerosNum(fins(model.f2), W);
-  for (let x = W[0] + 0.0037; x < W[1]; x += 0.0131) comprova(dinsDom(x) === Number.isFinite(model.f(x)) || model.fora.some(a => Math.abs(a - x) < 1e-3), () => `${nom}: el domini del model no és on f existeix (x = ${x})`);
+  if (!model.imposat) for (let x = W[0] + 0.0037; x < W[1]; x += 0.0131) comprova(dinsDom(x) === Number.isFinite(model.f(x)) || model.fora.some(a => Math.abs(a - x) < 1e-3), () => `${nom}: el domini del model no és on f existeix (x = ${x})`);
   comprova(mateixosValors(crit, model.critics.map(c => c[0])), () => `${nom}: el model té punts crítics mal posats (${crit})`);
   const canvi = (g, x) => Math.sign(g(x - 1e-3)) !== Math.sign(g(x + 1e-3));
   for (const [x, t] of model.critics) {
@@ -6183,7 +6461,11 @@ function comprovaGrafica(id) {
   }
   comprova(mateixosValors(infl.filter(x => canvi(model.f2, x)), model.inflexions), () => `${nom}: el model té inflexions mal posades`);
   const esperatsEq = {'equacio:Q': model.fora, 'equacio:f': model.zeros, 'equacio:f1': crit, 'equacio:f2': infl};
-  const limitF = punt => limitNum(model.f, punt);
+  // Un límit a ±∞ només té sentit si el domini hi arriba; i les asímptotes de debò, que surten de f, numèricament.
+  const arriba = cap => dom.some(([a, b]) => (cap > 0 ? b : a) === cap * Infinity);
+  const limitF = punt => (punt.inf && !arriba(punt.inf) ? NaN : limitNum(model.f, punt));
+  const verticals = [...model.fora.flatMap(a => [[a, 1], [a, -1]]), ...dom.flatMap(([a, b, ta, tb]) => [...(ta || !Number.isFinite(a) ? [] : [[a, 1]]), ...(tb || !Number.isFinite(b) ? [] : [[b, -1]])])]
+    .filter(([a, costat]) => Math.abs(limitF({a, costat})) === Infinity).map(([a]) => a).filter((a, i, l) => l.indexOf(a) === i);
 
   /* Totes les files de tots els passos, segons el seu tipus (cada contingut, un sol cop). */
   const vist = new Set();
@@ -6199,7 +6481,7 @@ function comprovaGrafica(id) {
       vist.add(k);
       const lloc = `${on}, fila ${i} (${tipus})`;
       const principal = pas.tipus.indexOf(tipus) === i;
-      try { comprovaFilaGrafica(tipus, tex, model, {lloc, W, mostres, foraDe, dinsDom, dom, zerosG, esperatsEq, limitF, crit, infl, principal}); }
+      try { comprovaFilaGrafica(tipus, tex, model, {lloc, W, mostres, foraDe, dinsDom, dom, zerosG, esperatsEq, limitF, verticals, ccss, crit, infl, principal}); }
       catch (e) { comprova(false, () => `${lloc}: no s'ha pogut llegir (${e.message}): «${tex.slice(0, 120)}»`); }
     });
   });
@@ -6209,9 +6491,10 @@ function comprovaGrafica(id) {
   while (ip >= 0 && !passos[ip].tipus.some((t, i) => t === 'apartat' && passos[ip].files[i])) ip--;
   const ultim = passos[Math.max(ip, 0)];
   const titols = ultim.files.filter((t, i) => ultim.tipus[i] === 'apartat').map(t => t.slice(1));
-  comprova(iguals(titols, TITOLS_GRAFICA), () => `${nom}: els títols dels apartats no són els set, en ordre: ${JSON.stringify(titols)}`);
+  comprova(iguals(titols, TITOLS_GRAFICA.map(t => (ccss ? t.replace(' i asímptotes obliqües', '') : t))), () => `${nom}: els títols dels apartats no són els set, en ordre: ${JSON.stringify(titols)}`);
   comprova(ultim.files.some((t, i) => ultim.tipus[i] === 'grafica' && t.startsWith('<svg') && t.includes('class="corba"')), () => `${nom}: abans del resum hi ha d'haver la gràfica amb la corba`);
   comprovaResumGrafica(passos, ip, model, nom, foraDe);
+  comprova(!ccss || !passos.some(p => /obliq/i.test(p.files.join('') + p.text)), () => `${nom}: a CCSS no es parla d'asímptotes obliqües`);
   for (const [tipus, esperats] of Object.entries(esperatsEq)) {
     const lila = ultim.files.flatMap((t, i) => (ultim.tipus[i] === tipus ? contingutsMarcats(t, 'solucio').map(x => valorNum(textPla(x)).v) : []));
     comprova(mateixosValors(lila.sort((a, b) => a - b), esperats), () => `${nom}: les solucions en lila de ${tipus} (${lila}) no són ${esperats}`);
@@ -6263,8 +6546,18 @@ function comprovaResumGrafica(passos, ip, model, nom, foraDe) {
 /** Comprova una fila (TeX) segons el seu tipus. */
 function comprovaFilaGrafica(tipus, tex, model, c) {
   const {lloc} = c;
-  if (tipus === 'grafica') { comprova(tex.startsWith('<svg'), () => `${lloc}: no és un dibuix`); return; }
-  if (tipus === 'apartat') { comprova(TITOLS_GRAFICA.includes(tex.slice(1)), () => `${lloc}: títol desconegut`); return; }
+  if (tipus === 'grafica') {
+    // La corba és la gràfica de f, i les asímptotes dibuixades són les de f.
+    const e = llegeixEsbos(tex), prop = (a, b) => Math.abs(a - b) <= 1.5 * Math.max(e.dx, e.dy);
+    if (e.corba.length) comprova(!fallaCorba(e, x => (c.dinsDom(x) ? model.f(x) : NaN), {ymin: e.y(284), ymax: e.y(16)}), () => `${lloc}: ${fallaCorba(e, model.f, {ymin: e.y(284), ymax: e.y(16)})}`);
+    comprova(mateixosAprox(e.asimptotes.filter(a => a.v !== undefined).map(a => a.v), c.verticals, prop), () => `${lloc}: les asímptotes verticals dibuixades no són x = ${c.verticals}`);
+    for (const a of e.asimptotes.filter(q => q.v === undefined)) {
+      const [m, n] = a.h !== undefined ? [0, a.h] : [a.m, a.n];
+      comprova([1, -1].some(s => prop(limitNum(x => model.f(x) - Math.round(m * 100) / 100 * x, {inf: s}), n)), () => `${lloc}: y = ${m}x + ${n} no és una asímptota`);
+    }
+    return;
+  }
+  if (tipus === 'apartat') { comprova(TITOLS_GRAFICA.some(t => t === tex.slice(1) || (c.ccss && t.replace(' i asímptotes obliqües', '') === tex.slice(1))), () => `${lloc}: títol desconegut`); return; }
   const identitat = (text, g) => {
     // «(…)'»: la derivada (indicada) de l'expressió de dins, numèrica.
     const dins = /^\((.*)\)'$/.exec(text);
@@ -6376,21 +6669,23 @@ function comprovaFilaGrafica(tipus, tex, model, c) {
   }
   if (tipus === 'asimptotes') {
     const t = textPla(tex);
-    const verticals = model.fora.filter(a => !Number.isFinite(c.limitF({a, costat: 1})));
+    const {verticals} = c;
     const lMes = c.limitF({inf: 1}), lMenys = c.limitF({inf: -1});
     if (/vertical/.test(t)) {
       const xs = t.startsWith('«Nohi') ? [] : [...t.matchAll(/x=([^«]+)/g)].map(m => valorNum(m[1]).v);
       comprova(mateixosValors(xs, verticals), () => `${lloc}: «${t}», però les asímptotes verticals són x = ${verticals}`);
     } else if (/horitzontal/.test(t)) {
-      const h = Number.isFinite(lMes) ? lMes : null;
-      comprova(t.startsWith('«Nohi') ? h === null : (h !== null && quasiIgual(valorNum(t.split('y=')[1]).v, h, 1e-6) && quasiIgual(lMenys, h, 1e-6)),
-        () => `${lloc}: «${t}», però el límit a l'infinit és ${lMes}`);
+      // «Asímptota horitzontal a +∞: y = 0»: només la d'aquell costat; si no ho diu, la dels dos.
+      const h = Number.isFinite(lMes) ? lMes : null, nomesMes = /a»\+∞/.test(t);
+      comprova(t.startsWith('«Nohi') ? h === null && !Number.isFinite(lMenys) : (h !== null && quasiIgual(valorNum(t.split('y=')[1]).v, h, 1e-3) && (nomesMes ? !Number.isFinite(lMenys) : quasiIgual(lMenys, h, 1e-3))),
+        () => `${lloc}: «${t}», però els límits a l'infinit són ${lMes} i ${lMenys}`);
     } else if (/obliq/.test(t)) {
       // «Asímptota obliqua a +∞: …» (o a −∞): la d'aquell costat; si no ho diu, la de +∞ (i és la mateixa a −∞).
       const costat = /a-∞/.test(t.replace(/«|»/g, '')) ? -1 : 1;
       const lCostat = costat > 0 ? lMes : lMenys;
       const m = Math.round(limitNum(x => model.f(x) / x, {inf: costat}) * 1e6) / 1e6;
-      const hiHa = !Number.isFinite(lCostat) && Number.isFinite(m) && Math.abs(m) > 1e-9;
+      comprova(!c.ccss, () => `${lloc}: a CCSS no hi ha asímptotes obliqües`);
+      const hiHa = Math.abs(lCostat) === Infinity && Number.isFinite(m) && Math.abs(m) > 1e-9;
       if (t.startsWith('«Nohi')) comprova(!hiHa, () => `${lloc}: sí que hi ha asímptota obliqua`);
       else {
         const n = limitNum(x => model.f(x) - m * x, {inf: costat});
@@ -6571,10 +6866,14 @@ seccio("gràfica d'una funció", () => {
   const ids = GraficaFuncio.PROBLEMES.map(p => p.id);
   comprova(iguals(ids.slice().sort(), Object.keys(MODELS_GRAFICA).sort()), () => `gràfica d'una funció: falta el model d'algun problema (${ids})`);
   for (const id of ids) if (MODELS_GRAFICA[id]) comprovaGrafica(id);
+  // Des de CCSS: sense obliqües ni trigonometria.
+  const ccss = GraficaFuncio.web.ccss.exemples.map(v => v.p);
+  comprova(ccss.length >= 8 && !['racional-obliqua', 'arrel-obliques', 'sinus-cosinus'].some(id => ccss.includes(id)), () => `gràfica, CCSS: els exemples són ${ccss}`);
+  for (const id of ccss) comprovaGrafica(id, true);
   // Les adreces: ?p=<id>, i un id que no existeix.
   for (const id of ids) comprova(iguals(GraficaFuncio.llegeixAdreca({p: id}), {valors: {p: id}}), () => `gràfica: adreça ?p=${id}`);
   comprova(GraficaFuncio.llegeixAdreca({p: 'no'}).error, () => 'gràfica: una adreça amb un problema que no existeix');
-  return `${ids.length} funcions`;
+  return `${ids.length} funcions, i ${ccss.length} des de CCSS`;
 });
 
 
@@ -6896,6 +7195,8 @@ seccio('tècnica de derivació: cada línia és certa i les regles són les espe
     'cadena-doble-arrel': [x => q(l(x*x+1)), x => x/((x*x+1)*q(l(x*x+1))), [-1.5,0.5,1,2], ['cadena','cadena','basica']],
     'producte-cadena': [x => x*x*e(3*x), x => x*e(3*x)*(2+3*x), [-1,-0.4,0.3,1], ['producte','cadena','basica']],
     'quocient-cadena': [x => l(2*x+1)/x, x => (2*x/(2*x+1)-l(2*x+1))/(x*x), [-0.3,0.3,1,2.5], ['quocient','cadena','basica']],
+    'producte-sinus': [x => x*x*Math.sin(x), x => 2*x*Math.sin(x)+x*x*Math.cos(x), TOT, ['producte','basica']],
+    'sinus-cosinus': [x => Math.sin(3*x)+Math.cos(x), x => 3*Math.cos(3*x)-Math.sin(x), TOT, ['suma','cadena','basica']],
   };
   const CL = [[/^La derivada d'una suma/,'suma'],[/^(El signe menys|Un nombre que multiplica)/,'constant'],[/^(Hi ha un producte|La regla del producte)/,'producte'],[/^(Hi ha un quocient|La regla del quocient)/,'quocient'],[/^(Torna a aparèixer[^.]*\. )?Regla de la cadena/,'cadena'],[/^(Aplica (la|les) derivad|Deriva (el|els) polinomis? directament)/,'basica']];
   const pro = (a, b, t) => Math.abs(a - b) <= t * Math.max(1, Math.abs(a), Math.abs(b));
@@ -6924,15 +7225,15 @@ seccio('tècnica de derivació: cada línia és certa i les regles són les espe
       case 'crida': {
         if (n.nom === 'D') { const h = 1e-3 * Math.max(1, Math.abs(x)), g = t => ev(n.arg, t);
           return (-g(x+2*h) + 8*g(x+h) - 8*g(x-h) + g(x-2*h)) / (12*h); }
-        return {ln: Math.log, sqrt: Math.sqrt, exp: Math.exp}[n.nom](ev(n.arg, x));
+        return {ln: Math.log, sqrt: Math.sqrt, exp: Math.exp, sin: Math.sin, cos: Math.cos}[n.nom](ev(n.arg, x));
       }
     }
     throw new Error('ev ' + n.tipus);
   };
   const fila = tex => { const pla = textPla(tex), i = pla.indexOf('='); return {esq: pla.slice(0, i), dre: pla.slice(i + 1)}; };
-  const arbre = dre => M.llegeix(ambD(dre).replace(/([0-9a-zA-Z)])(sqrt\(|ln\()/g, '$1*$2'), {funcions: ['D']});
+  const arbre = dre => M.llegeix(ambD(dre).replace(/([0-9x)])(sqrt\(|ln\(|sin\(|cos\()/g, '$1*$2'), {funcions: ['D']});
 
-  comprova(Object.keys(MODELS).join() === TecnicaDerivacio.problemes.map(p => p.id).join(), 'tècnica derivació: els 20 models coincideixen amb les funcions');
+  comprova(Object.keys(MODELS).join() === TecnicaDerivacio.problemes.map(p => p.id).join(), 'tècnica derivació: els models coincideixen amb les funcions');
   for (const p of TecnicaDerivacio.problemes) {
     const [f, df, punts, regles] = MODELS[p.id];
     const nom = `tècnica derivació ${p.id}`;
@@ -7592,8 +7893,10 @@ function comprovaEquacionsRecta(passos, id) {
   const puntDe = m => (id === 'dos-punts' ? erVec(model.A) : ambM ? model.P(m) : erVec(model.P));
   const u = id === 'dos-punts' ? Geometria.resta(erVec(model.B), erVec(model.A)) : erVec(model.u);
   const paral = (a, b) => !Geometria.esZero(a) && Geometria.esZero(Geometria.vectorial(a, b));
+  // «Equació contínua: r: …»: el nom no és part de l'equació
+  const senseNom = t => t.replace(/\\text\{Equaci[^}]*\}\\quad /, '');
   const val = (t, vars) => exacte(M.llegeix(t, {variables: ['x', 'y', 'z', 'L', 'N', 'm']}), {variables: vars, funcions: {}});
-  const pla = textTex => textPla(textTex.replace(/\\begin\{array\}\{l\}|\\end\{array\}|\\\\\[4pt\]|\\qquad/g, ' ')).replace(/λ/g, 'L').replace(/μ/g, 'N')
+  const pla = textTex => textPla(senseNom(textTex).replace(/\\begin\{array\}\{l\}|\\end\{array\}|\\\\\[4pt\]|\\qquad/g, ' ')).replace(/λ/g, 'L').replace(/μ/g, 'N')
     .replace(/\(\((-?\d+)\)\/\((\d+)\)\)/g, '$1/$2');   // les fraccions numèriques, sense parèntesis: (1/2, -2, 0)
   // El pla del model: n = u × v (calculat aquí) i el punt.
   const nPla = model.v ? Geometria.vectorial(erVec(model.u), erVec(model.v)) : null;
@@ -7691,6 +7994,9 @@ function comprovaEquacionsRecta(passos, id) {
         }
       } else if (fila === FILA.dades || fila === FILA.reescriu || fila === FILA.continua) {
         for (const m of mostres) esRecta(t, m, on);
+      } else if (fila === FILA.generic) {
+        comprova(id === 'pla', () => `${on}: fila del pla en un problema de rectes`);
+        comprovaPuntG(tex, nomQ => (nomQ === 'P' ? erVec(model.P) : null), on);
       } else if (fila === FILA.det || fila === FILA.desenvolupa || fila === FILA.pla) {
         comprova(id === 'pla', () => `${on}: fila del pla en un problema de rectes`);
         let f;
@@ -7957,19 +8263,67 @@ seccio('regla de Ruffini', () => {
   return `${valids} polinomis, ${passos} passos, ${linies} línies (${ambFall} amb descartats, ${dobles} amb arrels dobles)`;
 });
 
+/**
+ * El botó «Un altre exemple» (P.atzar): n dades bones de cada variant. La majoria han de valer (motor.js en prova 2.000 cada vegada),
+ * han de ser variades i de la variant que hi ha, i no hi pot haver cap −0 (s'escriuria «-0»).
+ */
+function dadesAtzar(P, nom, n) {
+  if (!P.atzar) return [];
+  const r = aleatori(20261227), s = {enter: (a, b) => a + Math.floor(r() * (b - a + 1)), tria: l => l[Math.floor(r() * l.length)]};
+  const bones = [];
+  for (const base of P.modes ? P.modes.opcions.map(o => P.exemples.find(e => e[P.modes.id] === o.valor)) : [P.perDefecte]) {
+    let provades = 0;
+    const meves = [];
+    while (meves.length < n && provades < 20 * n) {
+      const v = Object.assign({}, base, P.atzar(s, base));
+      provades++;
+      comprova(!Object.values(v).some(x => Object.is(x, -0)), () => `${nom}: «Un altre exemple» dona un −0: ${JSON.stringify(v)}`);
+      if (P.modes) comprova(v[P.modes.id] === base[P.modes.id], () => `${nom}: «Un altre exemple» canvia de variant`);
+      if (!P.valida(v)) meves.push(v);
+    }
+    comprova(meves.length === n && provades <= 3 * n, () => `${nom}: «Un altre exemple» només encerta ${meves.length} de ${provades} vegades`);
+    comprova(new Set(meves.map(v => JSON.stringify(v))).size >= n / 2, () => `${nom}: «Un altre exemple» repeteix massa`);
+    bones.push(...meves);
+  }
+  return bones;
+}
+
+/** Un procediment, tal com es veu des de cada web: Matemàtiques i, si té proc.web, la variant de CCSS (el motor hi posa aquelles propietats). */
+const enCadaWeb = P => [P].concat(Object.values((P && P.web) || {}).map(w => Object.assign({}, P, w)));
+
+/* ── POSICIÓ RELATIVA DE TRES PLANS ────────────────────────────────── */
+
+seccio('tres plans', () => {
+  // El model: la posició surt aquí de comptar solucions i de comparar les parelles d'equacions, sense llegir la pàgina.
+  const RANGS = {punt: [3, 3], recta: [2, 2], prisma: [2, 3], paralels: [2, 3], coincidents: [2, 2], 'tres-paralels': [1, 2]};
+  const PARALELS = {punt: 0, recta: 0, prisma: 0, paralels: 1, coincidents: 1, 'tres-paralels': 3};
+  const prop = (u, v) => u.every((x, i) => v.every((y, j) => u[i] * v[j] === u[j] * v[i]));
+  comprova(iguals(Object.keys(RANGS), TresPlans.problemes.map(p => p.id)), 'tres plans: els problemes del model');
+  for (const p of TresPlans.problemes) {
+    const S = p.S.map(f => f.map(x => fr(x))), llista = TresPlans.passos({p: p.id}), final = llista[llista.length - 1].files, tot = [[0, 1], [0, 2], [1, 2]];
+    comprovaGuio(llista, TresPlans.files, p.id);
+    comprovaCreix(llista, p.id, [TresPlans.FILA.esquema]);
+    const [r, rA] = [Matrius.rangN(S.map(f => f.slice(0, 3))), Matrius.rangN(S)];
+    comprova(iguals([r, rA], RANGS[p.id]) && textPla(final[TresPlans.FILA.rangs]).replace(/[^\d]/g, '') === `${r}${rA}`, `${p.id}: els rangs són ${r} i ${rA}`);
+    comprova(tot.filter(([i, j]) => prop(p.S[i].slice(0, 3), p.S[j].slice(0, 3))).length === PARALELS[p.id], `${p.id}: normals proporcionals`);
+    comprova(tot.filter(([i, j]) => prop(p.S[i], p.S[j])).length === (p.id === 'coincidents' ? 1 : 0), `${p.id}: plans coincidents`);
+    comprova(TresPlans.llegeixAdreca(TresPlans.escriuAdreca({p: p.id})).valors.p === p.id, `${p.id}: adreça`);
+  }
+  return `${TresPlans.problemes.length} posicions`;
+});
+
 seccio('regles generals de totes les pàgines', () => {
   const PAGINES = {RectaTangent: 'recta-tangent', Creixement: 'creixement', Extrems: 'extrems', PolinomiCondicions: 'polinomi-condicions',
     Optimitzacio: 'optimitzacio', Asimptotes: 'asimptotes', Bolzano: 'bolzano', Primitiva: 'primitiva', Barrow: 'barrow', AreaEix: 'area-eix',
     AreaCorbes: 'area-corbes', AreaParametre: 'area-parametre', Domini: 'domini', ProbabilitatTotal: 'probabilitat-total', Bayes: 'bayes', Binomial: 'binomial',
     Determinant: 'determinant', Rang: 'rang', Inversa: 'inversa', EquacioMatricial: 'equacio-matricial', Discussio: 'discussio',
     SistemaSCI: 'sistema-sci', Esglaonar: 'esglaonar', Pla: 'pla', RectaPlans: 'recta-plans', RectaPla: 'recta-pla', DuesRectes: 'dues-rectes',
-    Distancies: 'distancies', Projeccions: 'projeccions', AreaVolum: 'area-volum', PerpendicularComuna: 'perpendicular-comuna', GraficaFuncio: 'grafica-funcio', TecnicaDerivacio: 'tecnica-derivacio', OperacionsMatrius: 'operacions-matrius', IntegralsImmediates: 'integrals-immediates', EquacionsRecta: 'equacions-recta', Ruffini: 'ruffini'};
+    Distancies: 'distancies', Projeccions: 'projeccions', AreaVolum: 'area-volum', PerpendicularComuna: 'perpendicular-comuna', GraficaFuncio: 'grafica-funcio', TecnicaDerivacio: 'tecnica-derivacio', OperacionsMatrius: 'operacions-matrius', IntegralsImmediates: 'integrals-immediates', EquacionsRecta: 'equacions-recta', Ruffini: 'ruffini', TresPlans: 'tres-plans'};
   // Comprovacions que formen part del mètode (no són opcionals): les hipòtesis de Bolzano, f'' dels extrems que demana l'enunciat.
   const AMB_COMPROVACIO = new Set(['bolzano', 'polinomi-condicions', 'optimitzacio']);   // optimització: «comprovar que A''(10) < 0» és el mètode, no una comprovació de més (David, 19/11/2026)
   const sense = t => t.replace(/\\htmlData\{[^}]*\}/g, '');
   let pagines = 0, passos = 0;
-  for (const [global, pag] of Object.entries(PAGINES)) {
-    const P = globalThis[global];
+  for (const [global, pag, P] of Object.entries(PAGINES).flatMap(([g, p]) => enCadaWeb(globalThis[g]).map(P => [g, p, P]))) {
     comprova(P, () => `falta el procediment ${global}`);
     if (!P) continue;
     pagines++;
@@ -7977,6 +8331,9 @@ seccio('regles generals de totes les pàgines', () => {
     const casos = [];
     for (const e of P.exemples || []) casos.push(Object.assign({}, P.perDefecte || {}, e));
     if (P.modes) for (const o of P.modes.opcions) for (const e of P.exemples || []) casos.push(Object.assign({}, P.perDefecte || {}, e, {[P.modes.id]: o.valor}));
+    // Tota pàgina amb editor té el botó «Un altre exemple» (David, 27/12/2026)
+    comprova(!P.editor.length || typeof P.atzar === 'function', () => `${pag}: té editor però no «Un altre exemple» (atzar)`);
+    casos.push(...dadesAtzar(P, pag, 60));
     for (const v of casos) {
       if (P.valida && P.valida(v)) continue;
       const llista = P.passos(v);
@@ -8007,6 +8364,15 @@ seccio('regles generals de totes les pàgines', () => {
             try { pla = textPla(l.replace(/\\end\{array\}.*$/, '').replace(/^\s*&/, '')); } catch (e) { continue; }
             comprova(!/^=-?[\d,.]+$/.test(pla), () => `${on}, fila ${f + 1}: «${pla}» sol en una línia`);
           }
+          // Com s'escriu a mà (David, 27/12/2026): el coeficient 1 no s'escriu (−x, no −1x), o porta punt (1 · ln(x)); i una cadena
+          // d'igualtats no diu dues vegades seguides el mateix (C = −4 = −4).
+          let escrit = '';
+          try { escrit = textPla(t.replace(/\\q?quad(?![a-z])|&|\\(?:begin|end)\{[a-z]*\}(?:\{[^}]*\})?/g, ';')); } catch (e) { escrit = ''; }
+          comprova(!/(^|[^\d,._])1(?=[a-zλμ])/.test(escrit), () => `${on}, fila ${f + 1}: un coeficient 1 escrit: «${escrit.slice(0, 90)}»`);
+          for (const l of escrit.split(/[;|:⇒⇔]/)) {
+            const parts = l.split('=');
+            comprova(parts.length < 3 || parts.every((x, k) => !k || !x || x !== parts[k - 1]), () => `${on}, fila ${f + 1}: diu dues vegades el mateix: «${l.slice(0, 90)}»`);
+          }
           // Davant d'un parèntesi, el producte porta punt (x · (x − 2), 2 · (x − 1)); les matrius, juxtaposades (A⁻¹B).
           if (pag !== 'equacio-matricial' && pag !== 'inversa' && pag !== 'operacions-matrius') {
             let pla = '';
@@ -8030,7 +8396,7 @@ seccio('regles generals de totes les pàgines', () => {
       }
     }
   }
-  return `${pagines} pàgines, ${passos} passos`;
+  return `${pagines} pàgines (comptant com es veuen des de cada web), ${passos} passos`;
 });
 
 // KaTeX amb throwOnError: false (com a les pàgines) no falla: dibuixa en vermell el que no entén (p. ex. «paral·lela» dins de
@@ -8053,15 +8419,15 @@ seccio('regles generals: KaTeX dibuixa totes les fórmules', () => {
     comprova(!error, () => `${on}: KaTeX no ho pot dibuixar (${error.slice(0, 110)}): «${tex.slice(0, 90)}»`);
   };
   const formulesDe = (text, on) => { for (const m of text.matchAll(/\$([^$]+)\$/g)) dibuixa(m[1], TEXT, on); };
-  const NOMS = ['RectaTangent', 'Creixement', 'Extrems', 'PolinomiCondicions', 'Optimitzacio', 'Asimptotes', 'Bolzano', 'Primitiva', 'Barrow',
+  const NOMS = ['RectaTangent', 'Domini', 'Creixement', 'Extrems', 'PolinomiCondicions', 'Optimitzacio', 'Asimptotes', 'Bolzano', 'Primitiva', 'Barrow',
     'AreaEix', 'AreaCorbes', 'AreaParametre', 'ProbabilitatTotal', 'Bayes', 'Binomial', 'Determinant', 'Rang', 'Inversa', 'EquacioMatricial',
-    'Discussio', 'SistemaSCI', 'Esglaonar', 'Pla', 'RectaPlans', 'RectaPla', 'DuesRectes', 'Distancies', 'Projeccions', 'AreaVolum', 'PerpendicularComuna', 'GraficaFuncio', 'TecnicaDerivacio', 'OperacionsMatrius', 'IntegralsImmediates', 'EquacionsRecta', 'Ruffini'];
-  for (const global of NOMS) {
-    const P = globalThis[global];
+    'Discussio', 'SistemaSCI', 'Esglaonar', 'Pla', 'RectaPlans', 'RectaPla', 'DuesRectes', 'Distancies', 'Projeccions', 'AreaVolum', 'PerpendicularComuna', 'GraficaFuncio', 'TecnicaDerivacio', 'OperacionsMatrius', 'IntegralsImmediates', 'EquacionsRecta', 'Ruffini', 'TresPlans'];
+  for (const [global, P] of NOMS.flatMap(g => enCadaWeb(globalThis[g]).map(P => [g, P]))) {
     if (!P) continue;
     const casos = [];
     for (const e of P.exemples || []) casos.push(Object.assign({}, P.perDefecte || {}, e));
     if (P.modes) for (const o of P.modes.opcions) for (const e of P.exemples || []) casos.push(Object.assign({}, P.perDefecte || {}, e, {[P.modes.id]: o.valor}));
+    casos.push(...dadesAtzar(P, global, 10));
     for (const v of casos) {
       if (P.valida && P.valida(v)) continue;
       const nom = `${global} ${JSON.stringify(v)}`;
@@ -8071,7 +8437,7 @@ seccio('regles generals: KaTeX dibuixa totes les fórmules', () => {
         formulesDe(pas.text, `${nom}, pas ${i + 1}`);
         pas.files.forEach((tex, f) => {
           if (!tex || tex.startsWith('<svg')) return;
-          if (tex.startsWith('§')) formulesDe(tex.slice(1).replace(/\{\{[^|}]*\|[^|}]*\|([^}]*)\}\}/g, '$1'), `${nom}, pas ${i + 1}, fila ${f + 1}`);
+          if (tex.startsWith('§')) formulesDe(tex.slice(1).replace(/\{\{[^|}]*\|[^|}]*\|(.*?)\}\}/g, '$1'), `${nom}, pas ${i + 1}, fila ${f + 1}`);
           else dibuixa(tex, PISSARRA, `${nom}, pas ${i + 1}, fila ${f + 1}`);
         });
       });

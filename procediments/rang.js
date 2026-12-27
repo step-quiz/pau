@@ -134,7 +134,7 @@ function passos(v) {
       pintaMatriu();
       linies2.push(K(`D${t}m`, texVmatriu(B)) + R(`D${t}q`, '=') + K(`D${t}p`, texDet2N(B))
         + R(`D${t}r`, '=') + K(`D${t}v`, texN(d) + (d.esZero() ? '' : ' \\neq 0')));
-      g.files[FILA.ordre2] = linies2.length > 1 ? `\\begin{array}{l} ${linies2.join(' \\\\[8pt] ')} \\end{array}` : linies2[0];
+      g.files[FILA.ordre2] = F.liniesSeparades(linies2);
       const quin = t === 0 ? `Has d'orlar l'element $a_{${i0 + 1}${j0 + 1}}$ (verd): afegeix-hi una fila i una columna (groc), la fila ${i + 1} i la columna ${j + 1}.`
         : `Una altra manera d'orlar-lo: afegint la fila ${i + 1} i la columna ${j + 1}.`;
       if (d.esZero()) {
@@ -176,7 +176,7 @@ function passos(v) {
         pintaMatriu();
         const inici = K(`T${t}m`, texVmatriu(B)) + R(`T${t}q`, '=');
         linies3.push(F.enLinies(inici, [K(`T${t}p`, texSarrusN(B))]));
-        const pinta3 = () => { g.files[FILA.ordre3] = linies3.length > 1 ? `\\begin{array}{l} ${linies3.join(' \\\\[10pt] ')} \\end{array}` : linies3[0]; };
+        const pinta3 = () => { g.files[FILA.ordre3] = F.liniesSeparades(linies3); };
         pinta3();
         g.afegeix(t === 0 ? `Orla el menor d'ordre 2 que acabes de trobar (verd) afegint la fila ${i + 1} i la columna ${j + 1} (groc): obtens un menor d'ordre 3. Calcula'l aplicant la regla de Sarrus.`
           : `Una altra manera d'orlar-lo: afegint la fila ${i + 1} i la columna ${j + 1}. Calcula aquest nou menor.`);

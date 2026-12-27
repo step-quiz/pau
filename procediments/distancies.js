@@ -69,7 +69,7 @@ const FORMULA = '\\dfrac{\\left|Ax_0 + By_0 + Cz_0 + D\\right|}{\\sqrt{A^2 + B^2
 function passosPuntPla(g, {Q, pla, nom, textFormula, final = true}) {
   const inici = K('Fl', nom) + R('Fq', '=');
   g.files[FILA.formula] = inici + K('Fg', FORMULA);
-  g.afegeix(textFormula || 'Cal aplicar aquesta fórmula.');
+  g.afegeix(textFormula || 'Aplica la fórmula de la distància: $(x_0,\\ y_0,\\ z_0)$ són les coordenades del punt, i $A$, $B$, $C$ i $D$ són els nombres de l\'equació del pla.');
   const peces = [K('Fs', `\\dfrac{\\left|${G.texSubstitucio(pla.n, pla.D, Q)}\\right|}{${G.texModul(pla.n)}}`)];
   g.files[FILA.formula] = F.enLinies(inici, peces);
   g.afegeix('Substitueix-hi les coordenades del punt i els coeficients del pla.');
@@ -79,8 +79,8 @@ function passosPuntPla(g, {Q, pla, nom, textFormula, final = true}) {
   if (final) g.classes[FILA.formula] = 'final';
   const rS = G.arrelQuadrada(S);
   g.afegeix(rS.m === 1
-    ? `Calcula el numerador (recorda que hi ha un valor absolut) i el denominador. La distància és $${G.texArrel(d)} u$.`
-    : `Calcula: al numerador tens $\\left|${M.texNombre(N)}\\right| = ${M.texNombre(N.abs())}$; al denominador, $\\sqrt{${M.texNombre(S)}}$. Racionalitza (multiplica numerador i denominador per $\\sqrt{${M.texNombre(S)}}$)${N.esZero() ? '' : ' i simplifica'}. La distància és $${G.texArrel(d)} u$.`);
+    ? `Calcula el numerador (recorda que hi ha un valor absolut) i el denominador. La distància és $${G.texArrel(d)}$ unitats.`
+    : `Calcula: al numerador tens $\\left|${M.texNombre(N)}\\right| = ${M.texNombre(N.abs())}$; al denominador, $\\sqrt{${M.texNombre(S)}}$. Racionalitza (multiplica numerador i denominador per $\\sqrt{${M.texNombre(S)}}$)${N.esZero() ? '' : ' i simplifica'}. La distància és $${G.texArrel(d)}$ unitats.`);
   return d;
 }
 
@@ -126,8 +126,8 @@ function passos(valors) {
       K('Pt', `${prop.tex},\\quad ${M.texNombre(p.sigma.D)} \\neq ${M.texNombre(k)} \\cdot ${M.texEntreParentesis(p.pi.D)}\\ \\Rightarrow\\ \\pi_1 \\parallel \\pi_2`)]);
     g.afegeix(`Els vectors normals són proporcionals ($\\vec{n}_2 = ${M.texNombre(k)}\\,\\vec{n}_1$), i els termes independents no segueixen la mateixa proporció: `
       + 'per tant, els plans són paral·lels.');
-    g.files[FILA.esquema] = G.esquema('paralels');
-    g.afegeix('Dos plans paral·lels són a la mateixa distància en tots els seus punts.');
+    g.files[FILA.esquema] = G.esquema('distancia-plans');
+    g.afegeix('Dos plans paral·lels són a la mateixa distància en tots els seus punts: tria un punt $P$ de $\\pi_1$ i calcula la seva distància a $\\pi_2$.');
     const j = p.pi.n.findIndex(x => !x.esZero());
     const Q = [0, 1, 2].map(c => (c === j ? p.pi.D.oposada().quocient(p.pi.n[j]) : fr(0)));
     const zeros = [0, 1, 2].filter(c => c !== j).map(c => G.VARS[c]);
@@ -168,7 +168,7 @@ function passos(valors) {
     g.afegeix('Un pla paral·lel a $\\pi$ té el mateix vector normal: només canvia el terme independent, $D$.');
     const inici = K('Fl', 'd(\\pi, \\pi\')') + R('Fq', '=');
     g.files[FILA.formula] = inici + K('Fg', `\\dfrac{\\left|D - D_{\\pi}\\right|}{\\sqrt{A^2 + B^2 + C^2}}`);
-    g.afegeix('La fórmula per trobar la distància entre dos plans paral·lels escrits amb els mateixos coeficients $A$, $B$, $C$ és la següent.');
+    g.afegeix('Aplica la fórmula de la distància entre dos plans paral·lels que tenen els mateixos coeficients $A$, $B$ i $C$. $D$ i $D_{\\pi}$ són els termes independents de $\\pi\'$ i de $\\pi$.');
     const Dmenys = p.pi.D.signe() < 0 ? ` + ${M.texNombre(p.pi.D.abs())}` : ` - ${M.texNombre(p.pi.D)}`;
     const absD = p.pi.D.esZero() ? 'D' : `D${Dmenys}`;
     g.files[FILA.formula] = inici + K('Fs', `\\dfrac{\\left|${absD}\\right|}{${G.texModul(p.pi.n)}}`) + R('Fe', '=') + K('Fd', M.texNombre(p.d));
@@ -221,9 +221,9 @@ function passos(valors) {
     const W = G.modul2(w), U = G.modul2(p.r.u);
     const peces = [K('Fs', `\\dfrac{${G.texModul(w)}}{${G.texModul(p.r.u)}}`), ' = ' + K('Fa', `\\dfrac{\\sqrt{${M.texNombre(W)}}}{\\sqrt{${M.texNombre(U)}}}`)];
     const d = G.arrelQuadrada(W.quocient(U));
-    const dins = `\\sqrt{${M.texNombre(W.quocient(U))}}`;                     // les dues arrels en una
+    const dins = `\\sqrt{${F.texGran(W.quocient(U))}}`;                     // les dues arrels en una
     if (G.texArrel(d) === dins) peces.push(' = ' + K('Fr', dins));
-    else peces.push(' = ' + K('Fb', dins), ' = ' + K('Fr', G.texArrel(d)));
+    else peces.push(' = ' + K('Fb', dins), ' = ' + K('Fr', G.texArrelGran(d)));
     g.files[FILA.formula] = F.enLinies(inici, peces);
     g.classes[FILA.formula] = 'final';
     g.afegeix(`Calcula els dos mòduls de vectors: $|\\overrightarrow{QP} \\times \\vec{u}| = \\sqrt{${M.texNombre(W)}}$ i $|\\vec{u}| = \\sqrt{${M.texNombre(U)}}$. Divideix (les dues arrels en una) i simplifica. `

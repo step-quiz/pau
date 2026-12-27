@@ -180,8 +180,13 @@ PROVES.continuitat = Continuitat => {
   };
   const COMPARA = {'\\le': (a, b) => a <= b, '<': (a, b) => a < b, '>': (a, b) => a > b};
   const dreta = (f, x) => Math.round(f(x + 1e-7) * 1e4) / 1e4, esquerra = (f, x) => Math.round(f(x - 1e-7) * 1e4) / 1e4;
-  espera(iguals(Continuitat.PROBLEMES.map(p => p.id), Object.keys(MODEL)), 'continuitat: el model té els mateixos problemes');
-  for (const {id, finestra: {x: [x0, x1], y: [y0, y1]}} of Continuitat.PROBLEMES) {
+  for (const p of Continuitat.PROBLEMES.filter(q => q.guio)) {
+    comprovaGuio(Continuitat.passos({p: p.id}), Continuitat, `continuitat, ${p.id}`);
+    comprovaEscrit({guio: p.guio.map(q => ({...q, tex: q.tex.replace(/^\\lim\\limits_\{x \\to 2\^\{[-+]\}\} f\(x\) = /, '')})).filter(q => !q.tex.startsWith('3 ')).map(q => ({...q, tex: q.tex.replace('f(2) = ', '')}))}, {}, {m: 3}, `continuitat, ${p.id}`);
+    espera(4 + 3 === 3 * 2 + 1 && p.text.includes('x^{2} + m') && p.text.includes('3x + 1'), 'continuitat, parametre: el model');
+  }
+  espera(iguals(Continuitat.PROBLEMES.filter(p => !p.guio).map(p => p.id), Object.keys(MODEL)), 'continuitat: el model té els mateixos problemes');
+  for (const {id, finestra: {x: [x0, x1], y: [y0, y1]}} of Continuitat.PROBLEMES.filter(p => !p.guio)) {
     const m = MODEL[id], {f, canvis, fi, salts} = m, F = Continuitat.FILA, on = `continuitat, ${id}`;
     const passos = Continuitat.passos({p: id});
     comprovaGuio(passos, Continuitat, on);
@@ -490,6 +495,19 @@ PROVES.interval = Interval => {
     espera((prop ? ['cas', 'n', 'k', 'c', 'rp'] : ['cas', 'n', 'm', 'd', 'c', 'r']).every(k => tornada[k] === v[k]), `${on}: anada i tornada de l'adreça`);
   }
   for (const v of Interval.exemples) comprovaInterval(v);
+  // «Un altre exemple»: totes les dades valen, i el valor antic surt a dins i a fora
+  let llavor = 7;
+  const r01 = () => { llavor = (llavor * 48271) % 2147483647; return llavor / 2147483647; };
+  const s = {enter: (a, b) => a + Math.floor(r01() * (b - a + 1)), tria: l => l[Math.floor(r01() * l.length)]};
+  for (const cas of Interval.CASOS) {
+    const abans = [dinsVist, foraVist], inicial = Interval.exemples.find(e => e.cas === cas);
+    for (let i = 0; i < 300; i++) {
+      const v = {...inicial, ...Interval.atzar(s, inicial)};
+      espera(v.cas === cas && Interval.valida(v) === null, `interval: «Un altre exemple» dona ${JSON.stringify(v)}: ${Interval.valida(v)}`);
+      comprovaInterval(v);
+    }
+    espera(dinsVist - abans[0] > 60 && foraVist - abans[1] > 60, `interval, cas ${cas}: «Un altre exemple», gairebé sempre la mateixa conclusió`);
+  }
   const base = Interval.perDefecte;
   for (const c of [0, 1]) {
     for (const n of [2, 7, 30, 36, 50, 81, 100, 175, 300, 999, 2500]) {
@@ -579,14 +597,17 @@ PROVES.normal = Normal => {
       }
       const linies = k === F.examen ? net.replace(/\\begin\{array\}\{l\}|\\end\{array\}/g, '').split(/\\\\\[6pt\]/) : [net];
       for (const l of linies) {
-        const vals = l.trim().split('=').map(t => { const w = probabilitat(t.replace(/\s/g, ''), m); return w === null ? valor(t)(0) : w; });
+        // La binomial només s'aproxima amb la Z: entre la X i la Z hi va «≈»; a la resta de llocs, «=».
+        const signes = l.match(/=|\\approx/g) || [];
+        if (k === F.ambZ) espera(signes.every((r, j) => (r === '\\approx') === (Boolean(m.n) && j === 0)), `${aqui}: «=» o «≈»: ${l}`);
+        const vals = l.trim().split(/=|\\approx/).map(t => { const w = probabilitat(t.replace(/\s/g, ''), m); return w === null ? valor(t)(0) : w; });
         vals.slice(1).forEach(w => espera(Math.abs(w - vals[0]) < 0.0003, () => `${aqui}: ${l} (${vals})`));
         if (k === F.pregunta || k === F.ambZ) espera(Math.abs(vals[0] - m.r) < 0.0003, `${aqui}: no és la pregunta: ${l}`);
       }
     }));
     for (const k of [F.dades, F.pregunta, F.examen, F.formula, F.z1, F.ambZ, F.dibuix].concat(m.a !== null && m.b !== null ? [F.z2] : [F.fora, F.cua]).concat(m.n ? [F.repeticions, F.binomial] : [])) espera(vistes.has(k), `${on}: la fila ${k} no s'escriu mai`);
     const final = passos[passos.length - 1].files, dec = x => String(x).replace('.', ',');
-    espera(final[F.resposta].includes(` és ${dec(m.r)}, és a dir, del ${dec(+(100 * m.r).toFixed(1))} %.`), `${on}: resposta ${final[F.resposta]}`);
+    espera(final[F.resposta].includes(` és ${m.n ? 'aproximadament ' : ''}${dec(m.r)}, és a dir, del ${dec(+(100 * m.r).toFixed(1))} %.`), `${on}: resposta ${final[F.resposta]}`);
     espera(senseClaus(final[F.ambZ]).endsWith(`=${dec(m.r).replace(',', '{,}')}`), `${on}: resultat ${senseClaus(final[F.ambZ])}`);
   }
 };
@@ -600,8 +621,19 @@ PROVES['sistema-text'] = SistemaText => {
     entrepans: {sol: [35, 45, 70], dades: [150, 10], total: 150, cond: [(x, y) => y === x + 10, (x, y, z) => z === 2 * x]},
     motxilles: {sol: [15, 50], dades: [40, 25, 2, 1, 80, 1850], total: null, cond: [(x, y) => 40 * x + 25 * y === 1850, (x, y) => 2 * x + y === 80]},
   };
-  espera(iguals(SistemaText.PROBLEMES.map(p => p.id), Object.keys(MODEL_TEXT)), 'sistema-text: el model té els mateixos problemes');
-  for (const {id, text} of SistemaText.PROBLEMES) {
+  espera(iguals(SistemaText.PROBLEMES.filter(p => !p.guio).map(p => p.id), Object.keys(MODEL_TEXT)), 'sistema-text: el model té els mateixos problemes');
+  for (const p of SistemaText.PROBLEMES.filter(q => q.guio)) {
+    // dues equacions i tres incògnites: tot és cert per a cada solució, és a dir, per a uns quants valors de z
+    const on = `sistema-text, ${p.id}`, [xDe, yDe, bona] = {begudes: [z => 20 + z, z => 80 - 2 * z, null], llibres: [z => 30 + z, z => 30 - 2 * z, 10], esmorzar: [z => 6 - 2 * z, z => z + 1, null]}[p.id];
+    comprovaGuio(SistemaText.passos({p: p.id}), SistemaText, on);
+    for (const z of bona === null ? [1, 2.5, 7] : [bona]) for (const t of p.guio.flatMap(q => q.files || [[q.f, q.tex]]).map(q => q[1]).filter(q => !/^§/.test(q))) {
+      const net = t.replace(/\\left\\\{|\\right\./g, '').replace(/\\begin\{array\}\{l\}|\\end\{array\}/g, '');
+      for (const l of net.split('\\\\[6pt]')) espera(comprovaLinia(l.replace(/\\ \\text\{.*$/, '').replace(/^\\ \\Rightarrow\\ /, ''), {}, {x: xDe(z), y: yDe(z), z}, on), `${on}: fals ${l} (z = ${z})`);
+    }
+    const E = {begudes: (x, y, z) => x + y + z === 100 && x + 2 * y + 3 * z === 180, llibres: (x, y, z) => x + y + z === 60 && 10 * x + 15 * y + 20 * z === 750, esmorzar: (x, y, z) => x + y + z === 7 && 2 * x + y + 3 * z === 13 && 3 * x + 2 * y + 4 * z === 20}[p.id];
+    for (const z of [1, 2, 10]) espera(E(xDe(z), yDe(z), z), `${on}: el model`);
+  }
+  for (const {id, text} of SistemaText.PROBLEMES.filter(q => !q.guio)) {
     const m = MODEL_TEXT[id], F = SistemaText.FILA, on = `sistema-text, ${id}`, sol = [...m.sol, 0].slice(0, 3), N = m.sol.length;
     // el model només té una solució amb nombres naturals, i és aquesta
     const solucions = [];
@@ -737,6 +769,83 @@ PROVES.taula = Taula => {
     // no hi ha cap lletra a les preguntes que no s'hagi explicat abans
     const lletres = new Set(esdeveniments.map(e => e[0]));
     for (const p of preguntes) for (const [, dins] of senseClaus(p.tex).matchAll(/P\(([^)]*)\)/g)) for (const l of dins.split(/\\cup|\\cap|\\mid/)) espera(lletres.has(l.trim()), `${on}: «${l.trim()}» no té nom`);
+  }
+};
+
+/** Una línia amb funcions («C(4) = 11», «f'(t) = …», «a ⇒ b»): cada «=» és cert. «noms»: {C: funció}; x: el valor de les incògnites. */
+function comprovaLinia(tex, noms, x, on) {
+  let bo = true, n = 0;
+  const net = senseClaus(tex).replace(/\\begin\{array\}\{l\}|\\end\{array\}|\\\\\[8pt\]|\\qquad/g, ' ');
+  for (const eq of net.split(/\\Rightarrow|,\\quad/)) {
+    const vals = eq.split(/=|>|</).map(m => {
+      let t = sensePunts(m).replace(/\{,\}/g, '.').replace(/\\ /g, ' ').trim();
+      t = treu(t, '\\dfrac', 2, (a, b) => `((${a})/(${b}))`).replace(/\\cdot/g, '*').replace(/\^\{(\d+)\}/g, '**$1').replace(/([A-Zf])'/g, 'd$1');
+      t = t.replace(/(\d|\))\s*(?=[xtyzmn(])/g, '$1*').replace(/(^|\()\s*-/g, '$1-1*');
+      const claus = Object.keys(noms), vars = Object.keys(x);
+      return new Function(...claus, ...vars, `return ${t};`)(...claus.map(k => noms[k]), ...vars.map(k => x[k]));
+    });
+    const ops = eq.match(/=|>|</g) || [];
+    ops.forEach((o, i) => { n++; if (!(o === '=' ? proper(vals[i], vals[i + 1], 1e-6) : o === '>' ? vals[i] > vals[i + 1] : vals[i] < vals[i + 1])) bo = false; });
+  }
+  espera(n > 0, `${on}: cap igualtat a ${net}`);
+  return bo;
+}
+const derivada = f => x => (f(x - 2e-3) - 8 * f(x - 1e-3) + 8 * f(x + 1e-3) - f(x + 2e-3)) / 12e-3;
+/** Els passos d'un problema de guio-escrit.js: les identitats, certes per a uns quants valors; les equacions, només per a la solució. */
+function comprovaEscrit(p, noms, sol, on) {
+  for (const [i, pas] of p.guio.entries()) for (const [f, tex] of pas.files || [[pas.f, pas.tex]]) {
+    if (/^(§|<svg)/.test(tex)) continue;
+    const aqui = `${on}, guió ${i + 1}, fila ${f}`, t = tex.replace(/^\s*,\\quad/, '').replace(/^\\ \\Rightarrow\\ /, '');
+    if (/^\s*=/.test(t)) { const abans = p.guio.slice(0, i).flatMap(q => q.files || [[q.f, q.tex]]).filter(q => q[0] === f).map(q => q[1]).join(''); espera(comprovaLinia(abans + t, noms, sol, aqui), `${aqui}: fals ${abans + t}`); continue; }
+    if (/\\lim|mx \+ n/.test(t)) continue;
+    espera(comprovaLinia(t, noms, sol, aqui), `${aqui}: fals ${t}`);
+    const altres = Object.fromEntries(Object.entries(sol).map(([k, v]) => [k, v + 1.37]));
+    if (pas.eq) espera(!comprovaLinia(t, noms, altres, aqui), `${aqui}: no és una equació: ${t}`);
+    else if (!/^m = |mx \+ n/.test(t)) espera(comprovaLinia(t, noms, altres, aqui), `${aqui}: no és una identitat: ${t}`);
+  }
+}
+
+PROVES['matrius-taula'] = T => {
+  const MODEL = {botigues: [240, 222], restaurants: [50, 60, 105, 90], musica: [44, 48, 28], pastisseria: [2400, 1300]};
+  espera(iguals(T.PROBLEMES.map(p => p.id), Object.keys(MODEL)), 'matrius-taula: els problemes del model');
+  for (const p of T.PROBLEMES) {
+    const on = `matrius-taula, ${p.id}`, passos = T.passos({p: p.id}), m = MODEL[p.id], final = passos[passos.length - 1].files;
+    comprovaGuio(passos, T, on);
+    espera(iguals(p.A.columnes, p.B.files), `${on}: les columnes de A no són les files de B`);
+    diu(p.text.replace(/ %/g, ''), p.A.m.flat().concat(p.id === 'musica' ? p.B.m.flat().map(x => Math.round(100 * x)) : p.B.m.flat()), on);
+    const producte = p.A.m.flatMap(f => p.B.m[0].map((_, j) => f.reduce((s, x, k) => s + x * p.B.m[k][j], 0)));
+    espera(producte.every((x, i) => proper(x, m[i])), `${on}: ${producte}`);
+    const dins = [...final[T.FILA.producte].matchAll(/k=C\d\d[^}]*\}\{([^}]*)\}/g)].map(x => llegeixNum(x[1]));
+    espera(iguals(dins, m), `${on}: la pissarra diu ${dins}`);
+    for (const l of final[T.FILA.sumes].replace(/\\begin\{array\}\{l\}|\\end\{array\}/g, '').split('\\\\[6pt]')) comprovaCadena(l, on);
+    if (p.id !== 'restaurants') espera(iguals(nombresDe(p.resposta), m), `${on}: resposta`);
+    else espera(iguals(nombresDe(p.resposta).sort(), m.slice().sort()), `${on}: resposta`);
+    passos.forEach((q, i) => i && q.files.forEach((t, k) => espera(k === 0 || !passos[i - 1].files[k] || t, `${on}, pas ${i + 1}: s'esborra la fila ${k}`)));
+  }
+};
+
+PROVES['funcio-lineal'] = L => {
+  const C = x => 1.5 * x + 5, A = x => 3 * x + 20, B = x => 8 * x, N = x => -20 * x + 500;
+  const MODEL = {taxi: [{C}, {x: 20, n: 5, m: 1.5}, [4, 11, 10, 20, 35]], gimnas: [{A, B}, {x: 4}, [20, 3, 8]], teatre: [{N}, {x: 25, n: 500, m: -20}, [10, 300, 20]]};
+  for (const p of L.PROBLEMES) {
+    const [noms, sol, dades] = MODEL[p.id], on = `funcio-lineal, ${p.id}`;
+    comprovaGuio(L.passos({p: p.id}), L, on);
+    diu(p.text, dades, on);
+    comprovaEscrit(p, noms, sol, on);
+  }
+  espera(proper(C(4), 11) && proper(C(10), 20) && A(4) === B(4) && A(5) < B(5) && N(10) === 300 && N(11) === 280, 'funcio-lineal: el model');
+};
+
+PROVES['funcio-racional'] = Q => {
+  const MODEL = {grip: [t => 40 * t / (t * t + 16), 4, 0], bacteris: [t => (10 * t * t + 40 * t + 40) / (t * t + 4), 2, 10], gel: [t => 60 * t / (t * t - 4 * t + 16), 4, 0]};
+  for (const p of Q.PROBLEMES) {
+    const [f, max, limit] = MODEL[p.id], on = `funcio-racional, ${p.id}`, df = derivada(f);
+    comprovaGuio(Q.passos({p: p.id}), Q, on);
+    const text = p.text.match(/f\(t\) = ([^$]+)/)[0];
+    espera(comprovaLinia(text, {f}, {t: 1.7}, on) && comprovaLinia(text, {f}, {t: 5}, on), `${on}: la funció de l'enunciat`);
+    comprovaEscrit(p, {f, df}, {t: max}, on);
+    for (let t = 0; t < 60; t += 0.05) espera(f(t) <= f(max) + 1e-12, `${on}: el màxim no és a ${max}`);
+    espera(Math.abs(f(1e7) - limit) < 1e-4 && p.guio.some(q => q.tex.startsWith('\\lim') && q.tex.endsWith(`= ${limit}`)), `${on}: el límit`);
   }
 };
 

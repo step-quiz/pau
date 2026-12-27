@@ -14,8 +14,9 @@ const WEBS = {
     carpeta: '',
     prefix: {algebra: 'alg', geometria: 'geo', analisi: 'ana', probabilitat: 'pro'},
     partits: ['ana-25s-q3c', 'pro-25s-q3ab'],     // una pregunta repartida en dos exercicis: no sumen 2,5 punts
-    demo: a => /^procediments\/[a-z-]+\.html$/.test(a),
+    demo: a => /^procediments\/[a-z-]+\.html$|^ccss\/procediments\/[a-z-]+\.html(\?p=[a-z-]+)?#ct$/.test(a),       // «#ct»: una pàgina de ccss/ que torna a aquesta web
     cerques: provaCercaMates,
+    demosCerca: [['Ruffini', 'ruffini'], ['bolzano', 'bolzano'], ['sarrus', 'determinant'], ['rouché', 'discussio'], ['ortogonal', 'projeccions'], ['cosinus', 'tecnica-derivacio'], ['inflexió', 'grafica-funcio'], ['monotonia', 'creixement'], ['factoritzar', 'ruffini'], ['límits laterals', 'continuitat'], ['tres plans', 'tres-plans']],
   },
   ccss: {
     carpeta: 'ccss',
@@ -23,6 +24,7 @@ const WEBS = {
     partits: [],
     demo: a => !a.startsWith('../') || a.endsWith('#ccss'),       // «#ccss»: el botó per tornar porta a la web de CCSS
     cerques: provaCercaCcss,
+    demosCerca: [['ingressos', 'ingressos'], ['tipificar', 'normal'], ['taula de contingència', 'taula'], ['gauss', 'esglaonar'], ['infinites solucions', 'sistema-sci'], ['límit', 'asimptotes'], ['proporció', 'interval'], ['trossos', 'continuitat']],
   },
 };
 
@@ -106,6 +108,18 @@ function comprova(nom) {
     espera(fs.existsSync(path.join(ARREL, a.split(/[?#]/)[0])), `DEMO: no existeix ${a}`);
     espera(lloc.demo(a), `DEMO: l'adreça ${a} no té la forma que toca`);
   }
+  const nomDemo = a => a.split(/[?#]/)[0].split('/').pop().replace('.html', '');
+  const noms = adreces.map(nomDemo);
+  espera(new Set(noms).size === noms.length, 'una DEMO repetida al menú');
+  for (const [a, titol, mots = ''] of Object.values(WEB.demos).flat()) espera(titol && typeof mots === 'string' && !/\bundefined\b/.test(mots), `DEMO ${a}: títol o mots`);
+  // Cada exercici diu quines DEMO n'ensenyen la tècnica ('' si no n'hi ha cap): han de ser al menú d'aquesta web
+  for (const id of ids) {
+    const {demos} = ETIQUETES[id] || {};
+    espera(typeof demos === 'string', `${id}: falta «demos» a config.js`);
+    const seves = (demos || '').split(' ').filter(Boolean);
+    for (const n of seves) espera(noms.includes(n), `${id}: la DEMO «${n}» no és al menú`);
+    espera(new Set(seves).size === seves.length && seves.length <= 4, `${id}: DEMO repetides, o massa (${demos})`);
+  }
   const PROPIS = path.join(ARREL, 'procediments');
   if (fs.existsSync(PROPIS)) {
     for (const f of fs.readdirSync(PROPIS).filter(f => f.endsWith('.html'))) espera(adreces.some(a => a.startsWith('procediments/' + f)), `falta a DEMOS: ${f}`);
@@ -120,6 +134,13 @@ function comprova(nom) {
   const anys = cerca('bayes').map(id => Number(id.slice(4, 6)));
   espera(anys.length > 3 && anys.every((a, i) => !i || a <= anys[i - 1]), 'els resultats, dels anys més nous als més antics');
   lloc.cerques(cerca, OPTATIUS);
+  // Les DEMO també es troben, pel títol i pels mots (David, 27/12/2026)
+  const fitxesDemo = Object.values(WEB.demos).flat().map(([a, titol, mots = '']) => ({nom: nomDemo(a), any: 0, text: Cerca.normalitza(`${titol} ${mots}`)}));
+  for (const [q, nom] of lloc.demosCerca) {
+    const surten = Cerca.cerca(fitxesDemo, q).map(d => d.nom);
+    espera(surten.includes(nom) && surten.length <= 8, `cercador de DEMO: «${q}» dona ${surten.join(', ') || 'res'}`);
+  }
+  for (const d of fitxesDemo) espera(Cerca.cerca(fitxesDemo, d.text).some(x => x.nom === d.nom), `cercador de DEMO: ${d.nom} no es troba pel seu títol`);
   return {quants: ids.length, Cerca};
 }
 const iguals = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());

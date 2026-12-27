@@ -39,7 +39,8 @@ const {clau: K, rel: R} = F;
      fills         {e del primer nivell: [branca, branca]}, igual que «arbre»
      objectiu      les fulles de l'esdeveniment que es busca: [[a, b], …] (a: primer nivell, b: segon)
      pregunta      {frase, tex, text}: la pregunta de la probabilitat total, P(…) i què és, en paraules
-     bayes         (per a bayes.js) {tex, text, fulla: [a, b], frase}: P(A|B), la fulla del numerador
+     bayes         (per a bayes.js) {tex, text, fulla: [a, b], frase}: P(A|B), la fulla del numerador; «resposta» (opcional): com
+                   comença la frase de la resposta, si «la probabilitat …text» no sona bé
 */
 
 const PROBLEMES = Object.freeze([
@@ -156,7 +157,8 @@ const PROBLEMES = Object.freeze([
     },
     objectiu: [[0, 0], [1, 1]],
     pregunta: {frase: 'Quina és la probabilitat que les dues siguin del mateix color?', tex: 'P(\\text{mateix color})', text: 'que les dues boles siguin del mateix color'},
-    bayes: {tex: 'P(V_1 \\mid V_2)', text: 'que la primera fos vermella si la segona ho és', fulla: [0, 0], objectiu: [[0, 0], [1, 0]], pregunta: 'P(V_2)',
+    bayes: {tex: 'P(V_1 \\mid V_2)', text: 'que la primera fos vermella si la segona ho és', resposta: 'si la segona bola és vermella, la probabilitat que la primera també ho fos', fulla: [0, 0],
+      objectiu: [[0, 0], [1, 0]], pregunta: 'P(V_2)',
       frase: 'Si la segona bola és vermella, quina és la probabilitat que la primera també ho fos?'},
   },
 ]);

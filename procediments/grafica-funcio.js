@@ -47,10 +47,25 @@ const F = arrel.Formules;
 const Dd = arrel.Dades;
 const Mt = arrel.Matrius;
 const Gr = arrel.Grafiques;
-const {Fraccio, Radical, texNombre} = M;
+const {Fraccio, Radical} = M;
 const {clau: K, op: O, rel: R} = F;
 const fr = v => Fraccio.de(v);
 const ZERO = fr(0);
+
+/**
+ * Un nombre que no és racional ni té arrels quadrades, amb com s'escriu i quant val: «\\dfrac{2}{e}», «\\dfrac{3\\pi}{4}». Amb «aprox», a la
+ * taula de valors també surt el valor aproximat. Només s'escriu i es compara: no s'hi opera.
+ */
+class Simbol {
+  constructor(tex, v, {aprox = true} = {}) { this.tex = tex; this.v = v; this.aprox = aprox; Object.freeze(this); }
+  valor() { return this.v; }
+  signe() { return Math.sign(this.v); }
+  esZero() { return this.v === 0; }
+}
+const texNombre = v => (v instanceof Simbol ? v.tex : M.texNombre(v));
+/** Dos valors (Fraccio, Radical o Simbol) són el mateix nombre. */
+const mateix = (a, b) => Math.abs(a.valor() - b.valor()) < 1e-12;
+const exacte = v => (v instanceof Simbol ? v : fr(v));
 
 
 /* ── 1. ELS PROBLEMES ──────────────────────────────────────────────── */
@@ -66,16 +81,27 @@ const PROBLEMES = [
   {id: 'racional-obliqua', tipus: 'racional', nom: '(x² − 2x)/(x − 1)', P: [0, -2, 1], Q: [-1, 1], extres: [-1, 3], finestra: {x: [-3.5, 5.5], y: [-5, 5]}},
   {id: 'racional-horitzontal', tipus: 'racional', nom: '5x/(x² + 1)', P: [0, 5], Q: [1, 0, 1], extres: [-3, 3], finestra: {x: [-5.5, 5.5], y: [-3.5, 3.5]}},
   {id: 'racional-verticals', tipus: 'racional', nom: 'x²/(x² − 4)', P: [0, 0, 1], Q: [-4, 0, 1], extres: [-3, 3], finestra: {x: [-5.5, 5.5], y: [-4, 5]}},
-  // Amb radicals: un guió per funció (apartats 1 a 5) i les dades comunes (vegeu passosRadical).
+  // Amb radicals: un guió per funció (apartats 1 a 5) i les dades comunes (vegeu passosGuio).
   {id: 'arrel-cubica', tipus: 'radical', nom: '√(1 + x³)', tex: '\\sqrt{1 + x^{3}}', guio: guioArrelCubica, extres: [1, 2],
     f: x => Math.sqrt(1 + x ** 3), trams: [{a: -1, b: Infinity, tancatA: true}], finestra: {x: [-1.8, 2.8], y: [-0.8, 4.4]}},
   {id: 'producte-arrel', tipus: 'radical', nom: 'x√(x + 3)', tex: 'x\\sqrt{x + 3}', guio: guioProducteArrel, extres: [-1, 1],
     f: x => x * Math.sqrt(x + 3), trams: [{a: -3, b: Infinity, tancatA: true}], finestra: {x: [-3.6, 2.4], y: [-2.8, 4.4]}},
   {id: 'arrel-obliques', tipus: 'radical', nom: '√(x² − 4)', tex: '\\sqrt{x^{2} - 4}', guio: guioArrelObliques, extres: [-3, 3],
     f: x => Math.sqrt(x * x - 4), trams: [{a: -Infinity, b: -2, tancatB: true}, {a: 2, b: Infinity, tancatA: true}], finestra: {x: [-5.5, 5.5], y: [-1.2, 5.2]}},
+  // Exponencials, logaritmes i trigonomètriques: també un guió per funció.
+  {id: 'producte-exp', tipus: 'altres', nom: 'x·e⁻ˣ', tex: 'x \\cdot e^{-x}', guio: guioProducteExp, extres: [-1, 3],
+    f: x => x * Math.exp(-x), trams: [{a: -Infinity, b: Infinity}], finestra: {x: [-1.5, 6], y: [-3, 1]}},
+  {id: 'quocient-ln', tipus: 'altres', nom: '2ln(x)/x', tex: '\\dfrac{2\\ln(x)}{x}', guio: guioQuocientLn, extres: [new Fraccio(1, 2), 10],
+    f: x => 2 * Math.log(x) / x, trams: [{a: 0, b: Infinity}], finestra: {x: [-1.2, 11], y: [-3.4, 1.6]}},
+  {id: 'sinus-cosinus', tipus: 'altres', nom: 'sin(x) + cos(x)', tex: '\\sin(x) + \\cos(x)', condicio: ', per a $0 \\le x \\le 2\\pi$', guio: guioSinusCosinus,
+    extres: [new Simbol('\\pi', Math.PI, {aprox: false}), new Simbol('2\\pi', 2 * Math.PI, {aprox: false})],
+    f: x => Math.sin(x) + Math.cos(x), trams: [{a: 0, b: 2 * Math.PI, tancatA: true, tancatB: true}], finestra: {x: [-0.6, 7], y: [-2, 2]},
+    marquesX: [1, 2, 3, 4].map(k => ({x: k * Math.PI / 2, text: ['π/2', 'π', '3π/2', '2π'][k - 1]}))},
 ];
 const FIXOS = Dd.problemesFixos(PROBLEMES);
 const {perId} = FIXOS;
+/** A CCSS no hi ha asímptotes obliqües ni trigonometria (David, 27/12/2026). */
+const FIXOS_CCSS = Dd.problemesFixos(PROBLEMES.filter(p => !['racional-obliqua', 'arrel-obliques', 'sinus-cosinus'].includes(p.id)));
 
 
 /* ── 2. POLINOMIS I NOMBRES ────────────────────────────────────────── */
@@ -109,7 +135,7 @@ function potencia(a, k) {
 /** Producte de factors (TeX), sense els «1» (David: mai «· 1»). */
 const producteTex = (...fs) => fs.filter(f => f !== '1').join(' \\cdot ') || '1';
 
-const esIrracional = v => v instanceof Radical && !v.b.esZero();
+const esIrracional = v => (v instanceof Simbol ? v.aprox : v instanceof Radical && !v.b.esZero());
 /** «2{,}17»: dues xifres decimals, amb coma. */
 function decimal(x) {
   const s = (Math.round(Math.abs(x) * 100) / 100).toFixed(2).replace('.', '{,}');
@@ -137,13 +163,19 @@ function termesCalculats(a, v) {
   const t = termes(a);
   return t.map((u, i) => {
     const w = fr(u.c).producte(v instanceof Radical ? v.potencia(u.n) : fr(v).potencia(u.n));
-    const neg = w.signe() < 0;
+    // Un terme que val 0 conserva el signe que tenia: 0⁴ − 4 · 0³ = 0 − 0 (David, 27/12/2026).
+    const neg = w.signe() < 0 || (i > 0 && w.signe() === 0 && fr(u.c).signe() < 0);
     return (i === 0 ? (neg ? '-' : '') : (neg ? ' - ' : ' + ')) + texNombre(w.abs());
   }).join('');
 }
 
 /** Interval (a, b), amb a i b valors exactes o null (−∞, +∞). */
-const texInterval = (a, b) => `(${a === null ? '-\\infty' : texNombre(a)},\\ ${b === null ? '+\\infty' : texNombre(b)})`;
+/** El que hi ha entre els parèntesis de f(…), que creixen si hi ha una fracció. */
+const entre = v => (texNombre(v).includes('\\dfrac') ? `\\left(${texNombre(v)}\\right)` : `(${texNombre(v)})`);
+const texInterval = (a, b) => {
+  const t = `${a === null ? '-\\infty' : texNombre(a)},\\ ${b === null ? '+\\infty' : texNombre(b)}`;
+  return t.includes('\\dfrac') ? `\\left(${t}\\right)` : `(${t})`;
+};
 /** «a», «a i b», «a, b i c». */
 const iCatala = t => (t.length > 1 ? t.slice(0, -1).join(', ') + ' i ' + t[t.length - 1] : t.join(''));
 /** «$x = 1$», «$x = 1$ i $x = 3$», «$x = -1$, $x = 1$ i $x = 3$». */
@@ -170,6 +202,7 @@ function valorDeProva(a, b) {
 /* ── 3. LA PISSARRA ────────────────────────────────────────────────── */
 
 const FILES = 72;
+const TITOL_B_CCSS = 'B. Límits en l\'infinit i possibles asímptotes horitzontals';
 const TITOLS = [
   'A. Domini i possibles asímptotes verticals',
   'B. Límits en l\'infinit i possibles asímptotes horitzontals i asímptotes obliqües',
@@ -184,14 +217,16 @@ const TITOLS = [
  * Un guió (Formules.guio) que també dona les files en ordre (g.fila(tipus)) i guarda el tipus de cada fila a
  * cada pas (pas.tipus): les proves saben així com llegir cada fila.
  */
-function nouGuio() {
+function nouGuio(ccss = false) {
   const g = F.guio(FILES);
+  g.ccss = ccss;                                     // des de CCSS: sense asímptotes obliqües
   const tipus = Array(FILES).fill('');
   let seguent = 0;
   const afegeix = g.afegeix;
   g.afegeix = (text, opcions) => {
     const n = g.passos.length;
-    afegeix(text, opcions);
+    // Dins d'una frase, «π/4» com una fracció petita i sense parèntesis alts: la línia no es fa més ampla.
+    afegeix(text.replace(/\\dfrac(?=\{\d*\\pi\}\{\d+\})/g, '\\frac').replace(/\$([^$]*\\pi[^$]*)\$/g, m => m.replace(/\\left\(/g, '(').replace(/\\right\)/g, ')')), opcions);
     if (g.passos.length > n) g.passos[n] = Object.freeze(Object.assign({}, g.passos[n], {tipus: tipus.slice()}));
   };
   g.fila = t => {
@@ -202,7 +237,7 @@ function nouGuio() {
   /** n files seguides del mateix tipus (les lliures de passosArrels: les que no es facin servir no es veuen). */
   g.filesLliures = (t, n) => Array.from({length: n}, () => g.fila(t));
   /** El títol d'un apartat: una fila de text; el pas el posa el primer càlcul de l'apartat. */
-  g.apartat = n => { const i = g.fila('apartat'); g.files[i] = F.filaText(TITOLS[n - 1]); g.classes[i] = 'apartat'; };
+  g.apartat = n => { const i = g.fila('apartat'); g.files[i] = F.filaText(n === 2 && ccss ? TITOL_B_CCSS : TITOLS[n - 1]); g.classes[i] = 'apartat'; };
   /** Una fila ja feta servir, per a un contingut nou (el resum final, quan s'ha esborrat la pissarra). */
   g.reutilitza = (i, t) => { tipus[i] = t; return i; };
   /** El que necessita el resum final: els talls amb els eixos [{x, y, nom}] i, per a cada derivada (1, 2), els intervals. */
@@ -259,8 +294,8 @@ function passosInfinit(N, D, cap) {
     }
   }
   if (k > 0) {
-    const pot = cap > 0 ? `$${tx(k)}$ és positiu` : k % 2 ? (k > 1 ? `$${tx(k)}$ és negatiu (exponent senar)` : '$x$ és negatiu') : `$${tx(k)}$ és positiu (exponent parell)`;
-    passos.push([INF(l.infinit), `Quan $x \\to ${cap < 0 ? '-' : '+'}\\infty$, ${pot} i es fa tan gran com vulguis: el límit és $${INF(l.infinit)}$.`]);
+    const pot = cap < 0 && k % 2 ? `$${tx(k)}$ és negatiu, i el seu valor absolut` : `$${tx(k)}$ és positiu i`;
+    passos.push([INF(l.infinit), `Quan $x \\to ${cap < 0 ? '-' : '+'}\\infty$, ${pot} es fa tan gran com vulguis: el límit és $${INF(l.infinit)}$.`]);
   } else if (k < 0) {
     passos.push(['0', 'Un nombre fix dividit per una quantitat cada cop més gran tendeix a $0$.']);
   } else {
@@ -349,14 +384,14 @@ function equacioMa(g, {pre, tipus, principal, treball, solucions = [], textSoluc
 
 /* ── 6. POLINÒMIQUES I RACIONALS ───────────────────────────────────── */
 
-function passosRacional(pr) {
+function passosRacional(pr, ccss) {
   const P = coefs(pr.P), Q = coefs(pr.Q);
   const pol = grau(Q) === 0;
-  const g = nouGuio();
+  const g = nouGuio(ccss);
   const texF = pol ? tp(P) : `\\dfrac{${tp(P)}}{${tp(Q)}}`;
   const fRad = x => valor(P, x).quocient(valor(Q, x));          // f(x) exacta (Fraccio o Radical)
   const taula = [];                                             // els punts de la taula de valors: [{x, y}]
-  const posaPunt = (x, y) => { if (!taula.some(p => p.x.igual(x))) taula.push({x, y}); };
+  const posaPunt = (x, y) => { if (!taula.some(p => mateix(p.x, x))) taula.push({x, y}); };
 
   /* La funció. */
   const f0 = g.fila('f');
@@ -393,11 +428,10 @@ function passosRacional(pr) {
         const cap = `${X}^{${s < 0 ? '-' : '+'}}`;
         ls.index = ls.linies.length;
         ls.linies.push('');
-        const paraula = v => (v < 0 ? 'negatiu' : 'positiu');
         cadena(g, {fila: fl, P: `L${i}${s < 0 ? 'm' : 'p'}`, esquerra: `${LIM(cap)} f(x)`, ls, parts: [
           [`${LIM(cap)} ${texF}`, `${s < 0 ? 'Per l\'esquerra' : 'Per la dreta'} de $x = ${X}$: substitueix $f(x)$ per la seva expressió.`],
           [INF(lim), `El numerador tendeix a $${texNombre(pa)}$, i el denominador tendeix a $0$ amb valors ${sq < 0 ? 'negatius' : 'positius'}. `
-            + `Un nombre ${paraula(pa.signe())} dividit per un nombre molt petit i ${paraula(sq)} dona un nombre molt gran i ${paraula(lim)}: la gràfica ${branca(lim)}.`],
+            + `${Dd.textEntreZero(pa.signe(), sq)} Per tant, la gràfica ${branca(lim)}.`],
         ]});
       }
       av.push(a);
@@ -440,13 +474,14 @@ function passosRacional(pr) {
   if (l.finit) {
     g.files[fah] = K('Ah', `\\text{Asímptota horitzontal: } y = ${texNombre(l.finit)}`);
     g.afegeix(`El límit és un nombre, $${texNombre(l.finit)}$: la recta $y = ${texNombre(l.finit)}$ és una asímptota horitzontal, a $+\\infty$ i a $-\\infty$.`);
-    const fao = g.fila('asimptotes');
-    g.files[fao] = K('Ao', '\\text{No hi ha asímptotes obliqües}');
-    g.classes[fao] = 'destacat';
-    g.afegeix('Si hi ha asímptota horitzontal, no n\'hi ha d\'obliqua: totes dues diuen com és $f$ quan $x$ és molt gran, i només pot ser d\'una manera.');
+    if (!ccss) destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'),
+      'Si hi ha asímptota horitzontal, no n\'hi ha d\'obliqua: totes dues diuen com és $f(x)$ quan $x \\to \\pm\\infty$, i només pot ser d\'una manera.');
   } else {
     g.files[fah] = K('Ah', '\\text{No hi ha asímptotes horitzontals}');
     g.afegeix('Com que has obtingut uns límits que no són nombres reals, vol dir que no hi ha asímptotes horitzontals. De totes maneres, et serviran per a fer l\'esbós.');
+    if (!ccss) buscaObliqua();
+  }
+  function buscaObliqua() {
     // L'asímptota obliqua, y = mx + n: m = lim f(x)/x.
     const fo = g.fila('limits'), ls3 = {linies: [''], index: 0};
     const xQ = [ZERO].concat(Q);
@@ -473,14 +508,14 @@ function passosRacional(pr) {
         [`${Lpm} \\left(${texF} ${menysMx}\\right)`, 'Substitueix $f(x)$.'],
         [`${Lpm} \\dfrac{${tp(P)} ${m.signe() > 0 ? '-' : '+'} ${coefM}x \\cdot ${factor(Q)}}{${tp(Q)}}`,
           `Fes la resta amb el mateix denominador: $${M.texPolinomi([{n: 1, c: m}])} = \\frac{${M.texPolinomi([{n: 1, c: m}])} \\cdot ${factor(Q)}}{${tp(Q)}}$.`],
-        [`${Lpm} \\dfrac{${tp(coefs(N))}}{${tp(Q)}}`, 'Opera el numerador. El terme de grau més alt s\'anul·la: per això $m$ és el que és.'],
+        [`${Lpm} \\dfrac{${tp(coefs(N))}}{${tp(Q)}}`, 'Opera el numerador. El terme de grau més alt s\'anul·la, perquè $m$ és precisament el pendent de l\'asímptota.'],
         ...pn.passos]});
       obliqua = {m, n};
       const fao = g.fila('asimptotes');
       g.files[fao] = K('Ao', `\\text{Asímptota obliqua: } y = ${M.texPolinomi(M.termes([n, m]))}`);
       g.classes[fao] = 'destacat';
       g.afegeix(`$m = ${texNombre(m)}$ i $n = ${texNombre(n)}$ són nombres: la recta $y = ${M.texPolinomi(M.termes([n, m]))}$ és una asímptota obliqua. `
-        + 'Quan $x$ és molt gran, la gràfica s\'hi acosta.');
+        + 'Quan $x$ pren valors tan grans com vulguis, la gràfica s\'hi acosta.');
     } else {
       const fao = g.fila('asimptotes');
       g.files[fao] = K('Ao', '\\text{No hi ha asímptotes obliqües}');
@@ -556,17 +591,20 @@ function passosRacional(pr) {
 function passosValor(P, Q, pol, x, text) {
   const v = valor(P, x).quocient(valor(Q, x));
   const parts = [];
+  let jaEs = false;                                  // el numerador i el denominador, un cop calculats, ja són el resultat
   if (pol) {
     parts.push([substitucio(P, x), text]);
     if (termes(P).length > 1) parts.push([termesCalculats(P, x), 'Calcula cada terme.']);
   } else {
     parts.push([`\\dfrac{${substitucio(P, x)}}{${substitucio(Q, x)}}`, text]);
     const a = valor(P, x), b = valor(Q, x);
-    // «a/b» només si no és ja el resultat (una fracció irreductible amb denominador positiu es veuria dues vegades).
-    const jaEs = !esIrracional(a) && !esIrracional(b) && fr(b).signe() > 0 && fr(a).esEnter() && fr(b).esEnter() && M.mcd(fr(a).num, fr(b).num) === 1;
-    if (!b.igual(1) && !jaEs) parts.push([`\\dfrac{${texNombre(a)}}{${texNombre(b)}}`, 'Calcula el numerador i el denominador.']);
+    // «a/b» només si no és ja el resultat (es veuria dues vegades la mateixa fracció, també «5√3/4 = 5√3/4»).
+    const ab = `\\dfrac{${texNombre(a)}}{${texNombre(b)}}`;
+    const normal = t => t.replace(/\\dfrac/g, '\\frac').replace(/^\\frac\{-/, '-\\frac{');
+    jaEs = normal(ab) === normal(texNombre(v));
+    if (!b.igual(1) && !jaEs) parts.push([ab, 'Calcula el numerador i el denominador.']);
   }
-  parts.push([texAprox(v), esIrracional(v) ? `Simplifica: $${texNombre(v)}$. Per dibuixar-lo, el valor aproximat.` : `Opera: el valor és $${texNombre(v)}$.`]);
+  parts.push([texAprox(v), esIrracional(v) ? `${jaEs ? 'Calcula el numerador i el denominador' : 'Simplifica'}: $${texNombre(v)}$. Per dibuixar-lo, el valor aproximat.` : `Opera: el valor és $${texNombre(v)}$.`]);
   // Sense passos repetits (p. ex. «f(0) = 0 = 0»).
   return parts.filter((p, i) => i === 0 || p[0] !== parts[i - 1][0]);
 }
@@ -672,12 +710,13 @@ function seccioDerivada(g, {ordre, P, Q, pol, fora, texF, fRad, posaPunt, d1}) {
  *   trossos: els intervals oberts del domini on hi ha la derivada ([[a, b]], a i b exactes o null = ∞);
  *   fora: punts de dins d'un tros on f no existeix (columnes amb ∄: les racionals);
  *   arrels: on la derivada val 0 (dins del domini);
- *   prova(t): el que va després de «f'(t) =» a la fila dels valors de prova: {tex, positiu};
+ *   prova(t, j): el que va després de «f'(t) =» a la fila dels valors de prova: {tex, positiu}; valorsProva: el valor de
+ *            cada interval (si no, valorDeProva en tria un);
  *   valorY(x, text): les parts de la cadena «f(x) = …»; yDe(x): la y exacta;
  *   textTaula: el text del primer pas de la taula (si no n'hi ha, el de les racionals).
  * Torna {hiHaPunts}: si hi ha extrems o inflexions.
  */
-function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posaPunt, textTaula = null}) {
+function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorsProva = null, valorY, yDe, posaPunt, textTaula = null}) {
   const primera = ordre === 1;
   const prima = primera ? "'" : "''";
   const nomD = `f${prima}(x)`, nomCurt = `f${prima}`;
@@ -690,7 +729,7 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
     for (const v of ordena(fora.concat(arrels).filter(dins))) {
       intervals.push({a: esq, b: v, tros: it});
       columnes.push({interval: [esq, v]});
-      punts.push({valor: v, fora: fora.some(w => w.igual(v)), esq: intervals.length - 1, dre: intervals.length});
+      punts.push({valor: v, fora: fora.some(w => mateix(w, v)), esq: intervals.length - 1, dre: intervals.length});
       columnes.push({punt: v});
       esq = v;
     }
@@ -721,9 +760,9 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
   // El signe a cada interval: un valor de prova.
   const proves = [];
   intervals.forEach(({a, b}, j) => {
-    const t = valorDeProva(a, b), Tt = texNombre(t);
-    const {tex, positiu} = prova(t);
-    proves.push(K(`S${PX}a${j}`, `f${prima}(${Tt})`) + R(`S${PX}q${j}`, '=') + K(`S${PX}b${j}`, tex)
+    const t = valorsProva ? valorsProva[j] : valorDeProva(a, b), Tt = texNombre(t);
+    const {tex, positiu} = prova(t, j);
+    proves.push(K(`S${PX}a${j}`, `f${prima}${entre(t)}`) + R(`S${PX}q${j}`, '=') + K(`S${PX}b${j}`, tex)
       + R(`S${PX}w${j}`, positiu ? '>' : '<') + K(`S${PX}z${j}`, '0'));
     g.files[fprova] = linies(proves);
     g.afegeix(`Interval $${texInterval(a, b)}$: tria'n un valor, per exemple $x = ${Tt}$, i calcula $f${prima}(${Tt})$.`, {cursor: {clic: `${T}Hi${j}`}});
@@ -763,7 +802,7 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
     especials.forEach((e, i) => {
       ls.index = ls.linies.length;
       ls.linies.push('');
-      cadena(g, {fila: fv, P: `U${PX}${i}`, esquerra: `f(${texNombre(e.valor)})`, ls, parts: valorY(e.valor,
+      cadena(g, {fila: fv, P: `U${PX}${i}`, esquerra: `f${entre(e.valor)}`, ls, parts: valorY(e.valor,
         i === 0 ? (especials.length > 1 ? `Calcula la segona coordenada $y$ de cada ${primera ? 'punt que sigui extrem relatiu' : 'punt d\'inflexió'}.`
           : `Calcula la segona coordenada $y$ ${primera ? 'de l\'extrem' : 'del punt d\'inflexió'}: $f(${texNombre(e.valor)})$.`)
           : `I calcula també $f(${texNombre(e.valor)})$.`)});
@@ -781,15 +820,16 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
       const entre = punts.find(p => p.dre === j);
       if (ultim && ultim[1] === j - 1 && entre && !entre.fora) ultim[1] = j; else trossosU.push([j, j]);
     });
-    return trossosU.length ? trossosU.map(([a, b]) => texInterval(intervals[a].a, intervals[b].b)).join(' \\cup ') : null;
+    return Dd.llistaIntervals(trossosU.map(([a, b]) => texInterval(intervals[a].a, intervals[b].b)));      // units amb «i», mai amb ∪
   };
   const [mes, menys] = [unio('+'), unio('-')];
   const fc = g.fila(primera ? 'conclusio1' : 'conclusio2');
   const C = 'C' + PX;
-  const punt = e => `(${texNombre(e.valor)},\\ ${texNombre(e.y)})`;
+  const punt = e => { const t = `${texNombre(e.valor)},\\ ${texNombre(e.y)}`; return t.includes('\\dfrac') ? `\\left(${t}\\right)` : `(${t})`; };
+  const texDe_ = l => (l ? l.tex : '\\text{cap interval}');
   const ls = primera
-    ? [K(C + 'a', `\\text{Creixent: } ${mes || '\\text{cap interval}'}`), K(C + 'b', `\\text{Decreixent: } ${menys || '\\text{cap interval}'}`)]
-    : [K(C + 'a', `\\text{Concavitat positiva: } ${mes || '\\text{cap interval}'}`), K(C + 'b', `\\text{Concavitat negativa: } ${menys || '\\text{cap interval}'}`)];
+    ? [K(C + 'a', `\\text{Creixent: } ${texDe_(mes)}`), K(C + 'b', `\\text{Decreixent: } ${texDe_(menys)}`)]
+    : [K(C + 'a', `\\text{Concavitat positiva: } ${texDe_(mes)}`), K(C + 'b', `\\text{Concavitat negativa: } ${texDe_(menys)}`)];
   if (primera) {
     const maxs = especials.filter(e => e.tipus === 'màxim'), mins = especials.filter(e => e.tipus === 'mínim');
     if (!especials.length) ls.push(K(C + 'c', '\\text{No hi ha extrems relatius}'));
@@ -802,11 +842,11 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
   g.files[fc] = linies(ls);
   g.classes[fc] = 'destacat';
   g.resum[ordre] = {mes, menys, especials, intervals: intervals.map(({a, b}, j) => ({a: a ? a.valor() : -Infinity, b: b ? b.valor() : Infinity, positiu: cel.di[j] === '+'}))};
-  const textP = e => `$${punt(e)}$`;
+  const textP = e => `$${punt(e).replace(/\\dfrac/g, '\\frac')}$`;
   g.afegeix(primera
-    ? `Resultat: $f$ ${mes ? `creix a $${mes}$` : 'no creix a cap interval'} i ${menys ? `decreix a $${menys}$` : 'no decreix a cap interval'}`
+    ? `Resultat: $f$ ${mes ? `creix ${mes.text}` : 'no creix a cap interval'}, i ${menys ? `decreix ${menys.text}` : 'no decreix a cap interval'}`
       + (especials.length ? '; ' + iCatala(especials.map(e => `${e.tipus === 'màxim' ? 'màxim' : 'mínim'} relatiu en ${textP(e)}`)) : '; no té extrems relatius') + '.'
-    : `Resultat: la concavitat és ${mes ? `positiva a $${mes}$` : 'positiva a cap interval'} i ${menys ? `negativa a $${menys}$` : 'negativa a cap interval'}`
+    : `Resultat: la concavitat ${mes ? `és positiva ${mes.text}` : 'no és positiva a cap interval'}, i ${menys ? `és negativa ${menys.text}` : 'no és negativa a cap interval'}`
       + (especials.length ? `; punt${especials.length > 1 ? 's' : ''} d'inflexió en ${iCatala(especials.map(textP))}` : '; no té punts d\'inflexió') + '.');
   return {hiHaPunts: especials.length > 0};
 }
@@ -816,33 +856,33 @@ function estudiSignes(g, {ordre, trossos, fora, arrels, prova, valorY, yDe, posa
  * taula: els punts [{x, y}] (exactes); ff: f amb nombres decimals; trams: els trossos del domini per al dibuix
  * ([{a, b, tancatA, tancatB}]); asimptotes: per al dibuix ({v}, {h} o {m, n}).
  */
-function seccionsFinals(g, {extres, valorY, yDe, posaPunt, taula, hiHaPunts, ff, trams, asimptotes, finestra}) {
+function seccionsFinals(g, {extres, valorY, yDe, posaPunt, taula, hiHaPunts, ff, trams, asimptotes, finestra, marquesX = null}) {
   g.apartat(6);
   const fx = g.fila('valors'), lsx = {linies: [], index: 0};
-  extres.map(fr).forEach((x, i) => {
+  extres.map(exacte).forEach((x, i) => {
     lsx.index = lsx.linies.length;
     lsx.linies.push('');
-    cadena(g, {fila: fx, P: 'Ux' + i, esquerra: `f(${texNombre(x)})`, ls: lsx, parts: valorY(x,
+    cadena(g, {fila: fx, P: 'Ux' + i, esquerra: `f${entre(x)}`, ls: lsx, parts: valorY(x,
       i === 0 ? `F. Taula de valors. Ja tens els talls amb els eixos${hiHaPunts ? ', els extrems i els punts d\'inflexió' : ''}. Afegeix-hi dos punts més, perquè es vegi cap on va la gràfica: calcula $f(${texNombre(x)})$.`
         : `I calcula també $f(${texNombre(x)})$.`)});
     posaPunt(x, yDe(x));
   });
   const ord = taula.slice().sort((a, b) => a.x.valor() - b.x.valor());
   const fT = g.fila('taula-valors');
-  g.files[fT] = `\\begin{array}{c|${'c'.repeat(ord.length)}} ${K('HLx', '\\boldsymbol{x}')} & ${ord.map((p, j) => K('Hx' + j, texAprox(p.x))).join(' & ')} \\\\ \\hline `
-    + `${K('HLy', '\\boldsymbol{f(x)}')} & ${ord.map((p, j) => K('Hy' + j, texAprox(p.y))).join(' & ')} \\end{array}`;
+  g.files[fT] = `\\begin{array}{c|${'c'.repeat(ord.length)}} ${F.PUNTAL}${K('HLx', '\\boldsymbol{x}')} & ${ord.map((p, j) => K('Hx' + j, texAprox(p.x))).join(' & ')} \\\\ \\hline `
+    + `${F.PUNTAL}${K('HLy', '\\boldsymbol{f(x)}')} & ${ord.map((p, j) => K('Hy' + j, texAprox(p.y))).join(' & ')} \\end{array}`;
   g.classes[fT] = 'separat';
-  g.afegeix('La taula de valors conté tots els valors de la $x$ ordenats, així com les seves imatges respectivament.');
+  g.afegeix('La taula té els valors de la $x$, ordenats, i les seves imatges.');
 
   g.apartat(7);
   const fG = g.fila('grafica');
   const punts = ord.map(p => ({x: p.x.valor(), y: p.y.valor()}));
-  const dibuix = corba => Gr.esbos({f: ff, trams, x: finestra.x, y: finestra.y, asimptotes, punts, corba});
+  const dibuix = corba => Gr.esbos({f: ff, trams, x: finestra.x, y: finestra.y, asimptotes, punts, corba, marquesX});
   g.files[fG] = dibuix(false);
   g.afegeix(`G. Gràfica de la funció. Dibuixa els eixos${asimptotes.length ? (asimptotes.length > 1 ? ', les asímptotes (discontínues)' : ', l\'asímptota (discontínua)') : ''} i, a continuació, els punts de la taula de valors.`);
   g.files[fG] = dibuix(true);
-  g.afegeix(`Uneix els punts seguint el que has estudiat: on creix i on decreix, la concavitat${asimptotes.length ? ` i com s'acosta ${asimptotes.length > 1 ? 'a les asímptotes' : 'a l\'asímptota'}` : ''}.`);
-  resumFinal(g, {ff, trams, finestra, asimptotes});
+  g.afegeix(`Uneix els punts seguint el que has estudiat: on creix i on decreix, ${asimptotes.length ? `la concavitat i com s'acosta ${asimptotes.length > 1 ? 'a les asímptotes' : 'a l\'asímptota'}` : 'i la concavitat'}.`);
+  resumFinal(g, {ff, trams, finestra, asimptotes, marquesX});
 }
 
 /* ── 6b. EL RESUM FINAL (David, 24/11/2026) ────────────────────────── */
@@ -856,29 +896,19 @@ function seccionsFinals(g, {extres, valorY, yDe, posaPunt, taula, hiHaPunts, ff,
  */
 const COLORS = Object.freeze({creix: '#15803d', decreix: '#dc2626', cup: '#2563eb', cap: '#b45309'});
 /** Un nombre exacte (TeX de texNombre) en text per a un rètol del dibuix: «5√3/4», «−1». */
-const textDe = tex => tex.replace(/\\sqrt\{([^{}]*)\}/g, '√$1').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/-/g, '−');
+const textDe = tex => tex.replace(/\\sqrt\{([^{}]*)\}/g, '√$1').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\pi/g, 'π').replace(/-/g, '−');
 /** «P_{2}» → «P₂». */
 const textNom = nom => nom.replace(/_\{?(\d+)\}?/, (m, d) => [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
-/** Un coeficient d'una asímptota (nombre) en text: enters i fraccions senzilles. */
-const textCoef = v => {
-  for (let d = 1; d <= 12; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return textDe(texNombre(new Fraccio(Math.round(v * d), d)));
-  return String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');
-};
-function textAsimptota(a) {
-  if (a.v !== undefined) return `Equació: x = ${textCoef(a.v)}`;
-  if (a.h !== undefined) return `Equació: y = ${textCoef(a.h)}`;
-  const mx = a.m === 1 ? 'x' : a.m === -1 ? '−x' : `${textCoef(a.m)}x`;
-  return `Equació: y = ${mx}${a.n ? (a.n > 0 ? ' + ' : ' − ') + textCoef(Math.abs(a.n)) : ''}`;
-}
+const textAsimptota = a => `Equació: ${Gr.textRecta(a)}`;
 
-function resumFinal(g, {ff, trams, finestra, asimptotes}) {
+function resumFinal(g, {ff, trams, finestra, asimptotes, marquesX}) {
   const r1 = g.resum[1], r2 = g.resum[2];
   if (!/k=Fe[,}]/.test(g.files[0])) throw new Error('grafica-funcio: la fila 0 no és f(x)');
-  const base = {f: ff, trams, x: finestra.x, y: finestra.y, asimptotes: asimptotes.map(a => Object.assign({text: textAsimptota(a)}, a))};
+  const base = {f: ff, trams, x: finestra.x, y: finestra.y, marquesX, asimptotes: asimptotes.map(a => Object.assign({text: textAsimptota(a)}, a))};
   const dibuix = extra => Gr.esbos(Object.assign({}, base, extra));
   // Els punts: talls i extrems, un rètol per punt (si coincideixen, junts: «mínim P₂(3, 0)», «Q = P₁ = (0, 0)», David).
   const punts = [];
-  const punt = (x, y) => { let p = punts.find(q => q.x.igual(x)); if (!p) punts.push(p = {x, y, noms: [], tipus: null}); return p; };
+  const punt = (x, y) => { let p = punts.find(q => mateix(q.x, x)); if (!p) punts.push(p = {x, y, noms: [], tipus: null}); return p; };
   for (const t of g.resum.talls) punt(t.x, t.y).noms.push(textNom(t.nom));
   for (const e of r1.especials) punt(e.valor, e.y).tipus = e.tipus;
   const etiquetes = punts.map(p => ({x: p.x.valor(), y: p.y.valor(), lloc: p.tipus === 'mínim' ? 'baix' : 'dalt',
@@ -894,14 +924,14 @@ function resumFinal(g, {ff, trams, finestra, asimptotes}) {
   g.afegeix('Esborra la pissarra: només cal la gràfica.' + (asimptotes.length > 1 ? ' Les asímptotes, discontínues.' : asimptotes.length ? ' L\'asímptota, discontínua.' : ''));
   // 2. El creixement.
   g.files[fG] = dibuix({creixement: r1.intervals});
-  g.files[fL1] = llegenda('Yc', r1.mes && color(COLORS.creix, 'Creixent:', r1.mes), r1.menys && color(COLORS.decreix, 'Decreixent:', r1.menys));
+  g.files[fL1] = llegenda('Yc', r1.mes && color(COLORS.creix, 'Creixent:', r1.mes.tex), r1.menys && color(COLORS.decreix, 'Decreixent:', r1.menys.tex));
   g.classes[fL1] = 'separat';
   g.afegeix(r1.mes && r1.menys ? 'En verd, els intervals on $f$ creix; en vermell, on decreix.'
     : r1.mes ? 'En verd, els intervals on $f$ creix (no decreix a cap interval).' : 'En vermell, els intervals on $f$ decreix (no creix a cap interval).');
   // 3. La concavitat.
   g.files[fG] = dibuix({creixement: r1.intervals, concavitat: r2.intervals});
   g.classes[fL2] = 'separat';
-  g.files[fL2] = llegenda('Yv', r2.mes && color(COLORS.cup, 'Concavitat positiva:', r2.mes), r2.menys && color(COLORS.cap, 'Concavitat negativa:', r2.menys));
+  g.files[fL2] = llegenda('Yv', r2.mes && color(COLORS.cup, 'Concavitat positiva:', r2.mes.tex), r2.menys && color(COLORS.cap, 'Concavitat negativa:', r2.menys.tex));
   g.afegeix(r2.mes && r2.menys ? 'En blau, on la concavitat és positiva ($\\cup$); en taronja, on és negativa ($\\cap$).'
     : r2.mes ? 'En blau, on la concavitat és positiva ($\\cup$) (no és negativa a cap interval).' : 'En taronja, on la concavitat és negativa ($\\cap$) (no és positiva a cap interval).');
   // 4. Els extrems relatius i els talls amb els eixos.
@@ -923,27 +953,28 @@ const DOMINI = K('Vt', '\\text{Dom}\\,') + K('Vf', 'f') + R('Vq', '=');
 const INICI4 = 'D. Creixement, decreixement i extrems relatius. Calcula la derivada, $f\'(x)$: el seu signe indica on $f(x)$ creix i on decreix.';
 const INICI5 = 'E. Concavitat positiva o negativa i punts d\'inflexió. Calcula la segona derivada, $f\'\'(x)$.';
 const ARREL_DOMINI = 'A. Domini i possibles asímptotes verticals. L\'arrel quadrada d\'un nombre negatiu no existeix: el que hi ha dins de l\'arrel no pot ser negatiu. Planteja la inequació.';
-const INICI2 = 'B. Límits en l\'infinit i possibles asímptotes horitzontals i obliqües.';
+const inici2 = g => `B. Límits en l'infinit i possibles asímptotes horitzontals${g.ccss ? '' : ' i obliqües'}.`;
 const INICI3 = 'C. Punts de tall amb els eixos. Primer, amb l\'eix d\'ordenades: és el punt de la gràfica amb $x = 0$. Calcula $f(0)$.';
 const ABSCISSES = 'Ara, amb l\'eix d\'abscisses: són els punts de la gràfica amb $y = 0$. Resol l\'equació $f(x) = 0$.';
 const CAP_VERTICAL = 'No hi ha asímptotes verticals';
-const NO_OBLIQUA = 'El límit és infinit, i $m$ ha de ser un nombre: no hi ha asímptota obliqua. La gràfica creix més de pressa que qualsevol recta: és una branca parabòlica.';
+const NO_OBLIQUA = 'El límit és infinit, i $m$ ha de ser un nombre: no hi ha asímptota obliqua. La gràfica s\'allunya de qualsevol recta: és una branca parabòlica.';
 /** El valor de prova (exacte) dins d'un text TeX: entre parèntesis si és negatiu o fraccionari. */
 const arg = t => texArgument(t);
 /** prova(t) per a estudiSignes amb nombres decimals: la substitució i el valor aproximat. */
 const provaAprox = (sub, fd) => t => { const v = fd(t.valor()); return {tex: `${sub(t)} \\approx ${decimal(v)}`, positiu: v > 0}; };
 
-function passosRadical(pr) {
-  const g = nouGuio();
+/** Els passos d'una funció amb un guió propi (radicals, exponencials, logaritmes, trigonomètriques). */
+function passosGuio(pr, ccss) {
+  const g = nouGuio(ccss);
   const taula = [];
-  const posaPunt = (x, y) => { if (!taula.some(p => p.x.igual(x))) taula.push({x, y}); };
+  const posaPunt = (x, y) => { if (!taula.some(p => mateix(p.x, x))) taula.push({x, y}); };
   const dades = pr.guio.dades;
   const valorY = (x, text) => {
     const y = dades.exacte(x);
     const mig = dades.mig ? dades.mig(x) : null;
     const parts = [[dades.sub(x), text]];
-    if (mig && mig !== texNombre(y)) parts.push([mig, 'Opera dins de l\'arrel.']);
-    parts.push([texAprox(y), esIrracional(y) ? `Opera: $${texNombre(y)}$. Per dibuixar-lo, el valor aproximat.` : `Opera: el valor és $${texNombre(y)}$.`]);
+    if (mig && mig !== texNombre(y)) parts.push([mig, dades.textMig || 'Opera dins de l\'arrel.']);
+    parts.push([texAprox(y), esIrracional(y) ? `Opera: $${texNombre(y).replace(/\\dfrac/g, '\\frac')}$. Per dibuixar-lo, el valor aproximat.` : `Opera: el valor és $${texNombre(y)}$.`]);
     return parts.filter((p, i) => i === 0 || p[0] !== parts[i - 1][0]);
   };
   const H = {posaPunt, valorY, yDe: dades.exacte};
@@ -952,7 +983,7 @@ function passosRadical(pr) {
   g.afegeix('Has d\'estudiar set aspectes de la funció, i posteriorment fer l\'esbós de la seva gràfica.');
   const r = pr.guio(g, H);                       // apartats 1–5: {asimptotes, hiHaPunts}
   seccionsFinals(g, {extres: pr.extres, valorY, yDe: dades.exacte, posaPunt, taula, hiHaPunts: r.hiHaPunts, ff: pr.f, trams: pr.trams,
-    asimptotes: r.asimptotes, finestra: pr.finestra});
+    asimptotes: r.asimptotes, finestra: pr.finestra, marquesX: pr.marquesX});
   return g.passos;
 }
 
@@ -970,8 +1001,8 @@ function tallsAbscisses(g, H, zeros) {
   z.forEach(x => H.posaPunt(x, ZERO));
   const nomP = i => (z.length > 1 ? `P_{${i + 1}}` : 'P');
   z.forEach((x, i) => g.resum.talls.push({x, y: ZERO, nom: nomP(i)}));
-  destacat(g, 'punts', K('Zp', z.map((x, i) => `${nomP(i)}(${texNombre(x)},\\ 0)`).join(',\\quad ')),
-    `La gràfica talla l'eix d'abscisses ${z.length > 1 ? 'en els punts' : 'en el punt'} ${iCatala(z.map((x, i) => `$${nomP(i)}(${texNombre(x)},\\ 0)$`))}.`);
+  destacat(g, 'punts', K('Zp', z.map((x, i) => (texNombre(x).includes('\\dfrac') ? `${nomP(i)}\\left(${texNombre(x)},\\ 0\\right)` : `${nomP(i)}(${texNombre(x)},\\ 0)`)).join(',\\quad ')),
+    `La gràfica talla l'eix d'abscisses ${z.length > 1 ? 'en els punts' : 'en el punt'} ${iCatala(z.map((x, i) => `$${nomP(i)}(${texNombre(x).replace(/\\dfrac/g, '\\frac')},\\ 0)$`))}.`);
 }
 
 /* f(x) = √(1 + x³): Dom [−1, +∞); cap asímptota; x = 0, punt crític sense extrem i punt d'inflexió. */
@@ -987,17 +1018,19 @@ function guioArrelCubica(g, H) {
 
   g.apartat(2);
   cadena(g, {fila: g.fila('limits'), P: 'Ip', esquerra: `${LIM('+\\infty')} f(x)`, parts: [
-    [`${LIM('+\\infty')} \\sqrt{1 + x^{3}}`, `${INICI2} El domini només s'allarga cap a la dreta: només cal estudiar $x \\to +\\infty$.`],
-    ['+\\infty', 'Quan $x$ és molt gran, $1 + x^3$ es fa tan gran com vulguis, i la seva arrel també.'],
+    [`${LIM('+\\infty')} \\sqrt{1 + x^{3}}`, `${inici2(g)} El domini només s'allarga cap a la dreta: només cal estudiar $x \\to +\\infty$.`],
+    ['+\\infty', 'Quan $x$ pren valors tan grans com vulguis, $1 + x^3$ i la seva arrel també.'],
   ]});
   destacat(g, 'asimptotes', K('Ah', '\\text{No hi ha asímptotes horitzontals}'), 'El límit és infinit: no hi ha asímptota horitzontal. Però serveix per a l\'esbós: quan $x \\to +\\infty$, $f(x) \\to +\\infty$.');
-  cadena(g, {fila: g.fila('limits'), P: 'Om', esquerra: `${LIM('+\\infty')} \\dfrac{f(x)}{x}`, parts: [
-    [`${LIM('+\\infty')} \\dfrac{\\sqrt{1 + x^{3}}}{x}`, 'Si hi hagués una recta asímptota obliqua, el seu pendent seria aquest: $m = \\lim \\frac{f(x)}{x}$. Calcula aquest límit.'],
-    [`${LIM('+\\infty')} \\sqrt{\\dfrac{1 + x^{3}}{x^{2}}}`, 'Com que $x > 0$, $x = \\sqrt{x^2}$: posa-ho tot dins de l\'arrel.'],
-    [`${LIM('+\\infty')} \\sqrt{\\dfrac{1}{x^{2}} + x}`, 'Divideix cada terme per $x^2$.'],
-    ['+\\infty', '$\\frac{1}{x^2}$ tendeix a $0$, però $x$ es fa tan gran com vulguis: el límit és $+\\infty$.'],
-  ]});
-  destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), NO_OBLIQUA);
+  if (!g.ccss) {
+    cadena(g, {fila: g.fila('limits'), P: 'Om', esquerra: `${LIM('+\\infty')} \\dfrac{f(x)}{x}`, parts: [
+      [`${LIM('+\\infty')} \\dfrac{\\sqrt{1 + x^{3}}}{x}`, 'Si hi hagués una recta asímptota obliqua, el seu pendent seria aquest: $m = \\lim \\frac{f(x)}{x}$. Calcula aquest límit.'],
+      [`${LIM('+\\infty')} \\sqrt{\\dfrac{1 + x^{3}}{x^{2}}}`, 'Com que $x > 0$, $x = \\sqrt{x^2}$: posa-ho tot dins de l\'arrel.'],
+      [`${LIM('+\\infty')} \\sqrt{\\dfrac{1}{x^{2}} + x}`, 'Divideix cada terme per $x^2$.'],
+      ['+\\infty', '$\\frac{1}{x^2}$ tendeix a $0$, però $x$ es fa tan gran com vulguis: el límit és $+\\infty$.'],
+    ]});
+    destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), NO_OBLIQUA);
+  }
 
   g.apartat(3);
   tallOrdenades(g, H);
@@ -1062,16 +1095,18 @@ function guioProducteArrel(g, H) {
 
   g.apartat(2);
   cadena(g, {fila: g.fila('limits'), P: 'Ip', esquerra: `${LIM('+\\infty')} f(x)`, parts: [
-    [`${LIM('+\\infty')} x\\sqrt{x + 3}`, `${INICI2} El domini només s'allarga cap a la dreta: només cal estudiar $x \\to +\\infty$.`],
-    ['+\\infty', 'Quan $x$ és molt gran, $x$ i $\\sqrt{x + 3}$ també ho són: el producte de dos nombres molt grans i positius es fa tan gran com vulguis.'],
+    [`${LIM('+\\infty')} x\\sqrt{x + 3}`, `${inici2(g)} El domini només s'allarga cap a la dreta: només cal estudiar $x \\to +\\infty$.`],
+    ['+\\infty', 'Quan $x$ pren valors tan grans com vulguis, $\\sqrt{x + 3}$ també, i el producte de tots dos també.'],
   ]});
   destacat(g, 'asimptotes', K('Ah', '\\text{No hi ha asímptotes horitzontals}'), 'El límit és infinit: no hi ha asímptota horitzontal. Però serveix per a l\'esbós: quan $x \\to +\\infty$, $f(x) \\to +\\infty$.');
-  cadena(g, {fila: g.fila('limits'), P: 'Om', esquerra: `${LIM('+\\infty')} \\dfrac{f(x)}{x}`, parts: [
-    [`${LIM('+\\infty')} \\dfrac{x\\sqrt{x + 3}}{x}`, 'Si hi hagués una recta asímptota obliqua, el seu pendent seria aquest: $m = \\lim \\frac{f(x)}{x}$. Calcula aquest límit.'],
-    [`${LIM('+\\infty')} \\sqrt{x + 3}`, 'Simplifica la $x$: a dalt i a baix.'],
-    ['+\\infty', 'L\'arrel d\'un nombre cada cop més gran es fa tan gran com vulguis.'],
-  ]});
-  destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), NO_OBLIQUA);
+  if (!g.ccss) {
+    cadena(g, {fila: g.fila('limits'), P: 'Om', esquerra: `${LIM('+\\infty')} \\dfrac{f(x)}{x}`, parts: [
+      [`${LIM('+\\infty')} \\dfrac{x\\sqrt{x + 3}}{x}`, 'Si hi hagués una recta asímptota obliqua, el seu pendent seria aquest: $m = \\lim \\frac{f(x)}{x}$. Calcula aquest límit.'],
+      [`${LIM('+\\infty')} \\sqrt{x + 3}`, 'Simplifica la $x$: a dalt i a baix.'],
+      ['+\\infty', 'L\'arrel d\'un nombre cada cop més gran es fa tan gran com vulguis.'],
+    ]});
+    destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), NO_OBLIQUA);
+  }
 
   g.apartat(3);
   tallOrdenades(g, H);
@@ -1137,14 +1172,14 @@ function guioArrelObliques(g, H) {
   g.apartat(2);
   const fl = g.fila('limits'), ls = {linies: [''], index: 0};
   cadena(g, {fila: fl, P: 'Ip', esquerra: `${LIM('+\\infty')} f(x)`, ls, parts: [
-    [`${LIM('+\\infty')} \\sqrt{x^{2} - 4}`, `${INICI2} El domini s'allarga cap als dos costats. Comença per $x \\to +\\infty$.`],
-    ['+\\infty', 'Quan $x$ és molt gran, $x^2 - 4$ també ho és, i la seva arrel també.'],
+    [`${LIM('+\\infty')} \\sqrt{x^{2} - 4}`, `${inici2(g)} El domini s'allarga cap als dos costats. Comença per $x \\to +\\infty$.`],
+    ['+\\infty', 'Quan $x$ pren valors tan grans com vulguis, $x^2 - 4$ i la seva arrel també.'],
   ]});
   ls.index = 1;
   ls.linies.push('');
   cadena(g, {fila: fl, P: 'Im', esquerra: `${LIM('-\\infty')} f(x)`, ls, parts: [
     [`${LIM('-\\infty')} \\sqrt{x^{2} - 4}`, 'Ara $x \\to -\\infty$.'],
-    ['+\\infty', 'Si $x$ és molt negatiu, $x^2$ és molt gran i positiu: el límit també és $+\\infty$.'],
+    ['+\\infty', 'Quan $x \\to -\\infty$, $x^2$ és positiu i es fa tan gran com vulguis: el límit també és $+\\infty$.'],
   ]});
   destacat(g, 'asimptotes', K('Ah', '\\text{No hi ha asímptotes horitzontals}'), 'Els límits són infinits: no hi ha asímptotes horitzontals.');
   const conjugat = (s, cap) => [
@@ -1186,7 +1221,7 @@ function guioArrelObliques(g, H) {
     [`${LIM('-\\infty')} \\left(f(x) + x\\right)`, 'I $n = \\lim \\left(f(x) - mx\\right)$, amb $m = -1$: $f(x) - (-1) \\cdot x = f(x) + x$.'],
     [`${LIM('-\\infty')} \\left(\\sqrt{x^{2} - 4} + x\\right)`, 'Substitueix $f(x)$. Torna a sortir $\\infty - \\infty$.'],
     ...conjugat('+', '-\\infty'),
-    ['0', 'Quan $x \\to -\\infty$, $-x$ és molt gran i positiu: el denominador es fa tan gran com vulguis, i el límit és $0$.'],
+    ['0', 'Quan $x \\to -\\infty$, $-x$ és positiu i es fa tan gran com vulguis. El denominador també: el límit és $0$.'],
   ]});
   destacat(g, 'asimptotes', K('Aom', '\\text{Asímptota obliqua a } -\\infty\\text{: } y = -x'), '$m = -1$ i $n = 0$: la recta $y = -x$ és una asímptota obliqua a $-\\infty$.');
 
@@ -1238,6 +1273,230 @@ guioArrelObliques.dades = {
 };
 
 
+/* ── 7a. EXPONENCIALS, LOGARITMES I TRIGONOMÈTRIQUES (David, 27/12/2026) ── */
+/*
+ * Els mateixos apartats, amb un guió per funció. Els valors que no són racionals ni arrels són Simbol («\dfrac{2}{e}»). Els límits com x/eˣ
+ * i ln(x)/x, sense la regla de L'Hôpital (David la va descartar a les pistes): qui creix més de pressa.
+ */
+const E = new Simbol('e', Math.E), PI = Math.PI;
+/** a·π/b: «\dfrac{3\pi}{4}», «\pi», «2\pi». El valor aproximat no cal: a l'eix hi ha els múltiples de π. */
+const dePi = (a, b = 1) => new Simbol(b === 1 ? `${a === 1 ? '' : a}\\pi` : `\\dfrac{${a === 1 ? '' : a}\\pi}{${b}}`, a * PI / b, {aprox: false});
+/** Com es veu un valor dins d'una substitució: «(-1)», «\dfrac{\pi}{4}». */
+const dins = x => (x instanceof Simbol ? x.tex : M.texEntreParentesis(fr(x)));
+
+/* f(x) = x·e^(−x): Dom ℝ; y = 0 a +∞; màxim (1, 1/e), inflexió (2, 2/e²). */
+function guioProducteExp(g, H) {
+  g.apartat(1);
+  destacat(g, 'domini', DOMINI + K('VR', '\\mathbb{R}'), 'A. Domini i possibles asímptotes verticals. Tant $x$ com $e^{-x}$ existeixen per a qualsevol valor de $x$. Per tant, el domini és tot $\\mathbb{R}$.');
+  destacat(g, 'asimptotes', K('Av', `\\text{${CAP_VERTICAL}}`), 'Com que $f$ existeix i és contínua a tot arreu, no hi ha asímptotes verticals.');
+
+  g.apartat(2);
+  const fl = g.fila('limits'), ls = {linies: [''], index: 0};
+  cadena(g, {fila: fl, P: 'Ip', esquerra: `${LIM('+\\infty')} f(x)`, ls, parts: [
+    [`${LIM('+\\infty')} x \\cdot e^{-x}`, `${inici2(g)} Comença per $x \\to +\\infty$.`],
+    [`${LIM('+\\infty')} \\dfrac{x}{e^{x}}`, 'Escriu $e^{-x}$ com $\\frac{1}{e^x}$: queda un quocient.'],
+    ['0', '$x$ i $e^x$ es fan tan grans com vulguis, però $e^x$ creix molt més de pressa que $x$. Per tant, el quocient tendeix a $0$.'],
+  ]});
+  ls.index = 1;
+  ls.linies.push('');
+  cadena(g, {fila: fl, P: 'Im', esquerra: `${LIM('-\\infty')} f(x)`, ls, parts: [
+    [`${LIM('-\\infty')} x \\cdot e^{-x}`, 'Ara, el límit quan $x \\to -\\infty$.'],
+    ['-\\infty', 'L\'exponent $-x$ és positiu i es fa tan gran com vulguis, i $e^{-x}$ també. Com que $x$ és negatiu, el producte tendeix a $-\\infty$.'],
+  ]});
+  destacat(g, 'asimptotes', K('Ah', '\\text{Asímptota horitzontal a } +\\infty\\text{: } y = 0'), 'Quan $x \\to +\\infty$, el límit és $0$: la recta $y = 0$ és una asímptota horitzontal, però només a $+\\infty$. A $-\\infty$ el límit és infinit.');
+  if (!g.ccss) {
+    cadena(g, {fila: g.fila('limits'), P: 'Om', esquerra: `${LIM('-\\infty')} \\dfrac{f(x)}{x}`, parts: [
+      [`${LIM('-\\infty')} \\dfrac{x \\cdot e^{-x}}{x}`, 'A $-\\infty$ hi podria haver una asímptota obliqua. El seu pendent seria aquest: $m = \\lim \\frac{f(x)}{x}$. Calcula aquest límit.'],
+      [`${LIM('-\\infty')} e^{-x}`, 'Simplifica la $x$: a dalt i a baix.'],
+      ['+\\infty', 'L\'exponent $-x$ es fa tan gran com vulguis, i $e^{-x}$ també.'],
+    ]});
+    destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), 'El límit és infinit, i $m$ ha de ser un nombre: no hi ha asímptota obliqua.');
+  }
+
+  g.apartat(3);
+  tallOrdenades(g, H);
+  const zeros = equacioMa(g, {pre: 'c', tipus: 'equacio:f',
+    principal: [['f(x)', ABSCISSES], ['x \\cdot e^{-x}', 'Substitueix $f(x)$ per la seva expressió.']], treball: [],
+    solucions: [{tex: '0', valor: ZERO}], textSolucions: 'Un producte val $0$ quan algun dels factors val $0$. Una potència de $e$ sempre és positiva, i no val mai $0$. Per tant, l\'única solució és $x = 0$.'});
+  tallsAbscisses(g, H, zeros);
+
+  g.apartat(4);
+  cadena(g, {fila: g.fila('derivada1'), P: 'D1', esquerra: "f'(x)", apila: true, parts: [
+    ['\\left(x \\cdot e^{-x}\\right)\'', INICI4],
+    ['1 \\cdot e^{-x} + x \\cdot \\left(-e^{-x}\\right)', 'Fes servir la regla del producte, amb $u = x$ i $v = e^{-x}$: $u\' = 1$ i $v\' = -e^{-x}$ (regla de la cadena: la derivada de $-x$ és $-1$).'],
+    ['(1 - x) \\cdot e^{-x}', 'Treu factor comú $e^{-x}$: així és més fàcil veure on val $0$.'],
+  ]});
+  const crit = equacioMa(g, {pre: 'd', tipus: 'equacio:f1',
+    principal: [["f'(x)", 'Els punts crítics són les solucions de l\'equació $f\'(x) = 0$.'], ['(1 - x) \\cdot e^{-x}', 'Substitueix $f\'(x)$ per la seva expressió.']],
+    treball: [['1 - x = 0', 'El factor $e^{-x}$ no val mai $0$. Per tant, ha de valer $0$ l\'altre factor.']],
+    solucions: [{tex: '1', valor: fr(1)}], textSolucions: 'La solució és $x = 1$.'});
+  const d1 = estudiSignes(g, {ordre: 1, trossos: [[null, null]], fora: [], arrels: crit, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    prova: t => (t.esZero() ? {tex: '(1 - 0) \\cdot e^{0} = 1', positiu: true} : {tex: '(1 - 2) \\cdot e^{-2} = -\\dfrac{1}{e^{2}}', positiu: false})});
+
+  g.apartat(5);
+  cadena(g, {fila: g.fila('derivada2'), P: 'D2', esquerra: "f''(x)", apila: true, parts: [
+    ['\\left((1 - x) \\cdot e^{-x}\\right)\'', `${INICI5} Deriva $f'(x)$.`],
+    ['-1 \\cdot e^{-x} + (1 - x) \\cdot \\left(-e^{-x}\\right)', 'Torna a fer servir la regla del producte, amb $u = 1 - x$ i $v = e^{-x}$: $u\' = -1$ i $v\' = -e^{-x}$.'],
+    ['(-1 - 1 + x) \\cdot e^{-x}', 'Treu factor comú $e^{-x}$: del primer terme queda $-1$, i del segon, $-(1 - x) = -1 + x$.'],
+    ['(x - 2) \\cdot e^{-x}', 'Agrupa els termes semblants.'],
+  ]});
+  const infl = equacioMa(g, {pre: 'e', tipus: 'equacio:f2',
+    principal: [["f''(x)", 'Els possibles punts d\'inflexió són les solucions de l\'equació $f\'\'(x) = 0$.'], ['(x - 2) \\cdot e^{-x}', 'Substitueix $f\'\'(x)$ per la seva expressió.']],
+    treball: [['x - 2 = 0', 'El factor $e^{-x}$ no val mai $0$. Per tant, ha de valer $0$ l\'altre factor.']],
+    solucions: [{tex: '2', valor: fr(2)}], textSolucions: 'La solució és $x = 2$.'});
+  const d2 = estudiSignes(g, {ordre: 2, trossos: [[null, null]], fora: [], arrels: infl, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    prova: t => (t.esZero() ? {tex: '(0 - 2) \\cdot e^{0} = -2', positiu: false} : {tex: '(3 - 2) \\cdot e^{-3} = \\dfrac{1}{e^{3}}', positiu: true})});
+  return {asimptotes: [{h: 0}], hiHaPunts: d1.hiHaPunts || d2.hiHaPunts};
+}
+guioProducteExp.dades = {
+  sub: x => `${dins(x)} \\cdot e^{${texNombre(fr(x).oposada())}}`,
+  exacte: x => {
+    const k = fr(x).num;                                        // x és enter: x·e^(−x) = x/eˣ
+    const pot = n => (n === 1 ? 'e' : `e^{${n}}`);
+    return k === 0 ? ZERO : new Simbol(k > 0 ? `\\dfrac{${k}}{${pot(k)}}` : `${k === -1 ? '-' : k}${pot(-k)}`, k * Math.exp(-k));
+  },
+};
+
+/* f(x) = 2ln(x)/x: Dom (0, +∞); x = 0 i, a +∞, y = 0; màxim (e, 2/e), inflexió (e^(3/2), 3/e^(3/2)). */
+function guioQuocientLn(g, H) {
+  g.apartat(1);
+  destacat(g, 'domini', DOMINI + K('VI', '(0,\\ +\\infty)'), 'A. Domini i possibles asímptotes verticals. El logaritme només existeix per als nombres positius. Amb $x > 0$, el denominador no val $0$. Per tant, el domini és $(0,\\ +\\infty)$.');
+  cadena(g, {fila: g.fila('limits'), P: 'L0p', esquerra: `${LIM('0^{+}')} f(x)`, parts: [
+    [`${LIM('0^{+}')} \\dfrac{2\\ln(x)}{x}`, 'A l\'esquerra del $0$ la funció no existeix: només cal estudiar el límit per la dreta.'],
+    ['-\\infty', 'El numerador tendeix a $-\\infty$, i el denominador tendeix a $0$ amb valors positius. El quocient és negatiu, amb un valor absolut tan gran com vulguis.'],
+  ]});
+  destacat(g, 'asimptotes', K('Av', '\\text{Asímptota vertical: } x = 0'), 'El límit és infinit: la recta $x = 0$ és una asímptota vertical.');
+
+  g.apartat(2);
+  cadena(g, {fila: g.fila('limits'), P: 'Ip', esquerra: `${LIM('+\\infty')} f(x)`, parts: [
+    [`${LIM('+\\infty')} \\dfrac{2\\ln(x)}{x}`, `${inici2(g)} El domini només s'allarga cap a la dreta: només cal estudiar $x \\to +\\infty$.`],
+    ['0', '$\\ln(x)$ i $x$ es fan tan grans com vulguis, però $x$ creix molt més de pressa que $\\ln(x)$. Per tant, el quocient tendeix a $0$.'],
+  ]});
+  destacat(g, 'asimptotes', K('Ah', '\\text{Asímptota horitzontal a } +\\infty\\text{: } y = 0'), 'El límit és un nombre, $0$: la recta $y = 0$ és una asímptota horitzontal a $+\\infty$.');
+  if (!g.ccss) destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), 'Si a $+\\infty$ hi ha asímptota horitzontal, no n\'hi ha d\'obliqua: totes dues diuen com és $f(x)$ quan $x \\to +\\infty$, i només pot ser d\'una manera.');
+
+  g.apartat(3);
+  destacat(g, 'punts', K('Zq', '\\text{No talla l\'eix d\'ordenades}'), 'C. Punts de tall amb els eixos. Primer, amb l\'eix d\'ordenades: $x = 0$ no és del domini, i la gràfica no talla l\'eix d\'ordenades.');
+  const zeros = equacioMa(g, {pre: 'c', tipus: 'equacio:f',
+    principal: [['f(x)', ABSCISSES], ['\\dfrac{2\\ln(x)}{x}', 'Substitueix $f(x)$ per la seva expressió.']],
+    treball: [['2\\ln(x) = 0', 'Una fracció val $0$ quan el numerador val $0$.'], ['\\ln(x) = 0', 'Divideix per $2$.']],
+    solucions: [{tex: '1', valor: fr(1)}], textSolucions: 'El logaritme val $0$ només en $x = 1$, perquè $e^0 = 1$. La solució és $x = 1$.'});
+  tallsAbscisses(g, H, zeros);
+
+  g.apartat(4);
+  cadena(g, {fila: g.fila('derivada1'), P: 'D1', esquerra: "f'(x)", apila: true, parts: [
+    ['\\left(\\dfrac{2\\ln(x)}{x}\\right)\'', INICI4],
+    ['\\dfrac{\\dfrac{2}{x} \\cdot x - 2\\ln(x) \\cdot 1}{x^{2}}', 'Fes servir la regla del quocient amb $P = 2\\ln(x)$ i $Q = x$: $P\' = \\frac{2}{x}$ i $Q\' = 1$.'],
+    ['\\dfrac{2 - 2\\ln(x)}{x^{2}}', 'Opera el numerador: $\\frac{2}{x} \\cdot x = 2$.'],
+  ]});
+  const crit = equacioMa(g, {pre: 'd', tipus: 'equacio:f1',
+    principal: [["f'(x)", 'Els punts crítics són les solucions de l\'equació $f\'(x) = 0$.'], ['\\dfrac{2 - 2\\ln(x)}{x^{2}}', 'Substitueix $f\'(x)$ per la seva expressió.']],
+    treball: [['2 - 2\\ln(x) = 0', 'Una fracció val $0$ quan el numerador val $0$ (i el denominador no).'], ['\\ln(x) = 1', 'Aïlla el logaritme.']],
+    solucions: [{tex: 'e', valor: E}], textSolucions: 'El logaritme val $1$ en $x = e$, perquè $e^1 = e$. La solució és $x = e$, que és aproximadament $2{,}72$.'});
+  const trossos = [[ZERO, null]];
+  const d1 = estudiSignes(g, {ordre: 1, trossos, fora: [], arrels: crit, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    textTaula: 'Fes la taula de signes de $f\'$. El domini és $(0,\\ +\\infty)$, i el punt crític $x = e$ el parteix en dos intervals.',
+    valorsProva: [fr(1), new Simbol('e^{2}', Math.E ** 2)],
+    prova: t => (t.valor() === 1 ? {tex: '\\dfrac{2 - 2\\ln(1)}{1^{2}} = 2', positiu: true} : {tex: '\\dfrac{2 - 2\\ln(e^{2})}{(e^{2})^{2}} = -\\dfrac{2}{e^{4}}', positiu: false})});
+
+  g.apartat(5);
+  cadena(g, {fila: g.fila('derivada2'), P: 'D2', esquerra: "f''(x)", apila: true, parts: [
+    ['\\left(\\dfrac{2 - 2\\ln(x)}{x^{2}}\\right)\'', `${INICI5} Deriva $f'(x)$.`],
+    ['\\dfrac{-\\dfrac{2}{x} \\cdot x^{2} - (2 - 2\\ln(x)) \\cdot 2x}{x^{4}}', 'Fes servir la regla del quocient amb $P = 2 - 2\\ln(x)$ i $Q = x^2$: $P\' = -\\frac{2}{x}$ i $Q\' = 2x$.'],
+    ['\\dfrac{-2x - 4x + 4x \\cdot \\ln(x)}{x^{4}}', 'Opera el numerador.'],
+    ['\\dfrac{x \\cdot (4\\ln(x) - 6)}{x^{4}}', 'Agrupa els termes semblants i treu factor comú $x$.'],
+    ['\\dfrac{4\\ln(x) - 6}{x^{3}}', 'Simplifica la $x$: a dalt i a baix.'],
+  ]});
+  const infl = equacioMa(g, {pre: 'e', tipus: 'equacio:f2',
+    principal: [["f''(x)", 'Els possibles punts d\'inflexió són les solucions de l\'equació $f\'\'(x) = 0$.'], ['\\dfrac{4\\ln(x) - 6}{x^{3}}', 'Substitueix $f\'\'(x)$ per la seva expressió.']],
+    treball: [['4\\ln(x) - 6 = 0', 'Una fracció val $0$ quan el numerador val $0$.'], ['\\ln(x) = \\dfrac{3}{2}', 'Aïlla el logaritme: $\\frac{6}{4} = \\frac{3}{2}$.']],
+    solucions: [{tex: 'e^{3/2}', valor: new Simbol('e^{3/2}', Math.E ** 1.5)}], textSolucions: 'La solució és $x = e^{3/2}$, que és aproximadament $4{,}48$.'});
+  const d2 = estudiSignes(g, {ordre: 2, trossos, fora: [], arrels: infl, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    textTaula: 'Fes la taula de signes de $f\'\'$. El domini és $(0,\\ +\\infty)$, i $x = e^{3/2}$ el parteix en dos intervals.',
+    valorsProva: [fr(1), new Simbol('e^{2}', Math.E ** 2)],
+    prova: t => (t.valor() === 1 ? {tex: '\\dfrac{4\\ln(1) - 6}{1^{3}} = -6', positiu: false} : {tex: '\\dfrac{4\\ln(e^{2}) - 6}{(e^{2})^{3}} = \\dfrac{2}{e^{6}}', positiu: true})});
+  return {asimptotes: [{v: 0}, {h: 0}], hiHaPunts: d1.hiHaPunts || d2.hiHaPunts};
+}
+guioQuocientLn.dades = {
+  sub: x => `\\dfrac{2\\ln(${x instanceof Simbol ? x.tex : texNombre(x)})}{${x instanceof Simbol ? x.tex : texNombre(x)}}`,
+  exacte: x => {
+    const v = x.valor();
+    if (v === 1) return ZERO;
+    if (v === Math.E) return new Simbol('\\dfrac{2}{e}', 2 / Math.E);
+    if (x instanceof Simbol) return new Simbol('\\dfrac{3}{e^{3/2}}', 3 / Math.E ** 1.5);                     // l'única altra: e^(3/2)
+    return new Simbol(v === 0.5 ? '4\\ln\\left(\\dfrac{1}{2}\\right)' : `\\dfrac{\\ln(${texNombre(x)})}{${texNombre(x.quocient(2))}}`, 2 * Math.log(v) / v);
+  },
+};
+
+/* f(x) = sin(x) + cos(x), a [0, 2π]: màxim (π/4, √2), mínim (5π/4, −√2); talls i inflexions en 3π/4 i 7π/4. */
+function guioSinusCosinus(g, H) {
+  g.apartat(1);
+  destacat(g, 'domini', DOMINI + K('VI', '[0,\\ 2\\pi]'), 'A. Domini i possibles asímptotes verticals. El sinus i el cosinus existeixen per a qualsevol nombre, però l\'enunciat només demana la gràfica per a $0 \\le x \\le 2\\pi$.');
+  destacat(g, 'asimptotes', K('Av', `\\text{${CAP_VERTICAL}}`), 'La funció és contínua a tot l\'interval: no hi ha asímptotes verticals.');
+
+  g.apartat(2);
+  const cap = '$x$ només pot valer de $0$ a $2\\pi$. Per tant, no pot tendir a $+\\infty$ ni a $-\\infty$';
+  destacat(g, 'asimptotes', K('Ah', '\\text{No hi ha asímptotes horitzontals}'), `${inici2(g)} ${cap}: no hi ha asímptotes horitzontals.`);
+  if (!g.ccss) destacat(g, 'asimptotes', K('Ao', '\\text{No hi ha asímptotes obliqües}'), 'Pel mateix motiu, tampoc no hi ha asímptotes obliqües.');
+
+  g.apartat(3);
+  tallOrdenades(g, H);
+  const tresset = [{tex: '\\dfrac{3\\pi}{4}', valor: dePi(3, 4)}, {tex: '\\dfrac{7\\pi}{4}', valor: dePi(7, 4)}];
+  const zeros = equacioMa(g, {pre: 'c', tipus: 'equacio:f',
+    principal: [['f(x)', ABSCISSES], ['\\sin(x) + \\cos(x)', 'Substitueix $f(x)$ per la seva expressió.']],
+    treball: [['\\sin(x) = -\\cos(x)', 'Porta el cosinus a l\'altre costat.'],
+      ['\\tan(x) = -1', 'Divideix els dos costats per $\\cos(x)$. Pots fer-ho perquè, si $\\cos(x)$ valgués $0$, $\\sin(x)$ valdria $1$ o $-1$, i la suma no seria $0$.']],
+    solucions: tresset, textSolucions: 'La tangent val $-1$ quan el sinus i el cosinus són oposats: entre $0$ i $2\\pi$, en $x = \\frac{3\\pi}{4}$ i en $x = \\frac{7\\pi}{4}$.'});
+  tallsAbscisses(g, H, zeros);
+
+  g.apartat(4);
+  cadena(g, {fila: g.fila('derivada1'), P: 'D1', esquerra: "f'(x)", parts: [
+    ['\\left(\\sin(x) + \\cos(x)\\right)\'', INICI4],
+    ['\\cos(x) - \\sin(x)', 'La derivada de $\\sin(x)$ és $\\cos(x)$, i la de $\\cos(x)$ és $-\\sin(x)$.'],
+  ]});
+  const crit = equacioMa(g, {pre: 'd', tipus: 'equacio:f1',
+    principal: [["f'(x)", 'Els punts crítics són les solucions de l\'equació $f\'(x) = 0$.'], ['\\cos(x) - \\sin(x)', 'Substitueix $f\'(x)$ per la seva expressió.']],
+    treball: [['\\sin(x) = \\cos(x)', 'Porta el sinus a l\'altre costat.'], ['\\tan(x) = 1', 'Divideix els dos costats per $\\cos(x)$, que aquí tampoc no pot valer $0$.']],
+    solucions: [{tex: '\\dfrac{\\pi}{4}', valor: dePi(1, 4)}, {tex: '\\dfrac{5\\pi}{4}', valor: dePi(5, 4)}],
+    textSolucions: 'La tangent val $1$ quan el sinus i el cosinus són iguals: entre $0$ i $2\\pi$, en $x = \\frac{\\pi}{4}$ i en $x = \\frac{5\\pi}{4}$.'});
+  const trossos = [[ZERO, dePi(2)]];
+  const d1 = estudiSignes(g, {ordre: 1, trossos, fora: [], arrels: crit, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    textTaula: 'Fes la taula de signes de $f\'$ entre $0$ i $2\\pi$. Els dos punts crítics parteixen aquest interval en tres.',
+    valorsProva: [dePi(1, 6), dePi(1), dePi(3, 2)],
+    prova: (t, j) => [{tex: '\\cos\\left(\\dfrac{\\pi}{6}\\right) - \\sin\\left(\\dfrac{\\pi}{6}\\right) = \\dfrac{\\sqrt{3}}{2} - \\dfrac{1}{2}', positiu: true},
+      {tex: '\\cos(\\pi) - \\sin(\\pi) = -1 - 0', positiu: false}, {tex: '\\cos\\left(\\dfrac{3\\pi}{2}\\right) - \\sin\\left(\\dfrac{3\\pi}{2}\\right) = 0 - (-1)', positiu: true}][j]});
+
+  g.apartat(5);
+  cadena(g, {fila: g.fila('derivada2'), P: 'D2', esquerra: "f''(x)", parts: [
+    ['\\left(\\cos(x) - \\sin(x)\\right)\'', `${INICI5} Deriva $f'(x)$.`],
+    ['-\\sin(x) - \\cos(x)', 'La derivada de $\\cos(x)$ és $-\\sin(x)$, i la de $\\sin(x)$ és $\\cos(x)$.'],
+  ]});
+  const infl = equacioMa(g, {pre: 'e', tipus: 'equacio:f2',
+    principal: [["f''(x)", 'Els possibles punts d\'inflexió són les solucions de l\'equació $f\'\'(x) = 0$.'], ['-\\sin(x) - \\cos(x)', 'Substitueix $f\'\'(x)$ per la seva expressió.']],
+    treball: [['\\sin(x) + \\cos(x) = 0', 'Canvia el signe dels dos costats: és la mateixa equació que $f(x) = 0$, i ja l\'has resolt.']],
+    solucions: tresset, textSolucions: 'Per tant, té les mateixes solucions: $x = \\frac{3\\pi}{4}$ i $x = \\frac{7\\pi}{4}$.'});
+  const d2 = estudiSignes(g, {ordre: 2, trossos, fora: [], arrels: infl, posaPunt: H.posaPunt, valorY: H.valorY, yDe: H.yDe,
+    textTaula: 'Fes la taula de signes de $f\'\'$ entre $0$ i $2\\pi$. Les dues solucions parteixen aquest interval en tres.',
+    valorsProva: [dePi(1, 2), dePi(1), dePi(11, 6)],
+    prova: (t, j) => [{tex: '-\\sin\\left(\\dfrac{\\pi}{2}\\right) - \\cos\\left(\\dfrac{\\pi}{2}\\right) = -1 - 0', positiu: false},
+      {tex: '-\\sin(\\pi) - \\cos(\\pi) = -0 - (-1)', positiu: true},
+      {tex: '-\\sin\\left(\\dfrac{11\\pi}{6}\\right) - \\cos\\left(\\dfrac{11\\pi}{6}\\right) = \\dfrac{1}{2} - \\dfrac{\\sqrt{3}}{2}', positiu: false}][j]});
+  return {asimptotes: [], hiHaPunts: d1.hiHaPunts || d2.hiHaPunts};
+}
+guioSinusCosinus.dades = (() => {
+  const MIG = Radical.arrel(new Fraccio(1, 2));                  // √2/2
+  // [sin, cos] exactes dels angles que surten, per vuitens de volta
+  const EXACTES = [[0, 1], [MIG, MIG], [1, 0], [MIG, MIG.oposada()], [0, -1], [MIG.oposada(), MIG.oposada()], [-1, 0], [MIG.oposada(), MIG]];
+  const de = x => EXACTES[Math.round(x.valor() / (PI / 4)) % 8].map(v => Radical.de(v));
+  const angle = x => (x instanceof Simbol && x.tex.startsWith('\\dfrac') ? `\\left(${x.tex}\\right)` : `(${texNombre(x)})`);
+  return {
+    sub: x => `\\sin${angle(x)} + \\cos${angle(x)}`,
+    mig: x => { const [s, c] = de(x); return `${texNombre(s)} ${c.signe() < 0 ? '-' : '+'} ${texNombre(c.abs())}`.replace(/\\frac/g, '\\dfrac'); },
+    textMig: 'Substitueix el sinus i el cosinus pels seus valors.',
+    exacte: x => { const [s, c] = de(x); return s.suma(c); },
+  };
+})();
+
 /* ── 7b. MENYS PASSOS (David, 21/11/2026) ──────────────────────────── */
 
 /*
@@ -1266,7 +1525,7 @@ const GRUPS = [
     /^Simplifica: \$\\dfrac\{/, /^Un nombre fix dividit per una quantitat/,
     /^Substitueix \$f\(x\)\$\.$/, /^Divideix cada terme per/, /^Simplifica: a dalt i a baix hi ha el mateix grau/, /^A \$-\\infty\$ passa el mateix: els termes/],
     inici: [/^Ara \$x \\to -\\infty\$/, /^En un límit quan/, /^A \$-\\infty\$ passa el mateix/, /^Substitueix \$f\(x\)\$\.$/]},
-  {id: 'V1', re: [/^Calcula cada terme/, /^Opera: el valor és/, /^Opera: \$f\(0\) =/, /^Calcula el numerador i el denominador/, /^Opera dins de l'arrel/,
+  {id: 'V1', re: [/^Calcula cada terme/, /^Substitueix el sinus i el cosinus/, /^Opera: \$-?(\d*\\frac|\d*e\$|\d*\\ln)/, /^Opera: el valor és/, /^Opera: \$f\(0\) =/, /^Calcula el numerador i el denominador/, /^Opera dins de l'arrel/,
     /^Opera: \$-?\\sqrt/, /^Simplifica: \$-?\\frac\{\d*\\sqrt/, /^I calcula també \$f\(/, /^Calcula la segona coordenada/, /calcula \$f\([^)]*\)\$\.$/i],
     inici: [/^I calcula també \$f\(/, /^Calcula la segona coordenada/, /calcula \$f\([^)]*\)\$\.$/i]},
   {id: 'S1', re: [/^Interval \$/, /no canvia de signe dins de l'interval/], inici: [/^Interval \$/]},
@@ -1316,7 +1575,7 @@ function fraseDelGrup(id, textos) {
     const res = /^(Opera|Simplifica): (.*)$/.exec(ultim);
     const fi = !res ? '' : /^el valor/.test(res[2]) ? res[2][0].toUpperCase() + res[2].slice(1) : /^\$f\(/.test(res[2]) ? res[2]
       : 'El valor és ' + res[2].replace(/\. Per dibuixar-lo, el valor aproximat\.?$/, ' (per dibuixar-lo, el valor aproximat).');
-    return [...cap.map(sensePunt).map(t => t + '.'), fi].filter(Boolean).join(' ') || ultim;
+    return [...cap.map(sensePunt).map(t => t + '.'), cap.some(t => /el sinus i el cosinus/.test(t)) ? fi.replace('El valor és', 'El resultat és') : fi].filter(Boolean).join(' ') || ultim;
   }
   if (id === 'L') {     // L1 (polinomis) + L3 (racionals de graus iguals)
     const limit = textos.map(t => /(?:el límit és|tendeix a|quocient, ) ?(\$[^$]*\$)\.?$/.exec(t)).filter(Boolean).pop();
@@ -1362,13 +1621,13 @@ function simplifica(passos) {
 
 /* ── 8. EL PROCEDIMENT ─────────────────────────────────────────────── */
 
-const enunciat = v => `Elabora un esbós de la gràfica de la funció $f(x) = ${texDe(perId(v.p))}$, justificant-ho tot.`;
+const enunciat = v => `Elabora un esbós de la gràfica de la funció $f(x) = ${texDe(perId(v.p))}$${perId(v.p).condicio || ''}, justificant-ho tot.`;
 function texDe(pr) {
   if (pr.tex) return pr.tex;
   const P = coefs(pr.P), Q = coefs(pr.Q);
   return grau(Q) === 0 ? tp(P) : `\\dfrac{${tp(P)}}{${tp(Q)}}`;
 }
-const passos = v => { const pr = perId(v.p); return simplifica(pr.tipus === 'radical' ? passosRadical(pr) : passosRacional(pr)); };
+const fesPassos = (v, ccss) => { const pr = perId(v.p); return simplifica(pr.guio ? passosGuio(pr, ccss) : passosRacional(pr, ccss)); };
 
 arrel.GraficaFuncio = Object.freeze({
   titol: 'Gràfica d\'una funció',
@@ -1381,7 +1640,12 @@ arrel.GraficaFuncio = Object.freeze({
   editor: [],
   valida: FIXOS.valida, llegeixAdreca: FIXOS.llegeixAdreca, escriuAdreca: FIXOS.escriuAdreca,
   enunciat, resum: v => `f(x) = ${texDe(perId(v.p))}`, nomExemple: v => `f(x) = ${perId(v.p).nom}`,
-  passos, PROBLEMES,
+  passos: v => fesPassos(v, false),
+  PROBLEMES,
+  // Des de la web de CCSS (el motor posa aquestes propietats en lloc de les de dalt).
+  web: Object.freeze({
+    ccss: Object.freeze({exemples: FIXOS_CCSS.exemples, valida: FIXOS_CCSS.valida, llegeixAdreca: FIXOS_CCSS.llegeixAdreca, passos: v => fesPassos(v, true)}),
+  }),
 });
 
 })(globalThis);

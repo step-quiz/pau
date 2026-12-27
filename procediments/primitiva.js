@@ -44,6 +44,12 @@ function valida(v) {
   return null;
 }
 
+/** «Un altre exemple»: una primitiva amb els coeficients enters. */
+function atzar(s) {
+  const v = {a3: s.tria([0, 0, 4, -4]), a2: s.tria([0, 3, -3, 6, -6]), a1: 2 * s.enter(-4, 4), a0: s.enter(-6, 6), x0: s.enter(-2, 2), y0: s.enter(-5, 10)};
+  return termesDe(v).length > 1 ? v : atzar(s);
+}
+
 function llegeixAdreca(p) {
   const v = Object.assign({}, PER_DEFECTE);
   try {
@@ -87,7 +93,7 @@ function passos(v) {
   const dreta = R('Hz', '=') + K('Hy', texNombre(y0));
   const C0 = y0.resta(Fx0);
   g.files[FILA.condicio] = K('Hc', `F(${X}) = ${texNombre(y0)}`);
-  g.afegeix(`De totes les primitives, en volem una de concreta: la que compleix $F(${X}) = ${texNombre(y0)}$. Aquesta condició dona el valor de $C$.`);
+  g.afegeix(`De totes les primitives, en busques una de concreta: la que compleix $F(${X}) = ${texNombre(y0)}$. Aquesta condició dona el valor de $C$.`);
   g.files[FILA.condicio] = F.substituit('q', Fx, x0) + F.mesC('k') + dreta;
   g.afegeix(`Substitueix $x = ${texEntreParentesis(x0)}$ a $F(x)$ (la $C$ es queda com està) i iguala-ho a $${texNombre(y0)}$.`);
   g.files[FILA.condicio] = F.avaluat('q', Fx, x0) + F.mesC('k') + dreta;
@@ -96,8 +102,9 @@ function passos(v) {
     g.files[FILA.condicio] = F.resultat('q', Fx0) + F.mesC('k') + dreta;
     g.afegeix(`Opera: $${texNombre(Fx0)} + C = ${texNombre(y0)}$.`, {fusiona: F.fusionsResultat('q', Fx, x0)});
   }
-  g.files[FILA.condicio] = K('kK', 'C') + R('Hz', '=') + K('Hy', texNombre(y0)) + (Fx0.esZero() ? '' : F.op('Hm', Fx0.signe() < 0 ? '+' : '-') + K('Hv', texNombre(Fx0.abs())))
-    + R('Hw', '=') + K('Cc', texNombre(C0));
+  // Si F(x0) sense la C val 0, ja està: C = y0, una sola vegada (David, 27/12/2026).
+  g.files[FILA.condicio] = K('kK', 'C') + R('Hz', '=') + K('Hy', texNombre(y0))
+    + (Fx0.esZero() ? '' : F.op('Hm', Fx0.signe() < 0 ? '+' : '-') + K('Hv', texNombre(Fx0.abs())) + R('Hw', '=') + K('Cc', texNombre(C0)));
   g.afegeix(Fx0.esZero() ? `$F(${X})$ sense la $C$ val $0$: $C = ${texNombre(y0)}$.`
     : `Aïlla $C$: el $${texNombre(Fx0)}$ passa a l'altre costat canviat de signe. $C = ${texNombre(C0)}$.`);
 
@@ -123,7 +130,7 @@ arrel.Primitiva = Object.freeze({
     {etiqueta: 'F(x_0) =', camps: [Dd.camp('y0', '', 'y₀', MAX_Y0, 'negatiu', false)]},
   ],
   FILA,
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

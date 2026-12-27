@@ -97,6 +97,18 @@ function valida(v) {
 }
 
 
+/** «Un altre exemple»: un polinomi, o un quocient amb els punts crítics racionals (els que no ho són, valida els descarta). */
+function atzar(s) {
+  const zeros = Object.fromEntries(CAMPS.map(id => [id, 0]));
+  switch (s.enter(0, 3)) {
+    case 0: return Object.assign(zeros, {q0: 1}, Dd.atzarExtrems(s, 'p'));
+    case 1: return Object.assign(zeros, {p1: s.tria([1, 2, 3, 4, 5, -1, -2, -3]), q2: 1, q0: s.tria([1, 4, 9])});            // k·x/(x² + c²)
+    case 2: return Object.assign(zeros, {p2: s.tria([1, 1, 2, -1]), q2: 1, q0: -s.tria([1, 4, 9])});                       // k·x²/(x² − c²)
+    default: return Object.assign(zeros, {p2: 1, p1: s.enter(-4, 4), p0: s.enter(-8, 8), q1: 1, q0: s.enter(-3, 3)});      // (x² + bx + c)/(x − d)
+  }
+}
+
+
 /* ── 2. ADREÇA ─────────────────────────────────────────────────────── */
 
 /** Llegeix {f: '(x^2+3)/(x-1)'} o {f: 'x^3-1'}. Torna {valors} o {error}. */
@@ -228,8 +240,8 @@ function passos(v) {
     final: s => {
       const bons = s.filter(t => !esFora(t.valor)).map(t => t.valor), dolents = s.filter(t => esFora(t.valor)).map(t => t.valor);
       return (bons.length ? `${bons.length > 1 ? 'Els punts crítics són' : 'L\'únic punt crític és'} ${llista(bons)}.` : '')
-        + (dolents.length ? `${bons.length ? ' ' : ''}${llista(dolents)} no ${dolents.length > 1 ? 'són del domini (les tatxem): no són punts crítics'
-          : 'és del domini (la tatxem): no és un punt crític'}.` : '');
+        + (dolents.length ? `${bons.length ? ' ' : ''}${llista(dolents)} no ${dolents.length > 1 ? 'són del domini: tatxa-les, perquè no són punts crítics'
+          : 'és del domini: tatxa-la, perquè no és un punt crític'}.` : '');
     }});
   const critics = sol.filter(s => !esFora(s.valor));
 
@@ -269,7 +281,7 @@ function passos(v) {
     g.files[3] = taula();
     const frases = [];
     if (critics.length) frases.push('Als punts crítics, $f\'(x) = 0$.');
-    if (fora.length) frases.push('On $f$ no existeix, $f\'$ tampoc: hi poso $\\nexists$.');
+    if (fora.length) frases.push('On $f$ no existeix, $f\'$ tampoc: hi poses $\\nexists$.');
     g.afegeix(frases.join(' '));
   }
 
@@ -296,7 +308,7 @@ function passos(v) {
       cel.Di[j] = positiu ? '+' : '-';
       g.files[2] = '';
       g.files[3] = taula();
-      g.afegeix(`$f'$ no canvia de signe dins de l'interval: és ${positiu ? 'positiva' : 'negativa'} a tot l'interval. Hi poso un $${positiu ? '+' : '-'}$.`,
+      g.afegeix(`$f'$ no canvia de signe dins de l'interval: és ${positiu ? 'positiva' : 'negativa'} a tot l'interval. Posa-hi un $${positiu ? '+' : '-'}$.`,
         {fusiona: {['Di' + j]: ['nw', 'nz']}, cursor: {arrossega: 'nw', fins: 'Di' + j}});
     }
   }
@@ -324,15 +336,13 @@ function passos(v) {
   }
 
   /* 5. La conclusió, a la fila 4. */
-  const unio = signe => {
-    const l = cel.Di.map((s, j) => (s === signe ? texInterval(...vores(j)) : null)).filter(Boolean);
-    return l.length ? l.join(' \\cup ') : null;
-  };
-  const [creix, decreix] = [unio('+'), unio('-')];
-  g.files[4] = '\\begin{array}{l} \\text{Creixent: }' + K('Cc', creix || '\\text{cap interval}')
-    + ' \\\\ \\text{Decreixent: }' + K('Cd', decreix || '\\text{cap interval}') + ' \\end{array}';
+  // Els intervals, units amb «i»: amb ∪ diria que f creix a la unió, i no sempre és cert (Dades.llistaIntervals).
+  const deSigne = signe => Dd.llistaIntervals(cel.Di.map((s, j) => (s === signe ? texInterval(...vores(j)) : null)).filter(Boolean));
+  const [creix, decreix] = [deSigne('+'), deSigne('-')];
+  g.files[4] = '\\begin{array}{l} \\text{Creixent: }' + K('Cc', creix ? creix.tex : '\\text{cap interval}')
+    + ' \\\\ \\text{Decreixent: }' + K('Cd', decreix ? decreix.tex : '\\text{cap interval}') + ' \\end{array}';
   g.classes[4] = 'final';
-  g.afegeix(`Resultat: $f$ ${creix ? `creix a $${creix}$` : 'no creix a cap interval'} i ${decreix ? `decreix a $${decreix}$` : 'no decreix a cap interval'}.`);
+  g.afegeix(`Resultat: $f$ ${creix ? `creix ${creix.text}` : 'no creix a cap interval'}, i ${decreix ? `decreix ${decreix.text}` : 'no decreix a cap interval'}.`);
   return g.passos;
 }
 
@@ -351,7 +361,7 @@ arrel.Creixement = Object.freeze({
     Dd.campsPolinomi('\\text{Numerador:}', 'p', 3, MAX_COEF, 'del numerador'),
     Dd.campsPolinomi('\\text{Denominador:}', 'q', 2, MAX_COEF, 'del denominador'),
   ],
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

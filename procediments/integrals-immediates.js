@@ -149,8 +149,8 @@ const PROBLEMES = Object.freeze([
       ['\\frac{2}{3}x^{3/2} - \\frac{1}{x}', 'Simplifica: dividir entre $\\frac{3}{2}$ és multiplicar per $\\frac{2}{3}$, i $\\frac{x^{-1}}{-1} = -\\frac{1}{x}$.'],
       ['\\frac{2}{3}x\\sqrt{x} - \\frac{1}{x}', 'Torna a escriure la potència com a arrel: $x^{3/2} = x\\sqrt{x}$.'],
     ],
-    fb: [['\\frac{2}{3} \\cdot 4\\sqrt{4} - \\frac{1}{4}', 'Calcula $F(4)$: substitueix $x$ per $4$.'], ['\\frac{16}{3} - \\frac{1}{4}', '$4\\sqrt{4} = 4 \\cdot 2 = 8$, i $\\frac{2}{3} \\cdot 8 = \\frac{16}{3}$.'], ['\\frac{61}{12}', 'Resta les fraccions: $\\frac{64}{12} - \\frac{3}{12}$.']],
-    fa: [['\\frac{2}{3} \\cdot 1\\sqrt{1} - \\frac{1}{1}', 'Calcula $F(1)$: substitueix $x$ per $1$.'], ['\\frac{2}{3} - 1', 'Opera.'], ['-\\frac{1}{3}', 'Resta.']],
+    fb: [['\\frac{2}{3} \\cdot 4 \\cdot \\sqrt{4} - \\frac{1}{4}', 'Calcula $F(4)$: substitueix $x$ per $4$.'], ['\\frac{16}{3} - \\frac{1}{4}', '$4 \\cdot \\sqrt{4} = 4 \\cdot 2 = 8$, i $\\frac{2}{3} \\cdot 8 = \\frac{16}{3}$.'], ['\\frac{61}{12}', 'Resta les fraccions: $\\frac{64}{12} - \\frac{3}{12}$.']],
+    fa: [['\\frac{2}{3} \\cdot 1 \\cdot \\sqrt{1} - \\frac{1}{1}', 'Calcula $F(1)$: substitueix $x$ per $1$.'], ['\\frac{2}{3} - 1', 'Opera.'], ['-\\frac{1}{3}', 'Resta.']],
     fi: [['\\frac{61}{12} - \\left(-\\frac{1}{3}\\right)', '$F(4) - F(1)$.'], ['\\frac{61}{12} + \\frac{4}{12}', 'Menys per menys és més, i $\\frac{1}{3} = \\frac{4}{12}$.'], ['\\frac{65}{12}', 'Suma.']],
     resposta: 'Resposta: $\\int_{1}^{4} \\left(\\sqrt{x} + \\frac{1}{x^{2}}\\right)dx = \\frac{65}{12}$.'},
 ].map(p => Object.freeze(p)));

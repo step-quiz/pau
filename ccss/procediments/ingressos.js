@@ -239,7 +239,7 @@ function passos(v) {
   const d1 = M.derivaTermes(termes);
   const D = F.membreEsquerre('D', f, 'x', 1);
   g.files[FILA.derivada] = D + F.derivadaIndicada('d', termes);
-  g.afegeix(`Un màxim només pot ser on la derivada val $0$. Per tant, deriva $${f}(x)$.`, {cursor: {clic: 'LF'}});
+  g.afegeix(`Un màxim relatiu només pot ser on la derivada val $0$. Per tant, deriva $${f}(x)$.`, {cursor: {clic: 'LF'}});
   const feta = F.derivadaDirecta('d', 'q', termes);
   g.files[FILA.derivada] = D + feta.tex;
   g.afegeix(`Deriva terme a terme. ${Dd.reglesDerivada(termes)}`, {fusiona: feta.fusiona, reanomena: feta.reanomena, cursor: {clic: 'dQ'}});

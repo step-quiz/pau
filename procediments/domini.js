@@ -336,7 +336,7 @@ function bloc(g, p, c, i, nota) {
     // L'equació g = 0 dóna els valors prohibits.
     const sol = F.resolEquacio(g, {fila: B.eq, treball: B.tr, P: B.P, termes: c.termes, lila: true,
       text: `Els valors prohibits són els que fan $${c.gt} = 0$. Resol aquesta equació.`,
-      final: `Aquests són els valors que no poden ser de $x$: ${llistaEq(c.arrels)}.`});
+      final: c.arrels.length > 1 ? `Els valors ${llistaEq(c.arrels)} estan prohibits.` : `El valor ${llistaEq(c.arrels)} està prohibit.`});
     if (!sol.length) {
       afegeixLink('x \\in \\mathbb{R}', `$${c.gt} = 0$ no té cap solució: no hi ha cap valor prohibit, i $x$ pot ser qualsevol nombre real.`);
       afegeixLink(`x \\in ${texConjunt(c.S)}`, textInterval(c.S, 'Tots els nombres reals formen l\'interval '));

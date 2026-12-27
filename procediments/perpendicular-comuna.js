@@ -97,7 +97,7 @@ function passos(v) {
   const {r, s} = dades(v);
   const g = F.guio(11);
   g.files[FILA.dades] = llista(texDades({r, s}).map((t, i) => K(i ? 'Ds' : 'Dr', t)));
-  g.afegeix('La perpendicular comuna talla les dues rectes i és perpendicular a totes dues. La distància entre les rectes és la longitud del segment que hi fa.');
+  g.afegeix('La perpendicular comuna talla les dues rectes i és perpendicular a totes dues. La distància entre les rectes és la longitud del segment de la perpendicular que va de l\'una a l\'altra.');
   g.files[FILA.esquema] = G.esquema('perpendicular-comuna');
   g.afegeix('Busca el punt $P_0$ de $r$ i el punt $Q_0$ de $s$ tals que el vector $\\overrightarrow{P_0Q_0}$ és perpendicular a les dues rectes.');
   // Els punts genèrics, sense «=» (David), i els vectors directors, amb nom abans de fer-los servir.
@@ -138,7 +138,7 @@ function passos(v) {
   const d = G.arrelQuadrada(D2);
   const inici = K('Mn', 'd(r, s)') + R('Mq', '=') + K('Mf', '\\left|\\overrightarrow{P_0Q_0}\\right|') + ' = ';
   const peces = [K('Mv', `\\left|${texPunt(P0Q0)}\\right|`), ' = ' + K('Ms', G.texModul(P0Q0)), ' = ' + K('Ma', `\\sqrt{${M.texNombre(D2)}}`)];
-  if (G.texArrel(d) !== `\\sqrt{${M.texNombre(D2)}}`) peces.push(' = ' + K('Mr', G.texArrel(d)));
+  if (G.texArrel(d) !== `\\sqrt{${M.texNombre(D2)}}`) peces.push(' = ' + K('Mr', G.texArrelGran(d)));
   g.files[FILA.distancia] = F.enLinies(inici, peces);
   g.classes[FILA.distancia] = 'final';
   g.afegeix(`La distància entre les rectes és la longitud del segment $P_0Q_0$, és a dir, el mòdul del vector $\\overrightarrow{P_0Q_0} = ${texPunt(P0Q0)}$.`);

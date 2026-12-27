@@ -88,9 +88,9 @@ const PROBLEMES = Object.freeze([
     id: 'hort', nom: 'Hort adossat a una paret',
     // Els textos dels passos que el David ha reescrit (full «respostes problema optimització», 19/11/2026): número del pas → text.
     frases: {
-      1: 'Llegeix l\'enunciat i localitza:\n- Quina funció volem maximitzar o minimitzar\n- Quina condició o equació relaciona les variables\n- Quantes preguntes ens fan.',
-      2: 'La funció objectiu és l\'àrea de l\'hort, i en busquem el màxim.',
-      3: 'Sabem que els $40$ m de tanca només tanquen tres costats, perquè la paret fa de quart costat. A partir d\'aquí obtindrem una equació.',
+      1: 'Llegeix l\'enunciat i localitza:\n- Quina funció has de maximitzar o minimitzar\n- Quina condició o equació relaciona les variables\n- Quantes preguntes et fan.',
+      2: 'La funció objectiu és l\'àrea de l\'hort, i n\'has de trobar el màxim.',
+      3: 'Els $40$ m de tanca només tanquen tres costats, perquè la paret fa de quart costat. A partir d\'aquí obtindràs una equació.',
       10: 'Desenvolupa l\'expressió, perquè anirà bé quan vulguis derivar.',
       11: 'Troba la funció derivada $A\'(x)$.',
       12: 'Resol l\'equació $A\'(x) = 0$, per trobar els punts crítics.',
@@ -99,13 +99,13 @@ const PROBLEMES = Object.freeze([
       17: 'L\'únic punt crític és $x = 10$.',
       18: 'Calcula la segona derivada $A\'\'(x)$. Per comprovar si realment $x = 10$ és un màxim, hauràs de comprovar que $A\'\'(10) < 0$.',
       20: 'Substitueix el valor trobat de $x$ a l\'equació que ja tenies: $y = 40 - 2x$.',
-      19: 'Com que $A\'\'(10) < 0$, sabem que en $x = 10$ hi ha un màxim relatiu. Com que és l\'únic candidat del domini, també és el màxim absolut.',
+      19: 'Com que $A\'\'(10) < 0$, en $x = 10$ hi ha un màxim relatiu. Com que és l\'únic candidat del domini, també és el màxim absolut.',
     },
     figura: {dibuix: 'hort', lletres: {x: 7, y: 26}, final: {x: 10, y: 20}, textos: {x: '10', y: '20'}, valor: 'A = 200 m²'},
     lectura: {
       text: 'Tenim [c*:$40$ m de tanca] per fer un hort rectangular adossat a una paret: la paret fa de quart costat. '
         + '[p*:Quines mides ha de tenir l\'hort] perquè [o*:l\'àrea sigui màxima]? [q*:Quina és aquesta àrea?]',
-      objectiu: 'Què volem optimitzar? «Perquè l\'àrea sigui màxima»: la funció objectiu és l\'àrea de l\'hort, i en busquem el màxim.',
+      objectiu: 'Què has d\'optimitzar? «Perquè l\'àrea sigui màxima»: la funció objectiu és l\'àrea de l\'hort, i n\'has de trobar el màxim.',
       condicio: 'Què lliga les mides? Els $40$ m de tanca, que només tanquen tres costats perquè la paret fa de quart costat. Aquesta és la condició.',
     },
     preguntes: ['Quines són les mides de l\'hort', 'Quina és l\'àrea màxima'],
@@ -132,8 +132,8 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'D\'un cartró quadrat de [c*:$12$ cm de costat] en retallem un quadrat de costat $x$ a cada cantó, i pleguem les vores '
         + 'per fer una capsa sense tapa. [p*:Quant ha de valer $x$] perquè [o*:el volum sigui màxim]? [p:Quines mides té la capsa], i [q*:quin volum]?',
-      objectiu: 'Què volem optimitzar? «Perquè el volum sigui màxim»: la funció objectiu és el volum de la capsa.',
-      condicio: 'Què lliga les mides? El cartró fa $12$ cm de costat, i hi retallem $x$ a cada banda: d\'aquí surt el costat de la base.',
+      objectiu: 'Què has d\'optimitzar? «Perquè el volum sigui màxim»: la funció objectiu és el volum de la capsa.',
+      condicio: 'Què lliga les mides? El cartró fa $12$ cm de costat, i hi retalles $x$ a cada banda: d\'aquí surt el costat de la base.',
     },
     preguntes: ['Quant ha de valer $x$, i quines mides té la capsa', 'Quin és el volum màxim'],
     v: 'x', w: 'b', f: 'V', maxim: true,
@@ -165,7 +165,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Volem fer una llauna cilíndrica oberta (sense tapa) amb [c*:$27\\pi$ cm² de planxa]. '
         + '[p*:Quin radi i quina altura ha de tenir] perquè hi càpiga [o*:el màxim volum]? [q*:Quin és aquest volum?]',
-      objectiu: 'Què volem optimitzar? «Que hi càpiga el màxim volum»: la funció objectiu és el volum del cilindre.',
+      objectiu: 'Què has d\'optimitzar? «Que hi càpiga el màxim volum»: la funció objectiu és el volum del cilindre.',
       condicio: 'Què lliga el radi i l\'altura? La planxa: en total fa $27\\pi$ cm², i com que la llauna és oberta, només en té el fons i la paret.',
     },
     preguntes: ['Quin radi i quina altura ha de tenir la llauna', 'Quin és el volum màxim'],
@@ -203,7 +203,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Volem construir un dipòsit de base quadrada, sense tapa, de [c*:$8$ m³]. El material del fons costa $20$ €/m², '
         + 'i el de les parets, $10$ €/m². [p*:Quines mides] fan que [o*:el cost sigui mínim]? [q*:Quin és aquest cost?]',
-      objectiu: 'Què volem optimitzar? «Que el cost sigui mínim»: la funció objectiu és el cost. Per escriure-la calen els preus, i saber que no hi ha tapa.',
+      objectiu: 'Què has d\'optimitzar? «Que el cost sigui mínim»: la funció objectiu és el cost. Per escriure-la calen els preus, i saber que no hi ha tapa.',
       condicio: 'Què lliga les mides? El volum: el dipòsit ha de fer $8$ m³. Aquesta és la condició.',
     },
     preguntes: ['Quines són les mides del dipòsit', 'Quin és el cost mínim'],
@@ -248,7 +248,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Una pista d\'atletisme té forma de rectangle amb un semicercle a cada extrem, i [c*:la corda interior fa $400$ m]. '
         + 'Volem que [o*:el camp rectangular del mig tingui l\'àrea més gran possible]. [p*:Quines mides ha de tenir?] [q*:Quina és aquesta àrea?]',
-      objectiu: 'Què volem optimitzar? «Que el camp rectangular tingui l\'àrea més gran possible»: la funció objectiu és l\'àrea del rectangle (els semicercles no hi compten).',
+      objectiu: 'Què has d\'optimitzar? «Que el camp rectangular tingui l\'àrea més gran possible»: la funció objectiu és l\'àrea del rectangle (els semicercles no hi compten).',
       condicio: 'Què lliga les mides? La corda de $400$ m: la formen les dues rectes i els dos semicercles.',
     },
     preguntes: ['Quines són les mides de la pista', 'Quina és l\'àrea màxima del camp'],
@@ -286,8 +286,8 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'El text d\'un cartell ha d\'ocupar [c*:$96$ cm²]. [c:Els marges de dalt i de baix fan $3$ cm, i els dels costats, $2$ cm]. '
         + '[p*:Quines mides ha de tenir el cartell] perquè es gasti [o*:tan poc paper com sigui possible]? [q*:Quant paper caldrà?]',
-      objectiu: 'Què volem optimitzar? «Que es gasti tan poc paper com sigui possible»: la funció objectiu és l\'àrea del cartell, i en busquem el mínim. Per escriure-la calen els marges.',
-      condicio: 'Què lliga les mides? L\'àrea del text, que ha de fer $96$ cm². Aquesta és la condició. Marquem també els marges: són dades que caldran per escriure la funció.',
+      objectiu: 'Què has d\'optimitzar? «Que es gasti tan poc paper com sigui possible»: la funció objectiu és l\'àrea del cartell, i n\'has de trobar el mínim. Per escriure-la calen els marges.',
+      condicio: 'Què lliga les mides? L\'àrea del text, que ha de fer $96$ cm². Aquesta és la condició. Marca també els marges: són dades que caldran per escriure la funció.',
     },
     preguntes: ['Quines són les mides del cartell', 'Quant paper cal, com a mínim'],
     v: 'x', w: 'y', f: 'A', maxim: false,
@@ -330,7 +330,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Volem tancar una finca rectangular de [c*:$800$ m²] que toca un camí. La tanca del costat del camí costa $30$ €/m, '
         + 'i la dels altres tres costats, $10$ €/m. [p*:Quines mides] fan que la tanca [o*:costi tan poc com sigui possible]? [q*:Quant costarà?]',
-      objectiu: 'Què volem optimitzar? «Que la tanca costi tan poc com sigui possible»: la funció objectiu és el cost de la tanca. Per escriure-la calen els dos preus.',
+      objectiu: 'Què has d\'optimitzar? «Que la tanca costi tan poc com sigui possible»: la funció objectiu és el cost de la tanca. Per escriure-la calen els dos preus.',
       condicio: 'Què lliga les mides? L\'àrea: la finca ha de fer $800$ m². Aquesta és la condició.',
     },
     preguntes: ['Quines són les mides òptimes', 'Quin és el cost mínim de la tanca'],
@@ -375,7 +375,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Un rectangle té [c:la base sobre l\'eix $OX$] i els dos vèrtexs de dalt [c*:sobre la paràbola $y = 12 - x^2$]. '
         + '[p*:Quines mides] fan que [o*:la seva àrea sigui màxima]? [q*:Quina és aquesta àrea?]',
-      objectiu: 'Què volem optimitzar? «Que la seva àrea sigui màxima»: la funció objectiu és l\'àrea del rectangle, i en busquem el màxim.',
+      objectiu: 'Què has d\'optimitzar? «Que la seva àrea sigui màxima»: la funció objectiu és l\'àrea del rectangle, i n\'has de trobar el màxim.',
       condicio: 'Què lliga les mides? Els vèrtexs de dalt són sobre la paràbola: la seva altura és la $y$ de la paràbola. Aquesta és la condició. La base és sobre l\'eix $OX$: per això l\'altura és $y$.',
     },
     preguntes: ['Quines són les mides del rectangle', 'Quina és l\'àrea màxima'],
@@ -405,7 +405,7 @@ const PROBLEMES = Object.freeze([
     lectura: {
       text: 'Volem fer un tancat rectangular de [c*:$8$ m²] en una cantonada del jardí: les dues parets fan dos costats, i només cal tanca als altres dos. '
         + 'La tanca costa $5$ €/m. [p*:Quines mides] fan que [o*:el cost de la tanca sigui mínim]? [q*:Quant costarà?]',
-      objectiu: 'Què volem optimitzar? «Que el cost de la tanca sigui mínim»: la funció objectiu és el cost. Per escriure-la cal saber quins costats porten tanca, i el preu.',
+      objectiu: 'Què has d\'optimitzar? «Que el cost de la tanca sigui mínim»: la funció objectiu és el cost. Per escriure-la cal saber quins costats porten tanca, i el preu.',
       condicio: 'Què lliga les mides? L\'àrea: el tancat ha de fer $8$ m². Aquesta és la condició.',
     },
     preguntes: ['Quines són les mides del tancat', 'Quin és el cost mínim de la tanca'],
@@ -452,8 +452,8 @@ const PROBLEMES = Object.freeze([
       text: 'Un abeurador $B$ és [c*:a $8$ m d\'una tanca recta]. [c:El punt $O$ de la tanca més proper a $B$ és a $20$ m de l\'aixeta $A$], que també és a la tanca. '
         + 'La canonada va arran de la tanca, a $3$ €/m, fins a un punt $M$, i d\'allà en línia recta fins a $B$, a $5$ €/m. '
         + '[p*:On ha de ser $M$] perquè la canonada [o*:costi tan poc com sigui possible]? [q*:Quant costarà?]',
-      objectiu: 'Què volem optimitzar? «Que la canonada costi tan poc com sigui possible»: la funció objectiu és el cost. Per escriure-la calen els dos trams, els preus i els $20$ m.',
-      condicio: 'Què lliga les mides? $OB = 8$ m és perpendicular a la tanca: el tram pel camp, $MB$, és la hipotenusa d\'un triangle rectangle. Aquesta és la condició (teorema de Pitàgores). Marquem també on és $O$: a $20$ m de l\'aixeta.',
+      objectiu: 'Què has d\'optimitzar? «Que la canonada costi tan poc com sigui possible»: la funció objectiu és el cost. Per escriure-la calen els dos trams, els preus i els $20$ m.',
+      condicio: 'Què lliga les mides? $OB = 8$ m és perpendicular a la tanca: el tram pel camp, $MB$, és la hipotenusa d\'un triangle rectangle. Aquesta és la condició (teorema de Pitàgores). Marca també on és $O$: a $20$ m de l\'aixeta.',
     },
     preguntes: ['On ha de ser el punt $M$', 'Quin és el cost mínim de la canonada'],
     v: 'x', w: 'd', f: 'P', maxim: false,
@@ -461,7 +461,7 @@ const PROBLEMES = Object.freeze([
       + 'Arran de la tanca hi ha $20 - x$ m, a $3$ €/m, i pel camp, $d$ m, a $5$ €/m: $P = 3 \\cdot (20 - x) + 5d$.'},
     condicio: [
       {tex: 'd^{2} = 64 + x^{2}', text: 'Escriu la condició: pel teorema de Pitàgores al triangle $OMB$, $d^2 = 8^2 + x^2 = 64 + x^2$.'},
-      {aillada: '\\sqrt{64 + x^{2}}', text: 'Aïlla $d$: és una longitud, i n\'agafem l\'arrel positiva.'},
+      {aillada: '\\sqrt{64 + x^{2}}', text: 'Aïlla $d$. Com que és una longitud, agafa\'n l\'arrel positiva.'},
     ],
     substitucio: {tex: '3 \\cdot (20 - x) + 5\\sqrt{64 + x^{2}}', text: 'Substitueix $d$ a la funció: ara el cost només depèn de $x$.'},
     simplifica: [{tex: '60 - 3x + 5\\sqrt{64 + x^{2}}', text: 'Treu el parèntesi.'}],
@@ -497,9 +497,9 @@ const PROBLEMES = Object.freeze([
         + 'Vol anar a un punt $A$ de la platja, [c:a $6$ km de $S$]: el triangle $NSA$ és rectangle en $S$. Neda a $3$ km/h fins a un punt $P$ '
         + 'de la platja, entre $S$ i $A$, i d\'allà camina fins a $A$ a $5$ km/h. [p*:On ha de ser $P$] perquè [o*:el temps sigui mínim]? '
         + '[q*:Quin és aquest temps mínim?]',
-      objectiu: 'Què volem optimitzar? «Que el temps sigui mínim»: la funció objectiu és el temps. Per escriure-la calen les dues velocitats i els $6$ km.',
+      objectiu: 'Què has d\'optimitzar? «Que el temps sigui mínim»: la funció objectiu és el temps. Per escriure-la calen les dues velocitats i els $6$ km.',
       condicio: 'Què lliga les mides? $NS = 3$ km és perpendicular a la platja: el tram nedant, $NP$, és la hipotenusa d\'un triangle rectangle. '
-        + 'Aquesta és la condició (teorema de Pitàgores). Marquem també on és $A$: a $6$ km de $S$.',
+        + 'Aquesta és la condició (teorema de Pitàgores). Marca també on és $A$: a $6$ km de $S$.',
     },
     preguntes: ['On ha de ser el punt $P$', 'Quin és el temps mínim'],
     v: 'x', w: 'y', f: 't', maxim: false,
@@ -507,7 +507,7 @@ const PROBLEMES = Object.freeze([
       + 'El temps és la distància entre la velocitat: nedant, $\\frac{y}{3}$ h, i caminant de $P$ a $A$, $\\frac{6 - x}{5}$ h. Per tant, $t = \\frac{y}{3} + \\frac{6 - x}{5}$.'},
     condicio: [
       {tex: 'y^{2} = 9 + x^{2}', text: 'Escriu la condició: pel teorema de Pitàgores al triangle $NSP$, $y^2 = 3^2 + x^2 = 9 + x^2$.'},
-      {aillada: '\\sqrt{x^{2} + 9}', text: 'Aïlla $y$: és una longitud, i n\'agafem l\'arrel positiva.'},
+      {aillada: '\\sqrt{x^{2} + 9}', text: 'Aïlla $y$. Com que és una longitud, agafa\'n l\'arrel positiva.'},
     ],
     substitucio: {tex: '\\dfrac{\\sqrt{x^{2} + 9}}{3} + \\dfrac{6 - x}{5}', text: 'Substitueix $y$ a la funció: ara el temps només depèn de $x$. És l\'expressió de l\'apartat a) de la PAU.'},
     simplifica: [],
@@ -763,9 +763,9 @@ const FILA = Object.freeze({esquema: 0, condicioCostat: 1, enunciat: 2,
 const FILES = 22;
 /** Els títols dels blocs (sense el color de la categoria: classe «neutre»). */
 const titols = p => ({
-  [FILA.titol1]: `🟨 1a. La funció que volem ${p.maxim ? 'maximitzar' : 'minimitzar'}`, [FILA.titol1b]: '🟩 1b. Les dades',
+  [FILA.titol1]: `🟨 1a. La funció que has de ${p.maxim ? 'maximitzar' : 'minimitzar'}`, [FILA.titol1b]: '🟩 1b. Les dades',
   [FILA.titol1c]: 'La funció amb una sola variable', [FILA.titol2]: '2. Els punts crítics',
-  [FILA.titol3]: '3. Trobem si és un màxim o un mínim', [FILA.titol4]: '4. La resposta'});
+  [FILA.titol3]: '3. Esbrina si és un màxim o un mínim', [FILA.titol4]: '4. La resposta'});
 // Groc, el que s'optimitza; verd, la condició (i les dades que el David hi vol); lila blavós, les preguntes que demanen els valors de les
 // variables; lila rosat, la que demana el valor òptim (David, 18/11/2026: dos tons de lila). Les respostes porten el color de la seva pregunta.
 const MARQUES = Object.freeze({o: 'objectiu', c: 'condicio', p: 'pregunta', q: 'valor'});
@@ -809,8 +809,8 @@ function passos(valors) {
   // Esquema previ E_0 (figura.previ): des del pas 1 fins al 4, sense mides; al pas 5 es retira i surt l'esquema E_1, gran.
   if (p.figura && p.figura.previ) g.files[FILA.esquema] = esquema(p, false, true);
   // Textos curts, amb el criteri del David per a l'hort (19/11/2026).
-  g.afegeix('Llegeix l\'enunciat i localitza:\n- Quina funció volem maximitzar o minimitzar\n- Quina condició o equació relaciona les variables\n- Quantes preguntes ens fan.');
-  const curt = t => { t = t.replace(/^Què (volem optimitzar|lliga les mides|lliga els dos nombres)\? («[^»]*»: )?/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+  g.afegeix('Llegeix l\'enunciat i localitza:\n- Quina funció has de maximitzar o minimitzar\n- Quina condició o equació relaciona les variables\n- Quantes preguntes et fan.');
+  const curt = t => { t = t.replace(/^Què (has d'optimitzar|lliga les mides|lliga els dos nombres)\? («[^»]*»: )?/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
   const frases = lectura(p, ['o']);
   g.files[FILA.enunciat] = frases.tex;
   g.afegeix(curt(p.lectura.objectiu), {cursor: {clic: frases.objectiu}});
@@ -818,7 +818,7 @@ function passos(valors) {
   g.afegeix(curt(p.lectura.condicio), {cursor: {clic: frases.condicio}});
   g.files[FILA.enunciat] = lectura(p, ['o', 'c', 'p', 'q']).tex;
   // Senzill (David, 18/11/2026): «Ens fan dues preguntes.», i les dues preguntes, una per línia.
-  g.afegeix(`Ens demanen trobar dues coses.\n- ${p.preguntes[0]}.\n- ${p.preguntes[1]}.`, {cursor: {clic: frases.pregunta}});
+  g.afegeix(`Has de trobar dues coses.\n- ${p.preguntes[0]}.\n- ${p.preguntes[1]}.`, {cursor: {clic: frases.pregunta}});
 
   /* 1. La funció: amb dues variables, la condició, i amb una sola variable. */
   titol(FILA.titol1);
@@ -866,7 +866,7 @@ function passos(valors) {
   // 1c. La funció d'una sola variable: primer la substitució, i després «= …» simplificada.
   const membre = L => F.membreEsquerre(L, f, v, 0);
   titol(FILA.titol1c);
-  // Ja tenim la funció i la condició: l'enunciat perd el groc i el verd, i no els recupera (David); les preguntes, sí, en lila.
+  // Ja hi ha la funció i la condició: l'enunciat perd el groc i el verd, i no els recupera (David); les preguntes, sí, en lila.
   g.files[FILA.enunciat] = lectura(p, ['p', 'q']).tex;
   g.files[FILA.funcio1] = membre('G') + K('Gs', p.substitucio.tex);
   g.afegeix(p.substitucio.text, Object.assign({cursor: {arrossega: 'Lr', fins: 'Gs'}}, llum(p.substitucio.tex)));
@@ -912,7 +912,7 @@ function passos(valors) {
     // Les solucions en lila; les que no són del domini, tatxades.
     const fila = solucions[0].fila;
     for (const s of solucions) (M.texNombre(s.valor) === eq.candidat ? F.marcaSolucio : F.tatxaSolucio)(g, fila, s.clau);
-    g.afegeix(F.textSolucions(solucions.map(s => s.valor), v) + (eq.descarta ? `${eq.descarta} La tatxem.` : ''));
+    g.afegeix(F.textSolucions(solucions.map(s => s.valor), v) + (eq.descarta ? `${eq.descarta} Tatxa-la.` : ''));
   } else {
     F.marcaSolucio(g, FILA.treball, 'Ws');
     g.afegeix(`La solució és $${v} = ${textual(eq.candidat)}$.`);
@@ -943,7 +943,7 @@ function passos(valors) {
   // és l'extrem absolut.
   const absolut = `Com que és l'únic candidat del domini, és el ${p.maxim ? 'màxim' : 'mínim'} absolut.`;
   g.files[FILA.extrem] = F.filaText(`En $${v} = ${textual(eq.candidat)}$ hi ha un ${p.maxim ? 'màxim' : 'mínim'} relatiu. ${absolut}`);
-  g.afegeix(`Com que $${textual(p.segona.valor.split(' = ')[0])} ${p.maxim ? '<' : '>'} 0$, sabem que en $${v} = ${k}$ hi ha un ${extrem} relatiu. `
+  g.afegeix(`Com que $${textual(p.segona.valor.split(' = ')[0])} ${p.maxim ? '<' : '>'} 0$, en $${v} = ${k}$ hi ha un ${extrem} relatiu. `
     + `Com que és l'únic candidat del domini, també és el ${extrem} absolut.`, {cursor: {clic: clauCandidat}});
 
   /* 4. La resposta: l'altra variable (amb la condició aïllada de dalt a la dreta), el valor òptim i la resposta, amb els colors de les preguntes. */

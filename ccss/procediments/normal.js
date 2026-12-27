@@ -246,9 +246,11 @@ function passos(v) {
 
   /* 5. La mateixa probabilitat, amb Z, i el dibuix. */
   const [ZA, ZB] = [c.za, c.zb].map(x => x && n(x));
-  const ambZ = prob('Q', 'X', A, B) + R('Qq', '=') + prob('W', 'Z', ZA, ZB);
+  // Una binomial no és una normal: la probabilitat que surt amb la Z només s'hi acosta, i per això va amb «≈» (com a la pauta oficial).
+  const ambZ = prob('Q', 'X', A, B) + R('Qq', p.bin ? '\\approx' : '=') + prob('W', 'Z', ZA, ZB);
   g.files[FILA.ambZ] = ambZ;
-  g.afegeix(`Escriu la mateixa probabilitat amb $Z$: canvia ${extrems.length === 1 ? `$${A || B}$ per $${ZA || ZB}$` : 'cada extrem pel seu valor tipificat'}.`,
+  g.afegeix(p.bin ? `Escriu la pregunta amb $Z$: canvia $${A || B}$ per $${ZA || ZB}$. Posa-hi el signe $\\approx$, perquè $X$ és binomial i la normal només és una aproximació.`
+    : `Escriu la mateixa probabilitat amb $Z$: canvia ${extrems.length === 1 ? `$${A || B}$ per $${ZA || ZB}$` : 'cada extrem pel seu valor tipificat'}.`,
     {cursor: {arrossega: 'Uv', fins: ZA ? 'Wa' : 'Wb'}});
   const zona = {mig: 'és la del mig', cua: `és la cua de ${c.costat === 'esquerra' ? 'l\'esquerra' : 'la dreta'}`, migcua: `és tota la campana menys la cua de ${c.costat === 'esquerra' ? 'la dreta' : 'l\'esquerra'}`}[c.tipus];
   g.files[FILA.dibuix] = campana(p);
@@ -278,7 +280,7 @@ function passos(v) {
   }
 
   /* 7. La resposta. */
-  const resposta = `${p.resposta} és ${pla(c.resultat)}, és a dir, del ${pla(c.resultat.producte(q(100)))} %.`;
+  const resposta = `${p.resposta} és ${p.bin ? 'aproximadament ' : ''}${pla(c.resultat)}, és a dir, del ${pla(c.resultat.producte(q(100)))} %.`;
   g.files[FILA.resposta] = F.filaText(F.frase('Rf', resposta));
   g.classes[FILA.resposta] = 'resposta-text';
   g.afegeix(`Respon amb una frase. ${resposta}`, {cursor: {arrossega: 'Qv', fins: 'Rf'}});

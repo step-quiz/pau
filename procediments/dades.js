@@ -15,7 +15,12 @@
      llegeixFuncio(text, v, g)   llegeix «f» de l'adreça dins de v
      textFuncio(v)               «f» per a l'adreça: «x^3-3x^2+1»
      reglesDerivada(llista)      com es deriva cada tipus de terme (text)
+     llistaIntervals(l)          els intervals de creixement o de concavitat, units amb «i» (mai amb ∪)
+     textEntreZero(n, d)         per què un límit lateral és infinit (els signes del numerador i del denominador)
      article(v)                  «l'» o «el» davant d'un nombre
+     deArrels(arrels, k, prefix) els coeficients de k·(x − r₁)·(x − r₂)…, per a «Un altre exemple»
+     atzarFuncio(s, grau, max)   els coeficients d'un polinomi a l'atzar, amb el sorteig «s» de motor.js
+     atzarExtrems(s, prefix)     els d'un polinomi de grau 2 o 3 amb extrems relatius en punts enters
    Els valors són {a3, a2, a1, a0, …}.
    I, per als procediments de problemes fixos (sense editor):
      problemesFixos(llista)      adreça «?p=<id>», exemples i textos comuns
@@ -52,6 +57,31 @@ function campsPolinomi(etiqueta, prefix, grau, max, de = '') {
 
 /** Fila «f(x) = □x³ □x² □x □» de l'editor. */
 const campsFuncio = max => campsPolinomi('f(x) =', 'a', 3, max);
+
+/* ── «Un altre exemple» (motor.js): dades a l'atzar ──
+   s és el sorteig: s.enter(a, b), un enter de a a b; s.tria(llista), un element de la llista. */
+
+/** Els camps prefix + n (n = 0…grau) del polinomi k·(x − r₁)·(x − r₂)… */
+function deArrels(arrels, k = 1, prefix = 'a', grau = 3) {
+  const p = arrels.reduce((q, r) => [...q, 0].map((_, n) => (n ? q[n - 1] : 0) - r * (n < q.length ? q[n] : 0)), [k]);
+  return Object.fromEntries(Array.from({length: grau + 1}, (_, n) => [prefix + n, p[n] || 0]));
+}
+
+/** Els camps a3…a0 d'un polinomi de grau «grau»: el primer coeficient és 1 o −1, i els altres, de −max a max. */
+function atzarFuncio(s, grau, max = 5) {
+  const v = {a3: 0, a2: 0, a1: 0, a0: 0};
+  for (let n = 0; n < grau; n++) v['a' + n] = s.enter(-max, max);
+  v['a' + grau] = s.tria([1, 1, -1]);
+  return v;
+}
+
+/** Els camps d'un polinomi de grau 3 o 2 amb els extrems relatius en punts enters: la derivada té les arrels que toca. */
+function atzarExtrems(s, prefix = 'a') {
+  const k = s.tria([1, 1, -1]), independent = s.enter(-5, 5);
+  if (s.enter(0, 3) === 0) return {[prefix + 3]: 0, [prefix + 2]: k, [prefix + 1]: -2 * k * s.tria([-3, -2, -1, 1, 2, 3]), [prefix + 0]: independent};
+  const [p, q] = s.tria([[-3, 1], [-2, 0], [-1, 1], [0, 2], [-1, 3]]);            // 3k·(x − p)·(x − q) = f'(x)
+  return {[prefix + 3]: k, [prefix + 2]: -3 * k * (p + q) / 2 || 0, [prefix + 1]: 3 * k * p * q || 0, [prefix + 0]: independent};
+}
 
 /** Text d'error si els coeficients no són vàlids; si ho són, null. */
 function validaFuncio(v, max) {
@@ -142,6 +172,29 @@ function reglesDerivada(llista) {
   return r.join(' ');
 }
 
+/**
+ * Els intervals on una funció creix (o decreix, o té la mateixa concavitat), a partir de la llista de TeX, «(a,\\ b)». Mai amb ∪
+ * (David, 27/12/2026): la funció pot créixer a cada interval i no a la unió. Per exemple, 1/x decreix a (−∞, 0) i a (0, +∞), però
+ * f(−1) < f(1). Torna null si no n'hi ha cap; si no:
+ *   tex    per a la pissarra: «(−∞, 0) i (0, +∞)»
+ *   text   per a les frases, darrere d'un verb: «a $(−∞, 0)$ i a $(0, +∞)$»
+ */
+function llistaIntervals(l) {
+  if (!l.length) return null;
+  const junta = (t, coma, i) => (t.length > 1 ? t.slice(0, -1).join(coma) + i + t[t.length - 1] : t[0]);
+  return Object.freeze({tex: junta(l, ',\\ \\ ', '\\text{ i }'), text: junta(l.map(t => `a $${t}$`), ', ', ' i ')});
+}
+
+/**
+ * Per què un límit lateral és infinit (asímptotes i gràfica): els signes (1 o −1) del numerador i del denominador, que tendeix a 0.
+ * Mai «un nombre molt petit i negatiu» (David, 27/12/2026): per a molts alumnes és −1.000.000.
+ */
+function textEntreZero(signeNum, signeDen) {
+  const paraula = s => (s < 0 ? 'negatiu' : 'positiu'), lim = signeNum * signeDen;
+  return `Un nombre ${paraula(signeNum)} dividit per un nombre ${paraula(signeDen)} molt proper a $0$ dona un nombre ${paraula(lim)}`
+    + `${lim < 0 ? ', amb un valor absolut' : ''} tan gran com vulguis.`;
+}
+
 /** Article davant d'un nombre: «l'1», «l'11», «el 3», «el −2». */
 const article = v => (M.Fraccio.de(v).igual(1) || M.Fraccio.de(v).igual(11) ? "l'" : 'el ');
 
@@ -175,7 +228,8 @@ function problemesFixos(llista) {
 arrel.Dades = Object.freeze({
   COEFS, termesDe, termesAmb, camp, campsFuncio, campsPolinomi, validaFuncio, llegeixFuncio, llegeixQuocient,
   llegeixQuocientA, textQuocient, texQuocient,
-  textFuncio, reglesDerivada, article, problemesFixos,
+  textFuncio, reglesDerivada, llistaIntervals, textEntreZero, article, problemesFixos,
+  deArrels, atzarFuncio, atzarExtrems,
 });
 
 })(globalThis);

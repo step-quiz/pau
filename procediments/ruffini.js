@@ -115,6 +115,13 @@ function valida(v) {
 }
 
 
+/** «Un altre exemple»: tres o quatre arrels enteres, i el coeficient principal, gairebé sempre, 1. */
+function atzar(s) {
+  const arrels = Array.from({length: s.enter(3, 4)}, () => s.tria([-3, -2, -1, 1, 2, 3]));
+  return Dd.deArrels(arrels, s.tria([1, 1, 1, 2, -1]), 'a', 4);
+}
+
+
 /* ── 2. ADREÇA ─────────────────────────────────────────────────────── */
 
 /** Llegeix {p: '…'} de l'adreça. Torna {valors} o {error}. */
@@ -347,7 +354,7 @@ arrel.Ruffini = Object.freeze({
     Dd.camp('a1', 'x', 'coeficient de x', MAX_COEF, 'sempre', true),
     Dd.camp('a0', '', 'terme independent', MAX_TERME, 'sempre', true),
   ]}],
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos, FILA,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos, FILA,
   // per a les proves
   divideix, arrelsEnteres,
 });

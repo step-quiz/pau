@@ -202,6 +202,15 @@ const icona = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
 const CURSOR = '<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2 L2 24 L7.6 18.8 L11.4 27.4 L15 25.8 L11.3 17.4 L18.6 17.4 Z" '
   + 'fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
+/**
+ * Des de quina web s'ha entrat, «ct» (Matemàtiques) o «ccss»: ho diu l'adreça, amb «#ccss» o «#ct» quan la pàgina és de l'altra carpeta. CCSS
+ * enllaça els procediments compartits amb «#ccss», i Matemàtiques, els de ccss/procediments/ amb «#ct» (David, 27/12/2026).
+ */
+function webActual() {
+  if (location.hash === '#ccss' || location.hash === '#ct') return location.hash.slice(1);
+  return location.pathname.includes('/ccss/') ? 'ccss' : 'ct';
+}
+
 /** Construeix la pàgina dins del contenidor i en torna les peces. */
 function construeixPagina(proc, contenidor) {
   const boto = (classe, nom, d) => element('button', {class: 'boto ' + classe, type: 'button', title: nom, 'aria-label': nom, html: icona(d)});
@@ -223,6 +232,10 @@ function construeixPagina(proc, contenidor) {
     editor: element('div', {class: 'editor'}),
     resum: element('p', {class: 'resum'}),
     errorEditor: element('p', {class: 'error-editor', role: 'status', hidden: ''}),
+    // Unes altres dades, a l'atzar i que sempre funcionen (proc.atzar): les fletxes sovint porten a dades que la pàgina no accepta.
+    // «Pensa-ho abans» (proc.pensa): als passos amb «pregunta», s'atura i pregunta abans d'escriure. La resposta és el pas mateix; no puntua.
+    pensa: element('button', {class: 'un-altre pensa', type: 'button', 'aria-pressed': 'false', text: 'Pensa-ho abans', hidden: proc.pensa ? null : ''}),
+    unAltre: element('button', {class: 'un-altre', type: 'button', text: 'Un altre exemple', hidden: proc.atzar ? null : ''}),
     exemples: element('div', {class: 'exemples'}, [element('span', {text: proc.titolExemples || (proc.editor.length ? 'Exemples:' : 'Problemes:')})]),
   };
   for (const [valor, nom] of [['0.6', 'lenta'], ['1', 'normal'], ['1.6', 'ràpida']]) {
@@ -244,9 +257,9 @@ function construeixPagina(proc, contenidor) {
       .observe(r.marcaControls);
   }
 
-  // La web de CCSS (ccss/) fa servir aquests mateixos procediments: hi enllaça amb «#ccss», i el botó per tornar hi porta.
-  // Els que només són de CCSS viuen a ccss/procediments/.
-  const desDeCcss = location.hash === '#ccss', esCcss = desDeCcss || location.pathname.includes('/ccss/');
+  // Els procediments que només són de CCSS viuen a ccss/procediments/; el botó per tornar porta a la web des d'on s'hi ha entrat.
+  const esCcss = webActual() === 'ccss', aCarpetaCcss = location.pathname.includes('/ccss/');
+  const inici = aCarpetaCcss ? (esCcss ? '../index.html' : '../../index.html') : (esCcss ? '../ccss/index.html' : '../index.html');
   const nomWeb = 'PAU Matemàtiques' + (esCcss ? ' CCSS' : '');
   // Cada web té els seus colors de base, també als procediments compartits: que ningú no estudiï a l'altra per error (David, 23/12/2026).
   if (esCcss) document.documentElement.dataset.web = 'ccss';   // comu/paleta-ccss.css
@@ -254,7 +267,7 @@ function construeixPagina(proc, contenidor) {
   contenidor.replaceChildren(
     // La capçalera, baixa (David, 28/10/2026): el botó per tornar, a l'esquerra, i el títol (la categoria, només per als lectors de pantalla).
     element('header', {class: 'capcalera'}, [
-      element('a', {class: 'torna', href: desDeCcss ? '../ccss/index.html' : '../index.html', text: '← Repàs PAU'}),
+      element('a', {class: 'torna', href: inici, text: '← Repàs PAU'}),
       element('div', {}, [element('h1', {text: proc.titol}), element('p', {class: 'cami', text: cami})]),
     ]),
     // La pissarra i, al costat (portàtils) o a sota (una columna: .lateral no fa caixa, estil.css), la resta.
@@ -262,13 +275,17 @@ function construeixPagina(proc, contenidor) {
       r.escenari,
       element('div', {class: 'lateral'}, [
       r.avis,
+      // L'avís de les dades que no valen, a dalt i a sobre de l'enunciat (que encara és el d'abans): sota l'editor no es veia, i si ocupés
+      // lloc, l'editor baixaria i les fletxes s'escaparien del ratolí (David, 27/12/2026).
+      element('div', {class: 'lloc-error'}, [r.errorEditor]),
       r.enunciat,
       r.controls,
+      r.pensa,
       r.marcaControls,
       // Les dades i els exemples, en una pestanya DESPLEGADA per defecte (David, 03/12/2026); es pot plegar clicant el títol.
       element('details', {class: 'targeta', open: ''}, [
         element('summary', {}, [element('h2', {id: 'titol-editor', text: proc.titolEditor || 'Canvia les dades'})]),
-        r.editor, r.resum, r.errorEditor, r.exemples,
+        r.unAltre, r.editor, r.resum, r.exemples,
         element('p', {class: 'nota', html: textAmbFormules(proc.editor.length
           ? 'Toca ↑ o ↓ sota cada nombre, o mantén la fletxa premuda. ' + (proc.notaEditor ? proc.notaEditor + ' ' : '') + 'L\'animació es torna a generar sola.'
           : proc.notaEditor || '')}),
@@ -774,6 +791,7 @@ function creaReproductor(r, pissarra, cursor, temps) {
   const BUIT = Object.freeze({files: [], classes: [], text: ''});
   let ocupat = false;                     // hi ha una transició en marxa
   let reproduint = false;
+  let pensa = false, preguntat = -1;      // «Pensa-ho abans»: actiu?, i el pas de què ja s'ha fet la pregunta
   let torn = 0;                           // canvia cada vegada que es talla una reproducció
   const darrer = () => passos.length - 1;
 
@@ -847,6 +865,7 @@ function creaReproductor(r, pissarra, cursor, temps) {
     marcaReproduccio(false);
     inici = false;
     idx = Math.max(0, Math.min(darrer(), i));
+    preguntat = -1;
     pissarra.mostra(passos[idx]);
     cursor.amaga();
     pinta();
@@ -855,6 +874,13 @@ function creaReproductor(r, pissarra, cursor, temps) {
   /** Anima el pas següent. */
   async function seguent() {
     if (ocupat || (!inici && idx >= darrer())) return;
+    if (pensa && !inici && passos[idx + 1].pregunta && preguntat !== idx + 1) {
+      preguntat = idx + 1;
+      marcaReproduccio(false);
+      torn++;
+      r.textPas.innerHTML = textAmbFormules(`Pensa-ho abans: ${passos[preguntat].pregunta} Quan tinguis la resposta, ves al pas següent.`);
+      return;
+    }
     ocupat = true;
     try {
       if (inici) await surtDInici();
@@ -913,6 +939,11 @@ function creaReproductor(r, pissarra, cursor, temps) {
   r.seguent.addEventListener('click', () => { atura(); seguent(); });
   r.anterior.addEventListener('click', anterior);
   r.reinicia.addEventListener('click', vesAInici);
+  r.pensa.addEventListener('click', () => {
+    pensa = !pensa;
+    r.pensa.setAttribute('aria-pressed', String(pensa));
+    if (!pensa && preguntat === idx + 1 && !ocupat) { preguntat = -1; pinta(); }
+  });
 
   return {
     carrega, salta, seguent, reprodueix, atura, redibuixa, anterior, vesAInici,
@@ -932,8 +963,9 @@ function creaReproductor(r, pissarra, cursor, temps) {
  * Editor definit per procediment.editor (vegeu README.md): cada fila té
  * una etiqueta TeX i uns camps. Cada camp és un enter amb una fletxa ↑ i
  * una fletxa ↓ a sota, i opcionalment un sufix TeX al costat («x^2»).
+ * enCanviar(valors): una fletxa ha canviat una dada (potser no val); enTriar(valors): unes dades senceres, que valen.
  */
-function creaEditor(r, proc, enCanviar) {
+function creaEditor(r, proc, enCanviar, enTriar) {
   const valors = {};
   const camps = [];      // {def, terme, valor, puja, baixa}. Una llista: dos camps poden tenir el mateix id (la σ i la s de l'interval, una a cada variant)
 
@@ -973,8 +1005,10 @@ function creaEditor(r, proc, enCanviar) {
   }
 
   /*
-   * Variants (opcional): proc.modes = {id, nom, opcions: [{valor, nom}]}. Un grup de
+   * Variants (opcional): proc.modes = {id, nom, opcions: [{valor, nom, dades}]}. Un grup de
    * botons tria el valor de valors[id]; una fila amb «modes» només es veu en aquests.
+   * Dues variants amb les mateixes «dades» (p. ex. la tangent i la normal en un punt) conserven els valors, si valen. Si no,
+   * es carrega el primer exemple de la variant nova: els valors de l'altra no hi lliguen (David, 27/12/2026).
    */
   const modes = proc.modes || null;
   const botonsMode = [];
@@ -984,9 +1018,10 @@ function creaEditor(r, proc, enCanviar) {
       const b = element('button', {class: 'mode', type: 'button', html: textAmbFormules(o.nom)});
       b.addEventListener('click', () => {
         if (valors[modes.id] === o.valor) return;
-        valors[modes.id] = o.valor;
-        pinta();
-        enCanviar(Object.assign({}, valors));
+        const abans = modes.opcions.find(p => p.valor === valors[modes.id]);
+        const mateixos = Object.assign({}, valors, {[modes.id]: o.valor});
+        const conserva = o.dades !== undefined && abans && abans.dades === o.dades && !(proc.valida && proc.valida(mateixos));
+        enTriar(conserva ? mateixos : proc.exemples.find(e => e[modes.id] === o.valor) || mateixos);
       });
       botonsMode.push({b, valor: o.valor});
       grup.append(b);
@@ -1009,8 +1044,10 @@ function creaEditor(r, proc, enCanviar) {
   function pinta() {
     if (modes) {
       for (const {b, valor} of botonsMode) b.setAttribute('aria-pressed', String(valors[modes.id] === valor));
-      for (const {el, modes: m} of files) el.hidden = Boolean(m) && !m.includes(valors[modes.id]);
     }
+    // Una fila d'una altra variant no es veu; i, si les dades són fixes (proc.editorOcult), cap.
+    const ocult = Boolean(proc.editorOcult && proc.editorOcult(valors));
+    for (const {el, modes: m} of files) el.hidden = ocult || (Boolean(m) && !m.includes(valors[modes.id]));
     for (const {def, terme, valor, puja, baixa} of camps) {
       const v = valors[def.id];
       valor.textContent = def.mostra ? def.mostra(v, valors) : mostrat(def, v);   // un camp pot triar com es veu (p. ex. «0,25» o «25 %»)
@@ -1032,8 +1069,7 @@ function creaEditor(r, proc, enCanviar) {
   return {
     /** Posa uns valors a l'editor, sense avisar de cap canvi. */
     posa(nous) {
-      for (const {def} of camps) valors[def.id] = nous[def.id];
-      if (modes) valors[modes.id] = nous[modes.id];
+      Object.assign(valors, nous);
       pinta();
     },
   };
@@ -1054,6 +1090,10 @@ function inicia(proc, contenidor = document.getElementById('procediment')) {
       text: 'No s\'ha pogut carregar KaTeX, la biblioteca que dibuixa les fórmules. Comprova la connexió i torna a carregar la pàgina.'}));
     return null;
   }
+
+  // Una pàgina compartida pot canviar una mica segons la web des d'on s'hi entra: proc.web = {ccss: {passos, exemples…}, ct: {…}}.
+  const propi = (proc.web || {})[webActual()];
+  if (propi) proc = Object.freeze(Object.assign({}, proc, propi));
 
   document.body.dataset.categoria = proc.categoria || '';
   const r = construeixPagina(proc, contenidor);
@@ -1108,20 +1148,40 @@ function inicia(proc, contenidor = document.getElementById('procediment')) {
     clearTimeout(rellotge);
     mostraResum(valors);
     const error = proc.valida ? proc.valida(valors) : null;
-    r.errorEditor.textContent = error || '';
-    r.errorEditor.hidden = !error;
+    mostraError(error);
     if (!error) programa(valors, TEMPS.rellegeix);
+  }, valors => tria(valors));
+
+  /** L'avís de les dades que no valen; la pissarra i l'enunciat no canvien, i s'ha de dir. */
+  function mostraError(error) {
+    r.errorEditor.textContent = error ? `${error} Mentrestant, la pissarra continua amb les dades d'abans.` : '';
+    r.errorEditor.hidden = !error;
+  }
+
+  /** Carrega de seguida unes dades senceres, que valen (un exemple, una altra variant o unes dades a l'atzar). */
+  function tria(valors) {
+    editor.posa(valors);
+    mostraResum(valors);
+    mostraError(null);
+    programa(valors, 0);
+  }
+
+  /*
+   * «Un altre exemple»: proc.atzar(s, valors) dona unes dades a l'atzar (s.enter(a, b), un enter de a a b; s.tria(llista), un
+   * element), de la mateixa variant que «valors». Es descarten les que no valen i les que hi ha ara.
+   */
+  const sort = {enter: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), tria: l => l[Math.floor(Math.random() * l.length)]};
+  r.unAltre.addEventListener('click', () => {
+    for (let i = 0; i < 2000; i++) {
+      const nous = Object.assign({}, actuals, proc.atzar(sort, actuals));
+      if (!(proc.valida && proc.valida(nous)) && !iguals(nous, actuals)) { tria(nous); return; }
+    }
   });
 
   for (const valors of proc.exemples || []) {
     const b = element('button', {class: 'exemple', type: 'button',
       html: proc.nomExemple ? escapa(proc.nomExemple(valors)) : formula(proc.resum(valors))});
-    b.addEventListener('click', () => {
-      editor.posa(valors);
-      mostraResum(valors);
-      r.errorEditor.hidden = true;
-      programa(valors, 0);
-    });
+    b.addEventListener('click', () => tria(valors));
     botonsExemple.push({boto: b, valors});
     r.exemples.append(b);
   }

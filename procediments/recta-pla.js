@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════
    recta-pla.js — Procediment: posició relativa d'una recta i un pla
    ───────────────────────────────────────────────────────────────────
-   «Sabem que P ∈ r»: el punt genèric P_r = P + λu; «si volem que P ∈ π», dona
+   «P ∈ r»: el punt genèric P_r = P + λu; «si vols que P ∈ π», dona
    una equació aλ = c (a = n · u):
      a ≠ 0          una solució: la recta talla el pla en un punt Q;
      a = 0, c ≠ 0   cap solució: la recta és paral·lela al pla;
@@ -91,10 +91,10 @@ function passos(v) {
   const g = F.guio(8);
   g.files[FILA.dades] = llista(texDades({r, pla}).map((t, i) => K(i ? 'Dp' : 'Dr', t)));
   g.afegeix('Els punts comuns de la recta i el pla són els punts de la recta que compleixen l\'equació del pla. Busca\'ls amb el punt genèric de la recta.');
-  // Com ho diu el David: «Sabem que P ∈ r: P_r = (…)» i «Si volem que P ∈ π, cal que compleixi l'equació del pla».
+  // Com ho diu el David, en segona persona del singular: «Si vols que P ∈ π, cal que compleixi l'equació del pla».
   const {a, c} = G.passosPuntGenericAlPla(g, {r, pla, files: FILA, nom: 'P_r', davantGeneric: 'P \\in r:\\quad ', davantSubstitucio: 'P \\in \\pi:\\quad ',
     textos: {generic: 'Fixa\'t que $P \\in r$. Cada valor de $\\lambda$ dona un punt diferent i que pertany a la recta.',
-      substitucio: 'Si volem que $P \\in \\pi$, cal que compleixi l\'equació del pla. Per tant, a l\'equació de $\\pi$, canvia $x$, $y$, $z$ per les coordenades de $P_r$: '
+      substitucio: 'Si vols que $P \\in \\pi$, cal que compleixi l\'equació del pla. Per tant, a l\'equació de $\\pi$, canvia $x$, $y$, $z$ per les coordenades de $P_r$: '
         + 'queda una equació en $\\lambda$.'}});
 
   /* La conclusió, segons les solucions de aλ = c. */

@@ -209,11 +209,24 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 }
 .exercici.es-optatiu .titol { color: var(--muted); }
 
+/* Una DEMO, als resultats del buscador: l'etiqueta, com el botó DEMO de les targetes */
+.es-demo .etiqueta-conv { color: var(--cat); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--cat); font-weight: 700; letter-spacing: .08em; }
+.es-demo a { border-left: 4px solid var(--cat); }
+
 /* ── EXERCICI ──────────────────────────────────────────────────────── */
 .cap-exercici { margin-bottom: 16px; }
 .cap-exercici h2 { font-size: .98rem; font-weight: 700; line-height: 1.4; }
 .cap-exercici p { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-top: 3px; }
 .cap-exercici .avis-optatiu { font-family: var(--serif); font-size: .78rem; margin-top: 8px; line-height: 1.5; }
+/* Les DEMO que ensenyen la tècnica de l'exercici */
+.demos-exercici { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 16px; }
+.demos-exercici span { font-size: .8rem; color: var(--muted); }
+.demos-exercici a {
+  font-size: .8rem; line-height: 1.35; color: var(--txt); text-decoration: none; background: var(--surface);
+  border: 1px solid var(--cat); border-radius: 14px; padding: 5px 12px; transition: background .15s, color .15s;
+}
+.demos-exercici b { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; color: var(--cat); }
+.demos-exercici a:hover, .demos-exercici a:focus-visible, .demos-exercici a:hover b, .demos-exercici a:focus-visible b { background: var(--cat); color: #fff; }
 .boto-fet {
   font-family: var(--serif); font-size: .84rem; color: #fff; background: var(--gris-boto);
   padding: 10px 18px; border: 3px solid transparent; border-radius: 6px; cursor: pointer;
@@ -277,5 +290,5 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
   * { transition: none !important; animation: none !important; }
 }
 @media print {
-  .capcalera, .peu, .torna, .boto-fet, .pestanyes, .accions { display: none; }
+  .capcalera, .peu, .torna, .boto-fet, .demos-exercici, .pestanyes, .accions { display: none; }
 }

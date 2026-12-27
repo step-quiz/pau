@@ -14,17 +14,18 @@
      5. sumar els camins: el teorema de la probabilitat total.
    Adreça: probabilitat-total.html?p=peces (peces, dau, prova, correu, maquines, bossa)
 
-   La pissarra té sis files (FILA):
+   La pissarra té sis files (FILA), s'escriu de dalt a baix i no s'hi esborra res
+   (David, 27/12/2026); l'arbre és un dibuix, i es va completant:
      fila 0  l'enunciat, amb les frases de les dades marcades
      fila 1  la llegenda dels esdeveniments
      fila 2  les dades, traduïdes a probabilitats
      fila 3  l'arbre (vegeu arbres.js)
-     fila 4  el càlcul del moment (un contrari, la suma)
-     fila 5  la resposta
+     fila 4  els contraris, «P(A) = 1 − 0,7 = 0,3», una línia per a cadascun
+     fila 5  la suma dels camins, que és la resposta
    Totes les línies que es veuen són certes: ho comprova proves/comprova.js.
-   Claus: E<id>1 frases; Dl<i> Dq<i> Df<i> Dr<i> Dv<i> la dada i; C… el
-   càlcul; S<i> els termes de la suma; Rr la resposta; les de l'arbre, a
-   arbres.js.
+   Claus: E<id>1 frases; Dl<i> Dq<i> Df<i> Dr<i> Dv<i> la dada i; C<n>l C<n>q
+   C<n>e C<n>r C<n>v el contrari n; Tl Tq Tr Tv la suma, i S<i> els seus
+   termes; les de l'arbre, a arbres.js.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -39,32 +40,36 @@ const FIXOS = arrel.Dades.problemesFixos(PROBLEMES);
 const {perId} = FIXOS;
 
 /** Files de la pissarra. */
-const FILA = Object.freeze({enunciat: 0, llegenda: 1, dades: 2, arbre: 3, calcul: 4, resposta: 5});
+const FILA = Object.freeze({enunciat: 0, llegenda: 1, dades: 2, arbre: 3, contraris: 4, total: 5});
+const FILES = 6;
 
 
 function passos(valors) {
   const p = perId(valors.p);
   const t = A.arbre(p);
-  const g = F.guio(6);
+  const g = F.guio(FILES);
   const marcades = new Set();
   const marca = id => (marcades.has(id) ? 'condicio' : '');
   const enunciat = () => F.enunciatMarcat(`${p.text} ${p.pregunta.frase}`, marca);
-  const dades = [];                       // línies de la llista de dades
+  const dades = [], contraris = [];       // les línies de les dues llistes
   const etiquetes = {}, productes = {}, marques = {};
   let ambArbre = false;
+  const espai = p.format === 'fraccio' ? '[6pt]' : '[2pt]';
+  const llista = linies => (linies.length ? `\\begin{array}{l} ${linies.join(` \\\\${espai} `)} \\end{array}` : '');
   const dibuixa = () => {
     g.files[FILA.enunciat] = enunciat().tex;
-    g.files[FILA.dades] = dades.length ? `\\begin{array}{l} ${dades.join(' \\\\[2pt] ')} \\end{array}` : '';
+    g.files[FILA.dades] = llista(dades);
     g.files[FILA.arbre] = ambArbre ? A.texArbre(p, etiquetes, productes, marques) : '';
+    g.files[FILA.contraris] = llista(contraris);
   };
   const pas = (text, opcions) => { dibuixa(); g.afegeix(text, opcions); };
 
   /* 1. La lectura i la llegenda. */
   pas('Llegeix l\'enunciat. Primer, posa nom als esdeveniments.');
   g.files[FILA.llegenda] = A.texLlegenda(p);
-  pas('Assigna una lletra diferent a cadascun dels esdeveniments que pot passar.');
+  pas('Assigna una lletra diferent a cadascun dels esdeveniments que poden passar.');
 
-  /* 2. Les dades, traduïdes a probabilitats (fila 2), en l'ordre de l'enunciat. */
+  /* 2. Les dades, traduïdes a probabilitats, en l'ordre de l'enunciat. */
   const branques = [];                    // totes les branques: {a, j (o null), b, valor}
   p.arbre.forEach((b, a) => {
     branques.push({a, j: null, b, valor: t.primer[a]});
@@ -103,17 +108,16 @@ function passos(valors) {
         const opcions = x.b.frase ? {cursor: {clic: enunciat().principal[x.b.frase]}} : {};
         pas(x.b.raonat, opcions);
       } else {
-        // El contrari: 1 menys les altres branques que surten del mateix punt.
-        const germanes = nivell.filter(y => y !== x);
+        // El contrari: 1 menys les altres branques que surten del mateix punt. El càlcul es queda escrit, a sota de l'arbre.
+        const germanes = nivell.filter(y => y !== x), n = contraris.length;
         const resta = germanes.map(y => y.valor.tex).join(' - ');
-        g.files[FILA.calcul] = K('Cl', nomDe(x)) + R('Cq', '=') + K('Ce', `1 - ${resta}`) + R('Cr', '=') + K('Cv', x.valor.tex);
+        contraris.push(K(`C${n}l`, nomDe(x)) + R(`C${n}q`, '=') + K(`C${n}e`, `1 - ${resta}`) + R(`C${n}r`, '=') + K(`C${n}v`, x.valor.tex));
         const que = x.j === null
           ? `$${x.b.e}$ és l'esdeveniment contrari ${germanes.length === 1 ? 'de' : 'a que passi'} ${germanes.map(y => `$${y.b.e}$`).join(' o ')}.`
           : `Dins de $${t.primer[x.a].e}$, $${x.b.e}$ és l'esdeveniment contrari a $${germanes[0].b.e}$.`;
         pas(`${que} Per tant, $${nomDe(x)} = 1 - ${resta} = ${x.valor.tex}$.`);
-        g.files[FILA.calcul] = '';
         etiquetes[clauDe(x)] = x.valor.tex;
-        pas('Assigna la probabilitat a la branca que correspon.', {cursor: {arrossega: 'Cv', fins: clauDe(x)}});
+        pas('Assigna la probabilitat a la branca que correspon.', {cursor: {arrossega: `C${n}v`, fins: clauDe(x)}});
       }
     }
   }
@@ -131,25 +135,24 @@ function passos(valors) {
       + `$${A.texCami(t, a, j)} = P(${t.primer[a].e}) \\cdot ${A.texCondicionada(t, a, j)} = ${A.texValor(p, v)}$.`, {cursor: {clic: `Bl${a}${j}`}});
   });
 
-  /* 5. La suma: el teorema de la probabilitat total. */
+  /* 5. La suma: el teorema de la probabilitat total. El resultat és la resposta. */
   const total = termes.reduce((s, v) => s.suma(v));
-  const suma = termes.map((v, i) => K(`S${i}`, A.texValor(p, v), A.marcaCami(i))).join(' + ');
-  g.files[FILA.calcul] = K('Cl', p.pregunta.tex) + R('Cq', '=') + suma;
+  const suma = K('Tl', p.pregunta.tex) + R('Tq', '=') + termes.map((v, i) => K(`S${i}`, A.texValor(p, v), A.marcaCami(i))).join(' + ');
+  g.files[FILA.total] = suma;
   pas('Aplica el teorema de la probabilitat total.');
   const decimal = p.format === 'fraccio' ? ` = ${M.texDecimal(total) || M.formaDecimal(total).tex}` : '';
-  g.files[FILA.calcul] = K('Cl', p.pregunta.tex) + R('Cq', '=') + suma + R('Cr', '=') + K('Cv', A.texValor(p, total) + decimal);
+  g.files[FILA.total] = suma + R('Tr', '=') + K('Tv', A.texValor(p, total) + decimal);
   pas('Obté la probabilitat total.');
-  g.files[FILA.calcul] = '';
-  g.files[FILA.resposta] = K('Rr', `${p.pregunta.tex} = ${A.texValor(p, total)}${decimal}`);
-  g.classes[FILA.resposta] = 'final';
-  pas(`Resposta: la probabilitat ${p.pregunta.text} és $${A.texValor(p, total)}${decimal}$, és a dir, un $${A.percentatge(total)}$.`, {cursor: {arrossega: 'Cv', fins: 'Rr'}});
+  g.classes[FILA.total] = 'final';
+  pas(`Resposta: la probabilitat ${p.pregunta.text} és $${A.texValor(p, total)}${decimal}$, és a dir, un $${A.percentatge(total)}$.`);
   return g.passos;
 }
 
 arrel.ProbabilitatTotal = Object.freeze({
   titol: 'Arbre de probabilitats i probabilitat total',
   categoria: 'probabilitat',
-  files: 6,
+  files: FILES,
+  pissarraCreix: true,
   perDefecte: FIXOS.perDefecte,
   exemples: FIXOS.exemples,
   titolEditor: 'Tria un problema',

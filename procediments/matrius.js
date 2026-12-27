@@ -14,12 +14,14 @@
                           fila de treball; productes amb «·»; solucions
                           en lila)
      problemaArrels(p)    null si passosArrels el sap resoldre
-     texSistema, texAmpliada   un sistema de 3 equacions i la seva A*
+     texSistema, texAmpliada   un sistema de 3 equacions i la seva A′
      passosReduccio2(g, …)  un sistema 2×2 pel mètode de reducció de 4t d'ESO (David):
                           cada equació «(EQ.n)» d'un altre color (texEq, texSistemaEq),
                           línies «(EQ.2) · (−2):», ratlla abans de la suma, valors trobats
                           requadrats. Mai Cramer.
      passosCombina(g, …)    dues equacions de n incògnites combinades en aquest format
+     passosInversa(g, …)  la inversa d'una matriu 2×2 o 3×3: transposada, adjunta i
+                          dividir pel determinant (David, 27/12/2026)
      passosGauss(S)       esglaonar la matriu ampliada pel mètode de Gauss
                           (pivots, Fᵢ → a·Fᵢ − b·Fⱼ, files de zeros al final).
                           Mai Cramer (David).
@@ -329,6 +331,8 @@ const ordena = arrels => arrels.filter((r, i) => arrels.findIndex(s => s.igual(r
  *          Ruffini, «x = r o …», la de treball) agafen, per ordre, les de «lliures» que facin
  *          falta, així no queda cap fila buida entre dues files escrites.
  *          (També s'admet {equacio, prova, ruffini, segon, treball}: lliures, en aquest ordre.)
+ *          «factors», opcional: la fila on va el producte que surt de Ruffini, «(X − r) · (…) = 0». Si no es
+ *          dona, el producte substitueix l'equació; si es dona, no es toca res del que ja és escrit més amunt.
  *   nom:   si es dona («|A|»), el primer pas és l'equació tal com es planteja, «|A| = 0», i
  *          el segon hi substitueix el polinomi. «inici» és el text del primer pas.
  * Al final, un pas marca les solucions en lila. Torna les solucions, diferents i en ordre (Fraccio).
@@ -442,7 +446,8 @@ function passosArrels(g, {p, X = 'x', files: filesDonades, inici, nom, irraciona
     }
     resta = quocient;
     const factor = texP([r.oposada(), U], X);
-    g.files[equacio] = `(${K('Ef', factor)}) \\cdot (${K('Er', texP(resta, X))})` + R('Eq', '=') + K('Ez', '0');
+    const aPart = filesDonades.factors !== undefined, Z = aPart ? 'F' : 'E';
+    g.files[aPart ? filesDonades.factors : equacio] = `(${K(Z + 'f', factor)}) \\cdot (${K(Z + 'r', texP(resta, X))})` + R(Z + 'q', '=') + K(Z + 'z', '0');
     g.afegeix(algebra ? `Aquesta divisió et permet escriure el quocient, perquè n'has obtingut els coeficients. És aquest polinomi: $${texP(resta, X)}$.`
       : `Els nombres de baix (menys el residu) són els coeficients del quocient: $${texQ} = (${factor}) \\cdot (${texP(resta, X)})$.`);
   }
@@ -636,6 +641,8 @@ function rangN(N) {
 
 const INCOGNITES = Object.freeze(['x', 'y', 'z']);
 const LAMBDA = '\\lambda';
+/** El paràmetre d'una incògnita lliure, com a les pistes: z = t (David, 27/12/2026). λ i μ són per a les rectes. */
+const PARAMETRE = 't';
 
 /** Un terme «c·v» amb el signe davant (« - 2x», « + \lambda»), o sense « + » si és el primer. */
 function termeVar(c, v, primer) {
@@ -652,14 +659,14 @@ function texLineal(p, L = LAMBDA) {
   return M.texNombre(c0) + termeVar(c1, L, false);
 }
 /** Una expressió lineal com a factor: entre parèntesis si té dos termes o és negativa. */
-const texFactorLineal = p => { const t = texLineal(p); return /^-|[^{]\s[+-]\s/.test(t) ? `(${t})` : t; };
+const texFactorLineal = (p, L = LAMBDA) => { const t = texLineal(p, L); return /^-|[^{]\s[+-]\s/.test(t) ? `(${t})` : t; };
 /** N/D (N lineal en λ, D un nombre), simplificat: «1 + \lambda» o «\dfrac{3 - 3\lambda}{2}». */
-function texQuocientLineal(N, D) {
+function texQuocientLineal(N, D, L = LAMBDA) {
   let n = N.slice(), d = D;
   if (d.signe() < 0) { n = oposatP(n); d = d.oposada(); }
-  if (n.every(c => c.quocient(d).esEnter())) return texLineal(n.map(c => c.quocient(d)));
+  if (n.every(c => c.quocient(d).esEnter())) return texLineal(n.map(c => c.quocient(d)), L);
   const k = n.filter(c => !c.esZero()).map(c => c.num).concat([d.num]).reduce((a, b) => M.mcd(a, b));
-  return `\\dfrac{${texLineal(n.map(c => c.quocient(k)))}}{${M.texNombre(d.quocient(k))}}`;
+  return `\\dfrac{${texLineal(n.map(c => c.quocient(k)), L)}}{${M.texNombre(d.quocient(k))}}`;
 }
 /** Una equació «a·x + b·y + c·z = d» (coeficients Fraccio, o polinomis en el paràmetre X). */
 function texEquacio(coefs, d, vars = INCOGNITES, X = null) {
@@ -684,7 +691,9 @@ function texEquacio(coefs, d, vars = INCOGNITES, X = null) {
 function texSistema(S, {P = 'Q', marca = () => '', X = null} = {}) {
   return `\\left\\{\\begin{array}{l} ${S.map((f, i) => K(`${P}${i + 1}`, texEquacio(f.slice(0, 3), f[3], INCOGNITES, X), marca(i))).join(' \\\\ ')} \\end{array}\\right.`;
 }
-/** La matriu ampliada A* = (A | b), amb claus a<i><j> (la columna b és la 4a) i marques. */
+/** La matriu ampliada es diu A′, com a les pistes (David, 27/12/2026). */
+const AMPLIADA = 'A^{\\prime}';
+/** La matriu ampliada A′ = (A | b), amb claus a<i><j> (la columna b és la 4a) i marques. */
 function texAmpliada(S, {P = '', marca = () => '', X = null} = {}) {
   const files = S.map((f, i) => f.map((c, j) => K(clauElement(P, i, j), Array.isArray(c) ? texP(c, X) : M.texNombre(c), marca(i, j))).join(' & '));
   return `\\left(\\begin{array}{rrr|r} ${files.join(' \\\\ ')} \\end{array}\\right)`;
@@ -755,27 +764,176 @@ function passosGauss(S) {
 }
 
 /**
- * La cadena de Gauss, com a fila de la pissarra: «A^* = (…)» i, a sota, «∼ (…)» amb les operacions al
+ * La cadena de Gauss, com a fila de la pissarra: «A′ = (…)» i, a sota, «∼ (…)» amb les operacions al
  * costat de les files que canvien, fins al pas «fins». «marca(i, j)», per a la darrera matriu.
  */
-function texCadenaGauss(S, passos, {fins = passos.length, nom = 'A^*', marca = () => ''} = {}) {
+function texCadenaGauss(S, passos, {fins = passos.length, nom = AMPLIADA, marca = () => ''} = {}) {
   const etiquetes = et => `\\quad\\begin{array}{l} ${et.map(e => (e ? `\\small ${e}` : '')).join(' \\\\ ')} \\end{array}`;
   const linies = [K('Gn', nom) + R('Gq', '=') + texAmpliada(S, {P: 'G0', marca: fins === 0 ? marca : () => ''})];
   for (let t = 1; t <= fins; t++) {
     linies.push(`\\sim ${texAmpliada(passos[t - 1].B, {P: `G${t}`, marca: t === fins ? marca : () => ''})}${etiquetes(passos[t - 1].etiquetes)}`);
   }
-  return `\\begin{array}{l} ${linies.join(' \\\\[10pt] ')} \\end{array}`;
+  return F.liniesSeparades(linies);
 }
 
-/** p (polinomi de grau ≤ 1 en λ, coeficients Fraccio) en TeX, amb una sola fracció si cal: «\dfrac{3 - 3\lambda}{2}», «1 + \lambda». */
-function texLinealQ(p) {
+/** p (polinomi de grau ≤ 1 en el paràmetre L, coeficients Fraccio) en TeX, amb una sola fracció si cal: «\dfrac{3 - 3t}{2}», «1 + t», «-\dfrac{3}{2}». */
+function texLinealQ(p, L = LAMBDA) {
   const c = [p[0] || ZERO, p[1] || ZERO];
+  if (c[1].esZero()) return F.texGran(c[0]);
   const D = c.reduce((d, x) => d * x.den / M.mcd(d, x.den), 1);
-  if (D === 1) return texLineal(c);
-  return texQuocientLineal(c.map(x => x.producte(D)), new Fraccio(D));
+  if (D === 1) return texLineal(c, L);
+  return texQuocientLineal(c.map(x => x.producte(D)), new Fraccio(D), L);
 }
-/** Com a sumand: entre parèntesis si té dos termes i no és una fracció. */
-const texLinealFactor = p => { const t = texLinealQ(p); return t.startsWith('\\dfrac') ? t : texFactorLineal([p[0] || ZERO, p[1] || ZERO]); };
+/** Com a sumand o factor: entre parèntesis si comença per «−», o si té dos termes i no és una fracció. */
+function texLinealFactor(p, L = LAMBDA) {
+  const t = texLinealQ(p, L);
+  return t.startsWith('\\dfrac') ? t : t.startsWith('-\\dfrac') ? `\\left(${t}\\right)` : texFactorLineal([p[0] || ZERO, p[1] || ZERO], L);
+}
+
+/* ── 8. DE LA FORMA ESGLAONADA A LA SOLUCIÓ ────────────────────────── */
+
+/** Una cadena «a ⇒ b ⇒ c», en les línies que calgui (les peces ja porten la clau). Les de sota comencen amb un sagnat i «⇒». */
+function liniesImplicacio(peces, ample = 560) {
+  const linies = [];
+  peces.forEach((p, i) => {
+    const k = linies.length - 1, t = `\\ \\Rightarrow\\ ${p}`;
+    if (!i) linies.push(p);
+    else if (F.ampleTex(linies[k] + t) <= ample) linies[k] += t;
+    else linies.push(`\\qquad\\Rightarrow\\ ${p}`);
+  });
+  return linies;
+}
+
+/**
+ * La resolució, cap amunt, d'un sistema esglaonat de 3 incògnites (B i «pivots», els de passosGauss) que té una sola solució, o que
+ * té una incògnita lliure, «lliure», que val el paràmetre L. Torna, per a cada pivot i de baix a dalt:
+ *   {j: la incògnita, fila, a: el seu coeficient, altres: les incògnites que se substitueixen, valor: [c0, c1] (c0 + c1·L), i en TeX
+ *    equacio: l'equació amb els valors posats, «-3y - 3 = -9»; aillada: «-3y = -9 + 3»; operada: «-3y = -6»; solucio: «y = 2»}.
+ */
+function resolEnrere(B, pivots, {lliure = null, L = PARAMETRE} = {}) {
+  const valor = [];
+  if (lliure !== null) valor[lliure] = [ZERO, U];
+  /** Un sumand c·(valor de la incògnita k), amb el signe davant: « + t», « - 2 \cdot \dfrac{1 + t}{2}», « + 2 \cdot (-3)». */
+  const sumand = (c, k, primer) => {
+    const a = c.abs(), coef = a.igual(1) ? '' : M.texNombre(a);
+    return (c.signe() < 0 ? (primer ? '-' : ' - ') : (primer ? '' : ' + '))
+      + (k === lliure ? coef + L : (coef ? `${coef} \\cdot ` : '') + texLinealFactor(valor[k], L));
+  };
+  return [...pivots].reverse().map(({fila, columna: j}) => {
+    const f = B[fila], a = f[j], d = f[3], altres = [0, 1, 2].filter(k => k !== j && !f[k].esZero());
+    const terme = termeVar(a, INCOGNITES[j], true);
+    const dreta = altres.reduce((r, k) => r.map((x, n) => x.resta(valor[k][n].producte(f[k]))), [d, ZERO]);
+    const r = {j, fila, a, altres,
+      equacio: `${terme}${altres.map(k => sumand(f[k], k, false)).join('')} = ${M.texNombre(d)}`,
+      aillada: `${terme} = ${d.esZero() && altres.length ? '' : M.texNombre(d)}${altres.map((k, n) => sumand(f[k].oposada(), k, d.esZero() && n === 0)).join('')}`,
+      operada: `${terme} = ${texLinealQ(dreta, L)}`};
+    valor[j] = dreta.map(x => x.quocient(a));
+    return Object.assign(r, {solucio: `${INCOGNITES[j]} = ${texLinealQ(valor[j], L)}`, valor: valor[j]});
+  });
+}
+
+/**
+ * Els passos de resolEnrere quan hi ha una sola solució: una línia per a cada incògnita, «−3y − 3 = −9 ⇒ −3y = −6 ⇒ y = 2», amb el valor
+ * requadrat (David). No s'esborra res. fila: on van; eq: el prefix de les equacions del sistema (texSistema), per al cursor.
+ * Claus: P<j>a, P<j>b les equacions i V<j> el valor. Torna els tres valors (Fraccio).
+ */
+function passosSolucioUnica(g, {B, pivots, fila, eq = 'E', P = 'C'}) {
+  const ORD = ['primera', 'segona', 'tercera'], linies = [], valors = [];
+  const nombre = x => M.texNombre(x);
+  resolEnrere(B, pivots).forEach(r => {
+    const v = INCOGNITES[r.j], k = P + r.j, u = r.a.igual(1), menys = r.a.igual(-1);
+    const requadre = K(`V${r.j}`, `\\boxed{${r.solucio}}`), text = `$${v} = ${nombre(r.valor[0])}$`;
+    valors[r.j] = r.valor[0];
+    const pinta = peces => { g.files[fila] = F.liniesSeparades(linies.concat(liniesImplicacio(peces)), 0.5); return peces; };
+    if (!r.altres.length) {
+      linies.push(...liniesImplicacio(pinta((u ? [] : [K(k + 'a', r.equacio)]).concat(requadre))));
+      g.afegeix(`${r.fila === 2 ? 'Comença per la tercera equació, que' : `La ${ORD[r.fila]} equació`} només té $${v}$: `
+        + (u ? `ja diu que ${text}.` : menys ? `canvia el signe dels dos costats, i ${text}.` : `divideix per $${nombre(r.a)}$, i ${text}.`), {cursor: {clic: `${eq}${r.fila + 1}`}});
+      return;
+    }
+    pinta([K(k + 'a', r.equacio)]);
+    g.afegeix(`Substitueix ${r.altres.map(i => `$${INCOGNITES[i]} = ${nombre(valors[i])}$`).join(' i ')} a la ${ORD[r.fila]} equació.`, {cursor: {arrossega: `V${r.altres[0]}`, fins: k + 'a'}});
+    linies.push(...liniesImplicacio(pinta([K(k + 'a', r.equacio)].concat(u ? [] : K(k + 'b', r.operada), requadre))));
+    g.afegeix(`${r.altres.length > 1 ? 'Passa els nombres' : 'Passa el nombre'} a l'altre costat${u ? '' : menys ? ' i canvia el signe' : ` i divideix per $${nombre(r.a)}$`}: ${text}.`, {cursor: {clic: k + 'a'}});
+  });
+  return valors;
+}
+
+/* ── 9. LA MATRIU INVERSA ──────────────────────────────────────────── */
+
+/**
+ * Els passos de la matriu inversa després del determinant, en l'ordre de classe i de les pistes (David, 27/12/2026): la transposada,
+ * l'adjunta de la transposada i, finalment, dividir-ho tot pel determinant. Serveix per a matrius 2×2 i 3×3; mai la regla ràpida de
+ * les 2×2 (David). No s'esborra res: cada menor queda escrit al seu lloc, dins de la matriu adjunta, al costat del seu valor.
+ *   N: la matriu (Fraccio); d: el determinant, diferent de 0; nom: com es diu, en TeX («A», «(A + I)»);
+ *   files: {transposada, adjunta, inversa}; clauDet: la clau del determinant a la pissarra, per portar-lo a la inversa;
+ *   pinta: opcional, una funció que redibuixa N amb una marca per element, (i, j) → marca: a la transposada, cada fila de N i la
+ *   columna on va tenen el mateix color; inici: com comença el text del primer pas.
+ * Claus, amb prefix P: Tn, Tq, Ta<i><j> la transposada; Jn, Jq, Jr, M<i><j> i C<i><j> l'adjunta (els menors i els valors); In, Iq, Iu,
+ * W<i><j> i V<i><j> la inversa. Torna {transposada, adjunta, inversa}.
+ */
+function passosInversa(g, {N, d, nom = 'A', P = '', files, clauDet, pinta = null, inici = 'Escriu'}) {
+  const n = N.length, ids = N.map((_, i) => i);
+  const T = ids.map(i => ids.map(j => N[j][i]));
+  const nomT = `${nom}^t`, nomAdj = nom.length > 1 ? `\\text{Adj}\\left(${nomT}\\right)` : `\\text{Adj}(${nomT})`;
+  const cos = (files_, espai = files_.some(f => f.includes('\\frac')) ? '[6pt]' : '') => `\\begin{pmatrix} ${files_.join(` \\\\${espai} `)} \\end{pmatrix}`;
+
+  /* 1. La transposada. */
+  const pintaT = marca => {
+    g.files[files.transposada] = K(P + 'Tn', nomT) + R(P + 'Tq', '=') + texMatriu(T.map(f => f.map(x => [x])), null, {P: P + 'T', marca});
+  };
+  if (pinta) pinta((i, j) => `cami${i}`);
+  pintaT(pinta ? (i, j) => `cami${j}` : () => '');
+  g.afegeix(`${inici} la matriu transposada, $${nomT}$: cada fila de la matriu $${nom.replace(/^\((.*)\)$/, '$1')}$ passa a ser una columna.`);
+  if (pinta) pinta(() => '');
+
+  /* 2. L'adjunta de la transposada, element a element. */
+  const menor = (i, j) => submatriu(T, ids.filter(a => a !== i), ids.filter(b => b !== j));
+  const signe = (i, j) => ((i + j) % 2 ? '-' : '+');
+  const adj = ids.map(i => ids.map(j => {
+    const B = menor(i, j), v = n === 3 ? det2N(B) : B[0][0];
+    return signe(i, j) === '+' ? v : v.oposada();
+  }));
+  const ambSigne = (i, j) => signe(i, j) + (n === 3 ? texVmatriuN(menor(i, j)) : M.texEntreParentesis(menor(i, j)[0][0]));
+  const pintaAdjunta = fets => {
+    // Els elements que falten reserven el seu espai: la matriu no es mou mentre s'omple.
+    const cel = (lletra, tex) => ids.map(i => ids.map(j => (i * n + j < fets ? K(`${P}${lletra}${i + 1}${j + 1}`, tex(i, j)) : `\\phantom{${tex(i, j)}}`)).join(' & '));
+    g.files[files.adjunta] = K(P + 'Jn', nomAdj) + R(P + 'Jq', '=') + cos(cel('M', ambSigne), n === 3 ? '[10pt]' : '')
+      + R(P + 'Jr', '=') + cos(cel('C', (i, j) => M.texNombre(adj[i][j])));
+  };
+  const marques = (i, j) => pintaT((x, y) => (x === i || y === j ? 'menys' : 'mes'));
+  const compte = (i, j) => `$${signe(i, j)}(${texDet2N(menor(i, j))}) = ${M.texNombre(adj[i][j])}$`;
+  if (n === 3) {
+    for (const i of ids) for (const j of ids) {
+      marques(i, j);
+      pintaAdjunta(i * n + j + 1);
+      // Curt (David): la pissarra ja mostra el menor, el signe i on va cada nombre.
+      g.afegeix(!i && !j ? `Ara, l'adjunta de la transposada. Tapa la fila 1 i la columna 1 de la matriu $${nomT}$ (vermell): queda un determinant 2×2 (verd). Aquí porta el signe $+$: ${compte(i, j)}.`
+        : !i && j === 1 ? `Fila 1, columna 2. Els signes van alternant, com en un tauler d'escacs: ara toca $-$. ${compte(i, j)}.`
+          : `Fila ${i + 1}, columna ${j + 1}: ${compte(i, j)}.`);
+    }
+  } else {
+    marques(0, 0);
+    pintaAdjunta(1);
+    g.afegeix(`Ara, l'adjunta de la transposada. Tapa la fila 1 i la columna 1 de la matriu $${nomT}$ (vermell): queda el $${M.texNombre(T[1][1])}$ (verd). Aquí porta el signe $+$.`);
+    pintaT(() => '');
+    pintaAdjunta(4);
+    g.afegeix('Fes el mateix amb els altres tres elements. Els signes van alternant, com en un tauler d\'escacs.');
+  }
+  pintaT(() => '');
+
+  /* 3. Dividir-ho tot pel determinant. */
+  const inv = adj.map(f => f.map(x => x.quocient(d))), u = d.igual(1);
+  const matriuDe = (lletra, m) => cos(m.map((f, i) => f.map((x, j) => K(`${P}${lletra}${i + 1}${j + 1}`, M.texNombre(x))).join(' & ')));
+  const peces = u ? [] : [K(P + 'Iu', `\\dfrac{1}{${M.texNombre(d)}}`) + matriuDe('W', adj)];
+  peces.push((u ? '' : R(P + 'Ir', '=')) + matriuDe('V', inv));
+  g.files[files.inversa] = F.enLinies(K(P + 'In', `${nom}^{-1}`) + R(P + 'Iq', '=') + '\\,', peces, {espai: '14pt'});
+  g.afegeix(u ? 'Finalment, divideix-ho tot pel determinant. Com que val $1$, la inversa és igual que l\'adjunta de la transposada.'
+    : `Finalment, divideix-ho tot pel determinant, $${M.texNombre(d)}$: multiplica cada element per $\\frac{1}{${M.texNombre(d)}}$.`,
+  clauDet && !u ? {cursor: {arrossega: clauDet, fins: P + 'Iu'}} : {});
+  return {transposada: T, adjunta: adj, inversa: inv};
+}
+
 
 /* ── EXPORTACIÓ ────────────────────────────────────────────────────── */
 
@@ -787,8 +945,9 @@ arrel.Matrius = Object.freeze({
   divisors, ruffini, problemaArrels, passosArrels, texSolucions,
   passosReduccio2, passosCombina, texEq, texEqText, texSistemaEq, COLOR_EQ,
   nombres, submatriu, texVmatriuN, det2N, texDet2N, productesSarrusN, det3N, texSarrusN, rangN,
-  INCOGNITES, LAMBDA, termeVar, texLineal, texQuocientLineal, texEquacio, texSistema, texAmpliada,
-  passosGauss, texCombinacio, texCadenaGauss, texLinealQ, texLinealFactor, valorP,
+  INCOGNITES, LAMBDA, PARAMETRE, AMPLIADA, termeVar, texLineal, texQuocientLineal, texEquacio, texSistema, texAmpliada,
+  passosInversa,
+  passosGauss, texCombinacio, texCadenaGauss, texLinealQ, texLinealFactor, liniesImplicacio, resolEnrere, passosSolucioUnica, valorP,
 });
 
 })(globalThis);

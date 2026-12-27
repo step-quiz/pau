@@ -158,6 +158,54 @@ const PROBLEMES = Object.freeze([
     ],
     resposta: ([x, y]) => `Ha fet ${x} motxilles grans i ${y} de petites.`,
   },
+  /* Dues equacions i tres incògnites: «amb aquesta informació, ho pots saber?». Guió escrit com a dades: guio-escrit.js. */
+  {
+    id: 'begudes', nom: 'Begudes d\'un bar (falta una dada)',
+    text: 'Un bar ha venut [t:100 begudes en total]: cafès a [a:1 €], tes a [b:2 €] i refrescos a [c:3 €]. N\'ha tret [r:180 €]. '
+      + '[o:Pots saber quantes begudes ha venut de cada tipus? Escriu el nombre de cafès i de tes en funció del nombre de refrescos].',
+    demanen: 'Si hi ha prou informació, i dues quantitats en funció de la tercera.',
+    guio: [
+      {f: 1, tex: '§$x$: nombre de cafès\n$y$: nombre de tes\n$z$: nombre de refrescos', text: 'Posa nom a cada quantitat.'},
+      {f: 2, tex: 'x + y + z = 100', frases: ['t'], text: 'Primera equació: les begudes juntes són $100$.'},
+      {f: 3, tex: 'x + 2y + 3z = 180', frases: ['a', 'b', 'c', 'r'], text: 'Segona equació: multiplica cada quantitat pel seu preu. Tot plegat són $180$ €. El text no diu res més: tens dues equacions i tres incògnites.'},
+      {f: 4, tex: 'y + 2z = 80', text: 'Resta les dues equacions, la segona menys la primera: desapareix la $x$.'},
+      {f: 4, tex: '\\ \\Rightarrow\\ y = 80 - 2z', text: 'Aïlla la $y$. Ja la tens en funció de la $z$.'},
+      {f: 5, tex: 'x + (80 - 2z) + z = 100', text: 'Substitueix la $y$ a la primera equació.'},
+      {f: 5, tex: '\\ \\Rightarrow\\ x = 20 + z', text: 'Aïlla la $x$. Cada valor de $z$ dona uns altres valors de $x$ i de $y$. Per tant, no ho pots saber: falta una dada.'},
+    ],
+    resposta: 'No es pot saber: falta una dada. Si ha venut z refrescos, ha venut 20 + z cafès i 80 − 2z tes.',
+  },
+  {
+    id: 'llibres', nom: 'Llibres d\'una biblioteca',
+    text: 'Una biblioteca ha comprat [t:60 llibres]: novel·les a [a:10 €], còmics a [b:15 €] i llibres d\'art a [c:20 €]. Ha pagat [r:750 €]. '
+      + '[o:Si n\'ha comprat 10 d\'art, quants n\'ha comprat dels altres dos tipus]?',
+    demanen: 'El nombre de novel·les i de còmics, si els llibres d\'art són 10.',
+    guio: [
+      {f: 1, tex: '§$x$: nombre de novel·les\n$y$: nombre de còmics\n$z$: nombre de llibres d\'art', text: 'Posa nom a cada quantitat.'},
+      {f: 2, tex: 'x + y + z = 60', frases: ['t'], text: 'Primera equació: tots els llibres junts són $60$.'},
+      {f: 3, tex: '10x + 15y + 20z = 750', frases: ['a', 'b', 'c', 'r'], text: 'Segona equació: multiplica cada quantitat pel seu preu. Tot plegat són $750$ €.'},
+      {f: 3, tex: '\\ \\Rightarrow\\ 2x + 3y + 4z = 150', text: 'Divideix tots els termes per $5$: els nombres són més petits.'},
+      {f: 4, tex: 'y + 2z = 30', text: 'A la segona equació, resta-li dues vegades la primera: desapareix la $x$.'},
+      {f: 4, tex: '\\ \\Rightarrow\\ y = 30 - 2z', text: 'Aïlla la $y$. Només amb aquestes dues equacions no sabries quant val, perquè depèn de la $z$.'},
+      {f: 5, tex: 'z = 10,\\quad y = 30 - 2 \\cdot 10 = 10,\\quad x = 60 - 10 - 10 = 40', frases: ['o'], text: 'Però la pregunta dona la dada que falta, $z = 10$. Substitueix-la i troba $y$. Després, troba $x$ amb la primera equació.'},
+    ],
+    resposta: 'Ha comprat 40 novel·les i 10 còmics.',
+  },
+  {
+    id: 'esmorzar', nom: 'L\'esmorzar (saber-ne la suma)',
+    text: 'En un bar, [a:un entrepà, un suc i un cafè valen 7 €], i [b:dos entrepans, un suc i tres cafès, 13 €]. '
+      + '[o:Pots saber quant val cada cosa? I quant valen tres entrepans, dos sucs i quatre cafès]?',
+    demanen: 'Dues coses: si pots saber cada preu, i quant val una altra comanda.',
+    guio: [
+      {f: 1, tex: '§$x$: preu d\'un entrepà, en euros\n$y$: preu d\'un suc, en euros\n$z$: preu d\'un cafè, en euros', text: 'Posa nom a cada preu.'},
+      {f: 2, tex: 'x + y + z = 7', frases: ['a'], text: 'Primera equació: la primera comanda val $7$ €.'},
+      {f: 3, tex: '2x + y + 3z = 13', frases: ['b'], text: 'Segona equació: la segona comanda val $13$ €. Tens dues equacions i tres incògnites.'},
+      {f: 4, tex: 'x + 2z = 6', text: 'Resta les dues equacions, la segona menys la primera: desapareix la $y$.'},
+      {f: 4, tex: '\\ \\Rightarrow\\ x = 6 - 2z', text: 'Aïlla la $x$. El preu de l\'entrepà depèn del preu del cafè. Per tant, no pots saber quant val cada cosa.'},
+      {f: 5, tex: '3x + 2y + 4z = 7 + 13 = 20', text: 'En canvi, la comanda de la segona pregunta és la suma de les altres dues: $1 + 2 = 3$ entrepans, $1 + 1 = 2$ sucs i $1 + 3 = 4$ cafès.'},
+    ],
+    resposta: 'No es pot saber quant val cada cosa: falta una dada. En canvi, tres entrepans, dos sucs i quatre cafès valen 20 €.',
+  },
 ]);
 
 const FIXOS = Dd.problemesFixos(PROBLEMES);
@@ -180,7 +228,9 @@ function liniesNota(nota) {
 }
 
 function passos(v) {
-  const p = perId(v.p), N = p.incognites.length;
+  const p = perId(v.p);
+  if (p.guio) return arrel.GuioEscrit.passos(p, N_FILES);
+  const N = p.incognites.length;
   const g = F.guio(N_FILES);
 
   /* 1. La lectura i les incògnites. */
@@ -223,7 +273,7 @@ function passos(v) {
     const {passos: gauss, B} = Mt.passosGauss(S);
     const cadena = fins => { g.files[FILA.gauss] = Mt.texCadenaGauss(S, gauss, {fins}); };
     cadena(0);
-    g.afegeix('Resol-lo pel mètode de Gauss. La matriu ampliada $A^*$ és aquesta.');
+    g.afegeix(`Resol-lo pel mètode de Gauss. La matriu ampliada $${Mt.AMPLIADA}$ és aquesta.`);
     gauss.forEach((pas, t) => { cadena(t + 1); g.afegeix(pas.text); });
     g.files[FILA.esglaonat] = Mt.texSistema(B, {P: 'H'});
     g.afegeix('La matriu ja està esglaonada. Escriu les seves files com a equacions.');

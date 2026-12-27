@@ -67,7 +67,7 @@ function passos(valors) {
     for (const s of sols) (s.valor.signe() > 0 ? F.marcaSolucio : F.tatxaSolucio)(g, s.fila, s.clau);
     g.files[FILA.resposta] = K('Rk', `k > 0\\ \\Rightarrow\\ k = ${M.texNombre(k0)}`);
     g.classes[FILA.resposta] = 'final';
-    g.afegeix(`L'enunciat demana $k > 0$: ${dolentes.map(x => `$k = ${M.texNombre(x)}$`).join(', ')} no serveix (la tatxem). Resposta: $k = ${M.texNombre(k0)}$.`);
+    g.afegeix(`L'enunciat demana $k > 0$: ${dolentes.map(x => `$k = ${M.texNombre(x)}$`).join(', ')} no serveix: tatxa-la. Resposta: $k = ${M.texNombre(k0)}$.`);
   } else if (p.id === 'coeficient') {
     g.files[FILA.dades] = K('Dd', '\\displaystyle\\int_0^3 (kx^2 + 2x)\\,dx = 27');
     g.afegeix('El paràmetre és un coeficient de la funció. Integra amb la $k$ com si fos un nombre, i iguala el resultat a $27$.');

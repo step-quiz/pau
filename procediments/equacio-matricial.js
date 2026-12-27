@@ -5,18 +5,22 @@
    XA = B, AX + B = 2C, XA − B = C, AX + X = B i XA − 2X = B.
    Adreça: equacio-matricial.html?p=ax (ax, xa, axb, xab, axx, xa2x)
    Passos:
-     1. aïllar X amb lletres, a la mateixa fila (com amb nombres, però
-        amb compte amb l'ordre): passar B a l'altre costat; treure X
-        factor comú (X = I · X, i X queda al mateix costat); multiplicar per
-        la inversa pel costat on és la matriu (l'esquerra o la dreta);
-        M⁻¹M = I i I · X = X (sempre amb el punt: «IX» semblaria un nombre romà);
-     2. calcular: la matriu de l'altre costat; la matriu M (si és A + I,
-        A − 2I…); |M|; M⁻¹ = (1/|M|)·(d −b; −c a); el producte, en l'ordre
+     1. amb lletres (com amb nombres, però amb compte amb l'ordre): passar B a
+        l'altre costat i treure X factor comú (X = I · X, i X queda al mateix
+        costat), fins que X només va multiplicada per una matriu M;
+     2. el determinant de la matriu M (A, A + I, A − 2I…): si no és 0, té
+        inversa. Abans de fer-la servir, no després (David, 27/12/2026);
+     3. multiplicar per la inversa pel costat on és la matriu (l'esquerra o la
+        dreta); M⁻¹M = I i I · X = X (sempre amb el punt: «IX» semblaria un nombre romà);
+     4. calcular: la matriu de l'altre costat; la inversa, amb els passos de
+        classe (Matrius.passosInversa: transposada, adjunta i dividir pel
+        determinant; mai la regla ràpida de les 2×2); el producte, en l'ordre
         bo, files per columnes.
+   La pissarra s'escriu de dalt a baix i no s'esborra res.
    Totes les línies que es veuen són certes: ho comprova proves/comprova.js.
-   Claus: q… l'equació (qA, qX, qc el terme amb X sola i després I, qB,
-   qe «=», qC, qL i qR les inverses, qI); D, R, N, G, V, P, S les files
-   dels càlculs.
+   Claus: q… l'equació fins que hi ha una sola matriu, i r… després (A, X, c el
+   terme amb X sola i després I, B, e «=», C, L i R les inverses, I); D, N, G, R,
+   P, S les files dels càlculs; i… la inversa.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -44,7 +48,8 @@ const FIXOS = arrel.Dades.problemesFixos(PROBLEMES);
 const {perId} = FIXOS;
 
 /** Files de la pissarra. */
-const FILA = Object.freeze({equacio: 0, dades: 1, dreta: 2, coef: 3, det: 4, inversa: 5, producte: 6, resposta: 7});
+const FILA = Object.freeze({equacio: 0, dades: 1, coef: 2, det: 3, aillada: 4, dreta: 5, transposada: 6, adjunta: 7, inversa: 8, producte: 9, resposta: 10});
+const FILES = 11;
 
 /* ── Matrius 2×2 de nombres ────────────────────────────────────────── */
 
@@ -87,69 +92,73 @@ const texRp = p => (p.beta ? `(${texR(p)})` : texR(p));
 function passos(valors) {
   const p = perId(valors.p);
   const dd = dades(p);
-  const g = F.guio(8);
+  const g = F.guio(FILES);
   const e = p.costat === 'e';
-  const X = K('qX', 'X');
-  const eq = (esq, dre, opcions) => { g.files[FILA.equacio] = esq + R('qe', '=') + dre; return opcions; };
-  const termeC = () => K('qc', ` ${p.c > 0 ? '+' : '-'} ${Math.abs(p.c) === 1 ? '' : Math.abs(p.c)}X`);
-  const termeB = (dreta) => K('qB', (p.beta > 0) !== dreta ? ' + B' : ' - B');
-  const dretaC = K('qC', `${texKappa(p)}${nomDreta(p)}`);
+  const mes = p.c > 0 ? '+' : '-', cops = Math.abs(p.c) === 1 ? '' : Math.abs(p.c);
+  const nM = nomM(p), nMp = nomMp(p);                        // «A + I» i «(A + I)»; «A» i «A»
 
-  /* 1. Aïllar X, amb lletres. */
-  const AX = e ? K('qA', 'A') + X : X + K('qA', 'A');
-  eq(AX + (p.c ? termeC() : '') + (p.beta ? termeB(false) : ''), dretaC);
-  g.afegeix(`L'equació és $${p.nom.replace('−', '-')}$. Primer, aïlla $X$ com si fos una equació de nombres; però amb compte: `
+  /*
+   * L'equació, amb lletres. Es fa en dues files: a la primera (claus q…), fins que X només va multiplicada per una matriu; a la segona
+   * (claus r…), un cop se sap que aquesta matriu té inversa, fins a X sola.
+   */
+  const lletres = Q => {
+    const termeB = dreta => K(Q + 'B', (p.beta > 0) !== dreta ? ' + B' : ' - B');
+    const X = K(Q + 'X', 'X'), dretaC = K(Q + 'C', `${texKappa(p)}${nomDreta(p)}`);
+    return {X, A: K(Q + 'A', 'A'), termeX: K(Q + 'c', ` ${mes} ${cops}X`), dretaC, esquerraB: p.beta ? termeB(false) : '', dreta: dretaC + (p.beta ? termeB(true) : ''),
+      eq: (fila, esq, dre) => { g.files[fila] = esq + R(Q + 'e', '=') + dre; }};
+  };
+
+  /* 1. X, multiplicada per una sola matriu. */
+  const q = lletres('q'), AX = e ? q.A + q.X : q.X + q.A;
+  q.eq(FILA.equacio, AX + (p.c ? q.termeX : '') + q.esquerraB, q.dretaC);
+  g.afegeix(`L'equació és $${p.nom.replace('−', '-')}$. Has d'aïllar $X$ com si fos una equació de nombres; però amb compte: `
     + 'el producte de matrius no és commutatiu.');
   if (p.beta) {
-    eq(AX + (p.c ? termeC() : ''), dretaC + termeB(true));
+    q.eq(FILA.equacio, AX + (p.c ? q.termeX : ''), q.dreta);
     g.afegeix(p.beta > 0 ? 'Passa $B$ a l\'altre costat (restant, com quan tens una equació amb nombres).' : 'Passa $B$ a l\'altre costat.');
   }
-  let Mx = K('qA', 'A');
   if (p.c) {
-    Mx = `(${K('qA', 'A')}${K('qc', ` ${p.c > 0 ? '+' : '-'} ${Math.abs(p.c) === 1 ? '' : Math.abs(p.c)}I`)})`;
-    eq(e ? Mx + X : X + Mx, dretaC + (p.beta ? termeB(true) : ''));
-    g.afegeix(`Treu $X$ factor comú: `
-      + (e ? `$AX ${p.c > 0 ? '+' : '-'} ${Math.abs(p.c) === 1 ? '' : Math.abs(p.c)}I \\cdot X = (${nomM(p)})X$.` : `$XA ${p.c > 0 ? '+' : '-'} ${Math.abs(p.c) === 1 ? '' : Math.abs(p.c)}X \\cdot I = X(${nomM(p)})$.`));
+    const Mx = `(${q.A}${K('qc', ` ${mes} ${cops}I`)})`;
+    q.eq(FILA.equacio, e ? Mx + q.X : q.X + Mx, q.dreta);
+    g.afegeix('Treu $X$ factor comú: ' + (e ? `$AX ${mes} ${cops}I \\cdot X = (${nM})X$.` : `$XA ${mes} ${cops}X \\cdot I = X(${nM})$.`));
   }
-  const dretaTot = dretaC + (p.beta ? termeB(true) : '');
-  const inv = k => K(k, `${nomMp(p)}^{-1}`);
-  const dretaP = p.beta ? `(${dretaTot})` : dretaTot;
-  // Els parèntesis del membre de la dreta, destacats el primer cop: molts alumnes se'ls obliden.
-  const dretaMarcada = p.beta ? `${F.marca('(', 'tria')}${dretaTot}${F.marca(')', 'tria')}` : dretaTot;
-  eq(e ? inv('qL') + Mx + X : X + Mx + inv('qL'), e ? inv('qR') + dretaMarcada : dretaMarcada + inv('qR'));
-  g.afegeix((e ? `Multiplica els dos costats per $${nomMp(p)}^{-1}$ per l'esquerra.`
-    : `Multiplica els dos membres de la igualtat per $${nomMp(p)}^{-1}$ ${p.beta ? 'per la dreta.' : '(atenció, per la dreta).'}`)
-    + (p.beta ? ` Compte amb els parèntesis: la inversa multiplica tot el membre de la dreta, $${texR(p)}$, i no només $${texKappa(p)}${nomDreta(p)}$.` : ''));
-  const fusio = {qI: ['qL', 'qA'].concat(p.c ? ['qc'] : [])};
-  eq(e ? K('qI', 'I') + ' \\cdot ' + X : X + ' \\cdot ' + K('qI', 'I'), e ? inv('qR') + dretaP : dretaP + inv('qR'));
-  g.afegeix(`$${e ? `${nomMp(p)}^{-1}${nomMp(p)}` : `${nomMp(p)}${nomMp(p)}^{-1}`} = I$, la matriu identitat.`, {fusiona: fusio});
-  eq(X, e ? inv('qR') + dretaP : dretaP + inv('qR'));
-  const formula = e ? `${nomMp(p)}^{-1}${texRp(p)}` : `${texRp(p)}${nomMp(p)}^{-1}`;
-  g.afegeix(`$${e ? 'I \\cdot X' : 'X \\cdot I'} = X$. Ara pots trobar el valor de $X$ així: $X = ${formula}$.`);
 
-  /* 2. Els càlculs. */
+  /* 2. La matriu que multiplica X té inversa? Primer, el determinant (David, 27/12/2026). */
   const mats = [['A', dd.A], ['B', dd.B]].concat(dd.C ? [['C', dd.C]] : []);
   g.files[FILA.dades] = F.enLinies('', mats.map(([n, P], i) => (i ? '\\quad ' : '') + K(`D${n}`, `${n} = ${texM(P)}`) + (i < mats.length - 1 ? ',' : '')));
-  g.afegeix('Les matrius de l\'enunciat.');
+  g.afegeix(`Per deixar $X$ sola, necessites la inversa de la matriu $${nM}$. Només existeix si el seu determinant no és $0$, i això s'ha de mirar abans. Escriu les matrius de l'enunciat.`);
+  if (p.c) {
+    g.files[FILA.coef] = F.enLinies('', [K('Nn', nM), ' = ' + K('Ne', texM(dd.A) + (p.c > 0 ? ' + ' : ' - ') + cops + texM(I2)), ' = ' + K('Nv', texM(dd.Mm))]);
+    g.afegeix(`Calcula $${nM}$.`);
+  }
+  const [a, b, c, d] = [dd.Mm[0][0], dd.Mm[0][1], dd.Mm[1][0], dd.Mm[1][1]], D = M.texNombre(dd.d);
+  g.files[FILA.det] = K('Gn', `|${nM}|`) + R('Gq', '=') + K('Gp', `${par(a)} \\cdot ${par(d)} - ${par(b)} \\cdot ${par(c)}`) + R('Gr', '=') + K('Gv', D) + ' \\neq 0';
+  g.afegeix(`Calcula el determinant de la matriu $${nM}$. Dona $${D}$: com que no és $0$, la matriu té inversa.`);
+
+  /* 3. X sola. */
+  const r = lletres('r'), inv = k => K(k, `${nMp}^{-1}`), Mr = p.c ? `(${r.A}${K('rc', ` ${mes} ${cops}I`)})` : r.A;
+  const dretaP = p.beta ? `(${r.dreta})` : r.dreta;
+  // Els parèntesis del membre de la dreta, destacats el primer cop: molts alumnes se'ls obliden.
+  const dretaMarcada = p.beta ? `${F.marca('(', 'tria')}${r.dreta}${F.marca(')', 'tria')}` : r.dreta;
+  r.eq(FILA.aillada, e ? inv('rL') + Mr + r.X : r.X + Mr + inv('rL'), e ? inv('rR') + dretaMarcada : dretaMarcada + inv('rR'));
+  g.afegeix((e ? `Ara ja pots multiplicar els dos costats per $${nMp}^{-1}$, per l'esquerra.`
+    : `Ara ja pots multiplicar els dos costats per $${nMp}^{-1}$${p.beta ? ', per la dreta.' : ' (atenció, per la dreta).'}`)
+    + (p.beta ? ` Compte amb els parèntesis: la inversa multiplica tot el membre de la dreta, $${texR(p)}$, i no només $${texKappa(p)}${nomDreta(p)}$.` : ''));
+  const fusio = {rI: ['rL', 'rA'].concat(p.c ? ['rc'] : [])};
+  r.eq(FILA.aillada, e ? K('rI', 'I') + ' \\cdot ' + r.X : r.X + ' \\cdot ' + K('rI', 'I'), e ? inv('rR') + dretaP : dretaP + inv('rR'));
+  g.afegeix(`$${e ? `${nMp}^{-1}${nMp}` : `${nMp}${nMp}^{-1}`} = I$, la matriu identitat.`, {fusiona: fusio});
+  r.eq(FILA.aillada, r.X, e ? inv('rR') + dretaP : dretaP + inv('rR'));
+  const formula = e ? `${nMp}^{-1}${texRp(p)}` : `${texRp(p)}${nMp}^{-1}`;
+  g.afegeix(`$${e ? 'I \\cdot X' : 'X \\cdot I'} = X$. Per tant, $X = ${formula}$. Falta calcular-ho.`);
+
+  /* 4. Els càlculs. */
   if (p.beta || p.kappa !== 1) {
     const parts = [K('Rn', texR(p)), ' = ' + K('Re', (p.kappa !== 1 ? texKappa(p) : '') + texM(dd.D) + (p.beta ? (p.beta > 0 ? ' - ' : ' + ') + texM(dd.B) : ''))];
     parts.push(' = ' + K('Rv', texM(dd.Rm)));
     g.files[FILA.dreta] = F.enLinies('', parts);
     g.afegeix(p.kappa !== 1 ? `Calcula la matriu $${texR(p)}$.` : `Calcula la matriu $${texR(p)}$: ${p.beta > 0 ? 'resta' : 'suma'} element a element.`);
   }
-  if (p.c) {
-    g.files[FILA.coef] = F.enLinies('', [K('Nn', nomM(p)), ' = ' + K('Ne', texM(dd.A) + (p.c > 0 ? ' + ' : ' - ') + (Math.abs(p.c) === 1 ? '' : Math.abs(p.c)) + texM(I2)), ' = ' + K('Nv', texM(dd.Mm))]);
-    g.afegeix(`Calcula $${nomM(p)}$.`);
-  }
-  const [a, b, c, d] = [dd.Mm[0][0], dd.Mm[0][1], dd.Mm[1][0], dd.Mm[1][1]];
-  g.files[FILA.det] = K('Gn', `|${nomM(p)}|`) + R('Gq', '=') + K('Gp', `${par(a)} \\cdot ${par(d)} - ${par(b)} \\cdot ${par(c)}`) + R('Gr', '=') + K('Gv', `${M.texNombre(dd.d)} \\neq 0`);
-  g.afegeix(`$${nomM(p)}$ té inversa perquè el seu determinant ha donat diferent de $0$.`);
-  const adj = [[d, b.oposada()], [c.oposada(), a]];
-  // Si |M| = 1, la inversa és directament la matriu canviada (sense «1/1»).
-  const pecesInv = [K('Vn', `${nomMp(p)}^{-1}`), ' = ' + K('Ve', (dd.d.igual(1) ? '' : `\\dfrac{1}{${M.texNombre(dd.d)}}`) + texM(adj))];
-  if (!dd.d.igual(1)) pecesInv.push(' = ' + K('Vv', texM(dd.inv)));
-  g.files[FILA.inversa] = F.enLinies('', pecesInv);
-  g.afegeix('Calcula la inversa de la matriu 2×2.');
+  Mt.passosInversa(g, {N: dd.Mm, d: dd.d, nom: nMp, P: 'i', files: FILA, clauDet: 'Gv', inici: 'Ara, la inversa. Primer, escriu'});   // com a inversa.js
   const [P1, P2] = e ? [dd.inv, dd.Rm] : [dd.Rm, dd.inv];
   const sumes = P1.map((f, i) => P2[0].map((_, j) => `${par(f[0])} \\cdot ${par(P2[0][j])} + ${par(f[1])} \\cdot ${par(P2[1][j])}`));
   g.files[FILA.producte] = F.enLinies('', [K('Pn', 'X'), ' = ' + K('Pf', formula), ' = ' + K('Pm', texM(P1) + texM(P2))]);
@@ -169,7 +178,8 @@ function passos(valors) {
 arrel.EquacioMatricial = Object.freeze({
   titol: 'Equació matricial',
   categoria: 'algebra',
-  files: 8,
+  files: FILES,
+  pissarraCreix: true,
   perDefecte: FIXOS.perDefecte,
   exemples: FIXOS.exemples,
   titolEditor: 'Tria una equació',

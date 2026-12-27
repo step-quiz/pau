@@ -83,6 +83,22 @@ const resum = v => `\\scriptsize ${texSistemaNet(sistema(v))}`;
 
 const llista = (linies, espai = '6pt') => (linies.length > 1 ? `\\begin{array}{l} ${linies.join(` \\\\[${espai}] `)} \\end{array}` : linies[0]);
 
+/**
+ * Per trobar un punt, quines incògnites es poden triar: si una component del vector director és 0, la incògnita val el
+ * mateix a tots els punts de la recta, i no es pot triar (amb x = 0, el sistema potser no té solució). Acaba amb una coma.
+ */
+const ORDINALS = Object.freeze(['primera', 'segona', 'tercera']);
+function quinaTria(u) {
+  const fixes = [0, 1, 2].filter(j => u[j].esZero()), lliures = [0, 1, 2].filter(j => !u[j].esZero());
+  if (!fixes.length) return 'Dona un valor a una incògnita, la que vulguis:';
+  const tria = `Dona un valor a la $${VARS[lliures[lliures.length - 1]]}$,`;
+  if (fixes.length === 1) {
+    return `La ${ORDINALS[fixes[0]]} component del vector director és $0$. Això vol dir que la $${VARS[fixes[0]]}$ val sempre el mateix, i no la pots triar. ${tria}`;
+  }
+  return `La ${ORDINALS[fixes[0]]} component i la ${ORDINALS[fixes[1]]} component del vector director són $0$. `
+    + `Això vol dir que la $${VARS[fixes[0]]}$ i la $${VARS[fixes[1]]}$ valen sempre el mateix, i no les pots triar. ${tria}`;
+}
+
 function passos(v) {
   const S = sistema(v);
   const g = F.guio(9);
@@ -119,9 +135,7 @@ function passos(v) {
   const S2 = S.map(e => [e[altres[0]], e[altres[1]], e[3]]);
   const texS2 = S2.map((e, i) => K(`S${i + 1}`, Mt.texEquacio(e.slice(0, 2), e[2], vars)));
   g.files[FILA.punt] = K('Fz', `${VARS[f]} = 0`) + ':\\ ' + G.texSistemaEq(texS2);
-  g.afegeix(f === 2
-    ? 'Falta trobar un punt que pertanyi a la recta. Ha de ser una solució (qualsevol) de les dues equacions. Per fer-ho senzill, pots assignar un valor a una incògnita, el que vulguis: per exemple, $z = 0$, i a continuació obtenir $x$ i $y$.'
-    : `Falta trobar un punt, i és una solució qualsevol de les dues equacions. Per fer-ho senzill, dona un valor a una incògnita, per exemple $${VARS[f]} = 0$, i troba el valor de $${vars[0]}$ i $${vars[1]}$.`);
+  g.afegeix(`Falta trobar un punt de la recta, és a dir, una solució de les dues equacions. ${quinaTria(u)} per exemple $${VARS[f]} = 0$, i troba la $${vars[0]}$ i la $${vars[1]}$.`);
   const sol = G.passosReduccio2(g, {S: S2, vars, fila: FILA.reduccio});
   const P = [0, 1, 2].map(j => (j === f ? M.Fraccio.de(0) : sol[altres.indexOf(j)]));
 

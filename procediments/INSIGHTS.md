@@ -214,3 +214,20 @@ A cold-start session tends to ask the same questions before starting. The answer
 
 ### Àlgebra captions reviewed by David (27/10/2026)
 What he changed in Determinant, Rang and Inversa, and what was carried to the other four Àlgebra pages: mechanical steps get short captions (Sarrus «Segon producte.», adjoints «$A_{13}$.», Gauss explains the rule only the first time); say *why* before a step («Com que és una equació de tercer grau, comença…», «Com que $m = 1$ és una arrel, divideix…»); end with an explicit conclusion («Per tant, $\text{rang}(A) = 2$»); «és no nul / és nul» instead of «no val 0 / val 0»; no method in the statement when the title already says it; always 2nd person singular. Shared code (`formules.js`, `passosArrels`) takes `algebra: true` so the other categories keep their wording until he reviews them (his decision).
+
+## Demo audit, 2026-12-27: decisions and pending work
+
+David approved the 40 points of the audit. Conventions now in force (most are enforced by «regles generals» in `proves/comprova.js`):
+
+- Augmented matrix is `A'` (`Matrius.AMPLIADA`); free parameter of a system is `t` (`Matrius.PARAMETRE`).
+- The board is written top-down and nothing is erased; checked with `comprovaCreix(passos, nom)`.
+- Coefficients 1 and -1 are not written; no `a = b = b`; final fractions use `\dfrac`; real gaps with `F.liniesSeparades`.
+- Every page with an editor defines `atzar(s, valors)` («Un altre exemple»); `editorOcult(v)` hides the editor for fixed problems.
+- `proc.web = {ccss: {...}, ct: {...}}` overrides a shared page per site (hash `#ccss` / `#ct`). CCSS: no oblique asymptotes, no ranks when row-reducing.
+- Bolzano: integers first, then tenths (no bisection). No L'Hopital: «creix molt mes de pressa».
+- `config.js`: `demos` lists the demo ids of each exercise (menu search); every id must exist in `DEMOS`. Checked by `comu/proves/comprova-web.js`.
+- `proves/llegeix-esbos.js` reads a sketch SVG back to numbers, to check the drawn curve and asymptotes.
+
+Built afterwards: `tres-plans`, `matrius-taula`, `funcio-lineal`, `funcio-racional`, `continuitat?p=parametre`, 2x3 problems in `sistema-text`
+(shared data-driven script: `ccss/procediments/guio-escrit.js`). «Pensa-ho abans» prototype: `proc.pensa` + step option `pregunta` (`esglaonar`).
+Pending: adapt the per-page scripts in `proves/navegador/` and `proves/mutacions/` to the new boards.

@@ -152,21 +152,27 @@ function sarrusSimbolic(simbols, u, v, P) {
   [0, 1, 2].forEach(j => { if (!coefs[j].esZero()) fusiona[`${P}G${j}`] = sense.filter(t => t.j === j).map(t => `${P}T${t.n}`); });
   const noNuls = [0, 1, 2].filter(j => !coefs[j].esZero());
   const texAgrupat = noNuls.length ? noNuls.map((j, i) => K(`${P}G${j}`, texCoefSimbol(coefs[j], simbols[j], i === 0))).join('') : '0';
-  return {texProductes, texValors, texSense, texAgrupat, fusiona, coefs};
+  return {texProductes, texValors, texSense, texAgrupat, fusiona, coefs, zeros: sense.length < productes.length};
 }
 const TEXT_SARRUS = 'Aplica la regla de Sarrus.';
+/** Els zeros només s'anomenen si n'hi ha algun. */
+const textSense = sr => 'Treu els claudàtors: el $-$ de davant del segon canvia el signe de cada terme de dins.' + (sr.zeros ? ' Els zeros desapareixen.' : '');
 
 /**
  * El pla que passa per P i té els vectors directors v1 i v2: el determinant |X − P; v1; v2| = 0
- * (els tres vectors són al pla), desenvolupat per la primera fila. Files: det, desenvolupa, pla.
+ * (els tres vectors són al pla), per Sarrus. Files: generic (el punt G i el vector PG), det, desenvolupa, pla.
+ * «nomP» i «noms»: com es diuen a la pissarra el punt i els dos vectors directors (TeX).
  */
-function passosPlaDeterminant(g, {P, v1, v2, files, nomP = 'P'}) {
+function passosPlaDeterminant(g, {P, v1, v2, files, nomP = 'P', noms}) {
   const fila1 = VARS.map((v, i) => texMenys(v, P[i]));
   const texV = v => v.map(x => M.texNombre(x)).join(' & ');
+  const PG = `\\overrightarrow{${nomP}G}`;
+  // El punt G, abans de fer-lo servir (David: cap símbol sense dir què és). Els punts, sense signe igual: «G(x, y, z)».
+  g.files[files.generic] = K('Gg', 'G(x,\\ y,\\ z)') + ',\\quad ' + K('Gv', `${PG} = (${fila1.join(',\\ ')})`);
+  g.afegeix(`Sigui $G(x,\\ y,\\ z)$ un punt qualsevol del pla. Escriu el vector que va de $${nomP}$ a $G$: $${PG} = (${fila1.join(',\\ ')})$.`);
   g.files[files.det] = K('Gd', `\\begin{vmatrix} ${fila1.join(' & ')} \\\\ ${texV(v1)} \\\\ ${texV(v2)} \\end{vmatrix}`) + R('Gq', '=') + K('Gz', '0');
-  // Els punts, sense signe igual (David): «G(x, y, z)».
-  g.afegeix(`El vector $\\overrightarrow{${nomP}G} = (${fila1.join(',\\ ')})$ i els dos vectors directors formen un determinant que ha de valdre $0$. `
-    + `A la primera fila, $\\overrightarrow{${nomP}G}$; a les altres, els vectors directors.`);
+  g.afegeix(`Els vectors $${PG}$, $${noms[0]}$ i $${noms[1]}$ són tots tres al mateix pla: per tant, el seu determinant val $0$. Posa un vector a cada fila.`,
+    {cursor: {arrossega: 'Gv', fins: 'Gd'}});
   // Sempre per Sarrus (mai per adjunts), amb claudàtors.
   const sr = sarrusSimbolic(fila1, v1, v2, 'H');
   const zero = R('Hq', '=') + K('Hz', '0');
@@ -175,7 +181,7 @@ function passosPlaDeterminant(g, {P, v1, v2, files, nomP = 'P'}) {
   g.files[files.desenvolupa] = F.enLinies('', sr.texValors, {final: zero});
   g.afegeix('Fes cada producte, dins del seu claudàtor.');
   g.files[files.desenvolupa] = sr.texSense + zero;
-  g.afegeix('Treu els claudàtors: el $-$ de davant del segon canvia el signe de cada terme de dins. Els zeros desapareixen.');
+  g.afegeix(textSense(sr));
   g.files[files.desenvolupa] = sr.texAgrupat + zero;
   const n = sr.coefs;
   const pla = passosFormaGeneral(g, {P, n, files, escriuForma: false});
@@ -215,7 +221,7 @@ function passosProducteVectorial(g, {u, v, nom, files, P = 'V', text}) {
   g.files[files.valor] = F.enLinies(inici, sr.texValors);
   g.afegeix('Fes cada producte, dins del seu claudàtor.');
   g.files[files.valor] = inici + sr.texSense;
-  g.afegeix('Treu els claudàtors: el $-$ de davant del segon canvia el signe de cada terme de dins. Els zeros desapareixen.');
+  g.afegeix(textSense(sr));
   const w = vectorial(u, v);
   g.files[files.valor] = inici + K(P + 'c', texIJK(w));
   g.afegeix('Agrupa els termes de $\\vec{i}$, els de $\\vec{j}$ i els de $\\vec{k}$.',
@@ -317,6 +323,8 @@ function texArrel({c, m}) {
   const num = (a.num === 1 ? '' : M.ambMilers(a.num)) + `\\sqrt{${M.ambMilers(m)}}`;
   return (c.signe() < 0 ? '-' : '') + (a.den === 1 ? num : `\\dfrac{${num}}{${M.ambMilers(a.den)}}`);
 }
+/** El mateix, en una fila de la pissarra: una fracció, de mida normal (és la resposta: David, 27/12/2026). */
+const texArrelGran = d => texArrel(d).replace(/\\frac/g, '\\dfrac');
 /** «\sqrt{2^2 + (-1)^2 + 2^2}»: el mòdul d'un vector, amb els quadrats escrits. */
 const texModul = v => `\\sqrt{${v.map(x => `${M.texEntreParentesis(x)}^2`).join(' + ')}}`;
 const modul2 = v => escalar(v, v);
@@ -331,11 +339,11 @@ function pecesQuocientArrel(N, S, P) {
   const rS = arrelQuadrada(S);
   const peces = [' = ' + K(`${P}a`, `\\dfrac{\\left|${M.texNombre(N)}\\right|}{\\sqrt{${M.texNombre(S)}}}`)];
   if (rS.m === 1 || N.esZero()) {
-    peces.push(' = ' + K(`${P}r`, texArrel(d)));
+    peces.push(' = ' + K(`${P}r`, texArrelGran(d)));
   } else {
     const racional = `\\dfrac{${M.texNombre(N.abs())}\\sqrt{${M.texNombre(S)}}}{${M.texNombre(S)}}`;
     peces.push(' = ' + K(`${P}b`, racional));
-    if (texArrel(d) !== racional) peces.push(' = ' + K(`${P}r`, texArrel(d)));
+    if (texArrel(d) !== racional) peces.push(' = ' + K(`${P}r`, texArrelGran(d)));
   }
   return {peces, d};
 }
@@ -385,14 +393,14 @@ const vectors = (x, y, ...noms) => noms.map((nom, i) => {
 const ESQUEMES = Object.freeze({
   /** Tres punts del pla: els vectors AB i AC hi són, i també AG per a qualsevol punt G del pla (mai X per a un punt). */
   'tres-punts': () => svg(pla([[20, 130], [200, 130], [280, 60], [100, 60]], 'π', 250, 125)
-    + puntSvg(80, 110) + text(64, 126, 'A') + puntSvg(170, 115) + text(172, 132, 'B') + puntSvg(150, 75) + text(140, 70, 'C')
+    + puntSvg(80, 110) + text(64, 126, 'A') + puntSvg(170, 115) + text(177, 126, 'B') + puntSvg(150, 75) + text(157, 80, 'C')
     + fletxa(80, 110, 168, 115) + fletxa(80, 110, 148, 76) + puntSvg(215, 90) + text(220, 86, 'G') + fletxa(80, 110, 213, 90, 'discontinua'), [52, 140]),
   /** Una recta perpendicular a un pla: el seu vector director és el vector normal del pla. */
   'perpendicular': () => svg(pla([[20, 130], [200, 130], [280, 70], [100, 70]], 'π', 252, 122)
     + `<line class="recta" x1="150" y1="165" x2="150" y2="10"/>` + text(158, 18, 'r') + puntSvg(150, 100) + text(130, 116, 'P')
     + fletxa(150, 100, 150, 40) + vectors(158, 52, 'n', 'u'), [0, 170]),
   /** Dos plans paral·lels: tenen el mateix vector normal. */
-  'paralels': () => svg(pla([[20, 70], [190, 70], [270, 25], [100, 25]], 'π', 245, 42) + pla([[20, 150], [190, 150], [270, 105], [100, 105]], 'π′', 245, 122, 'pla2')
+  'paralels': () => svg(pla([[20, 70], [190, 70], [270, 25], [100, 25]], 'π', 212, 45) + pla([[20, 150], [190, 150], [270, 105], [100, 105]], 'π′', 212, 125, 'pla2')
     + fletxa(140, 48, 140, 8) + vectors(148, 18, 'n') + fletxa(140, 128, 140, 88) + vectors(148, 98, 'n') + puntSvg(80, 135) + text(64, 148, 'P'), [0, 155]),
   /** El pla mediador d'un segment: perpendicular al segment pel seu punt mitjà. */
   'mediador': () => svg(pla([[120, 160], [180, 120], [180, 10], [120, 50]], 'π', 186, 30)
@@ -405,10 +413,10 @@ const ESQUEMES = Object.freeze({
   /** Un punt i una recta: el vector director de la recta i el vector que va de la recta al punt. */
   'punt-recta': () => svg(pla([[20, 140], [210, 140], [285, 60], [95, 60]], 'π', 258, 132)
     + `<line class="recta" x1="40" y1="122" x2="250" y2="80"/>` + text(254, 82, 'r') + puntSvg(80, 114) + text(66, 132, 'Q')
-    + fletxa(80, 114, 140, 102) + vectors(120, 134, 'u') + puntSvg(170, 72) + text(176, 68, 'P') + fletxa(80, 114, 168, 73), [48, 145]),
+    + fletxa(80, 114, 140, 102) + vectors(120, 134, 'u') + puntSvg(170, 72) + text(177, 79, 'P') + fletxa(80, 114, 168, 73), [48, 145]),
   /** Dues rectes que es tallen: els seus vectors directors són al pla. */
   'dues-rectes': () => svg(pla([[20, 140], [210, 140], [285, 60], [95, 60]], 'π', 258, 132)
-    + `<line class="recta" x1="40" y1="125" x2="260" y2="80"/>` + text(262, 84, 'r') + `<line class="recta" x1="90" y1="70" x2="200" y2="135"/>` + text(204, 140, 's')
+    + `<line class="recta" x1="40" y1="125" x2="250" y2="82"/>` + text(244, 77, 'r') + `<line class="recta" x1="90" y1="70" x2="185" y2="126.1"/>` + text(190, 131, 's')
     + puntSvg(150, 101) + fletxa(150, 101, 205, 90) + vectors(200, 82, 'u') + fletxa(150, 101, 120, 83) + vectors(128, 79, 'v'), [48, 148]),
   /** Una recta que talla un pla en un punt Q (per sota del pla, discontínua). */
   'recta-secant': () => svg(pla([[20, 135], [200, 135], [280, 75], [100, 75]], 'π', 250, 128)
@@ -417,10 +425,10 @@ const ESQUEMES = Object.freeze({
   /** Una recta paral·lela a un pla: u és perpendicular a n, i la recta no toca el pla. */
   'recta-paralela': () => svg(pla([[20, 135], [200, 135], [280, 75], [100, 75]], 'π', 250, 128)
     + `<line class="recta" x1="30" y1="38" x2="250" y2="38"/>` + text(256, 42, 'r') + puntSvg(70, 38) + text(62, 30, 'P')
-    + fletxa(70, 38, 130, 38) + vectors(98, 60, 'u') + fletxa(170, 108, 170, 58) + vectors(177, 76, 'n'), [10, 140]),
+    + fletxa(70, 38, 130, 38) + vectors(98, 60, 'u') + fletxa(170, 108, 170, 52) + vectors(177, 66, 'n'), [10, 140]),
   /** Una recta continguda en un pla: u és perpendicular a n, i el punt P de la recta és del pla. */
   'recta-continguda': () => svg(pla([[20, 135], [200, 135], [280, 75], [100, 75]], 'π', 250, 128)
-    + `<line class="recta" x1="45" y1="122" x2="262" y2="88"/>` + text(266, 90, 'r') + puntSvg(95, 114) + text(84, 130, 'P')
+    + `<line class="recta" x1="45" y1="122" x2="246" y2="90.5"/>` + text(250, 93, 'r') + puntSvg(95, 114) + text(84, 130, 'P')
     + fletxa(95, 114, 155, 104.6) + vectors(128, 128, 'u') + fletxa(200, 97.5, 200, 40) + vectors(207, 56, 'n'), [25, 140]),
   /** Dues rectes que es tallen en un punt R (mai X per a un punt: David). */
   'rectes-es-tallen': () => svg(`<line class="recta" x1="30" y1="130" x2="270" y2="50"/><line class="recta" x1="50" y1="30" x2="250" y2="150"/>`
@@ -432,7 +440,7 @@ const ESQUEMES = Object.freeze({
     + text(274, 62, 'r') + text(244, 165, 's') + fletxa(60, 112.5, 120, 97.5) + vectors(84, 132, 'u') + fletxa(190, 115.8, 230, 146) + vectors(236, 128, 'v'), [15, 170]),
   /** Dues rectes paral·leles: vectors directors proporcionals, i cap punt comú. */
   'rectes-paraleles': () => svg(`<line class="recta" x1="30" y1="60" x2="270" y2="40"/><line class="recta" x1="30" y1="130" x2="270" y2="110"/>`
-    + text(274, 42, 'r') + text(274, 112, 's') + puntSvg(80, 55.8) + text(74, 48, 'P') + puntSvg(170, 115.8) + text(166, 108, 'Q')
+    + text(274, 42, 'r') + text(274, 112, 's') + puntSvg(80, 55.8) + text(74, 48, 'P') + puntSvg(170, 118.3) + text(166, 110, 'Q')
     + fletxa(110, 53.3, 170, 48.3) + vectors(140, 72, 'u') + fletxa(60, 127.5, 120, 122.5) + vectors(84, 148, 'v'), [25, 155]),
   /** Dues rectes coincidents: són la mateixa recta (Q també és de r). */
   'rectes-coincidents': () => svg(`<line class="recta" x1="30" y1="120" x2="270" y2="60"/>` + text(258, 50, 'r = s')
@@ -440,7 +448,7 @@ const ESQUEMES = Object.freeze({
   /** La distància d'un punt a un pla: el segment perpendicular, del punt al seu peu H. */
   'distancia-punt-pla': () => svg(pla([[20, 135], [200, 135], [280, 75], [100, 75]], 'π', 250, 128)
     + `<line class="discontinua" x1="150" y1="30" x2="150" y2="105"/><path class="recta" d="M150 95h8v8"/>` + puntSvg(150, 30) + text(158, 34, 'P')
-    + puntSvg(150, 105) + text(156, 122, 'Q') + text(136, 72, 'd'), [15, 140]),
+    + puntSvg(150, 105) + text(156, 122, 'Q') + text(136, 64, 'd'), [15, 140]),
   /** Els dos plans paral·lels a π a distància d: un a cada banda. */
   'plans-a-distancia': () => svg(pla([[30, 50], [190, 50], [260, 20], [100, 20]], 'π′_1', 226, 46) + pla([[30, 105], [190, 105], [260, 75], [100, 75]], 'π', 230, 100, 'pla2')
     + pla([[30, 160], [190, 160], [260, 130], [100, 130]], 'π′_2', 226, 156)
@@ -448,25 +456,25 @@ const ESQUEMES = Object.freeze({
     + text(151, 68, 'd') + text(151, 124, 'd'), [12, 168]),
   /** Els punts d'una recta a distància d d'un pla: un a cada banda. */
   'punts-a-distancia': () => svg(pla([[20, 110], [200, 110], [280, 60], [100, 60]], 'π', 252, 104)
-    + `<line class="recta" x1="70" y1="15" x2="230" y2="175"/>` + text(236, 172, 'r')
-    + `<line class="discontinua" x1="95" y1="40" x2="95" y2="85"/><line class="discontinua" x1="205" y1="150" x2="205" y2="95"/>`
-    + puntSvg(95, 40) + text(70, 38, 'P_1') + puntSvg(205, 150) + text(178, 160, 'P_2') + text(100, 68, 'd') + text(210, 126, 'd'), [5, 180]),
+    + `<line class="recta" x1="70" y1="15" x2="144.5" y2="89.5"/><line class="discontinua" x1="144.5" y1="89.5" x2="165" y2="110"/><line class="recta" x1="165" y1="110" x2="225" y2="170"/>` + text(231, 168, 'r')
+    + `<line class="discontinua" x1="95" y1="40" x2="95" y2="85"/><line class="discontinua" x1="194" y1="139" x2="194" y2="94"/>`
+    + puntSvg(95, 40) + text(70, 38, 'P_1') + puntSvg(194, 139) + text(167, 150, 'P_2') + text(81, 62, 'd') + text(200, 128, 'd'), [5, 175]),
   /** La distància d'un punt a una recta: l'altura del paral·lelogram de costats QP i u. */
   'distancia-punt-recta': () => svg(`<line class="recta" x1="30" y1="130" x2="275" y2="130"/>` + text(279, 134, 'r')
     + `<line class="discontinua" x1="190" y1="50" x2="260" y2="50"/><line class="discontinua" x1="260" y1="50" x2="150" y2="130"/>`
     + `<line class="discontinua" x1="190" y1="50" x2="190" y2="130"/><path class="recta" d="M190 120h8v10"/>`
     + puntSvg(80, 130) + text(70, 148, 'Q') + puntSvg(190, 50) + text(184, 42, 'P') + fletxa(80, 130, 150, 130) + vectors(110, 150, 'u')
-    + fletxa(80, 130, 188, 51.5) + text(196, 98, 'd'), [30, 158]),
+    + fletxa(80, 130, 188, 51.5) + text(177, 94, 'd'), [30, 158]),
   /** La projecció d'un punt sobre un pla: el peu Q de la perpendicular (David: Q, no H). Sense P′: no el demanen. */
   'projeccio-pla': () => svg(pla([[20, 115], [200, 115], [280, 65], [100, 65]], 'π', 252, 108)
-    + `<line class="recta" x1="150" y1="10" x2="150" y2="90"/><path class="recta" d="M150 80h8v8"/>`
-    + puntSvg(150, 25) + text(158, 29, 'P') + puntSvg(150, 90) + text(156, 106, 'Q')
-    + fletxa(150, 25, 150, 55) + vectors(124, 50, 'n'), [0, 120]),
+    + `<line class="recta" x1="150" y1="-8" x2="150" y2="90"/><path class="recta" d="M150 80h8v8"/>`
+    + puntSvg(150, 40) + text(158, 45, 'P') + puntSvg(150, 90) + text(156, 106, 'Q')
+    + fletxa(150, 40, 150, 8) + vectors(158, 20, 'n'), [-10, 120]),
   /** El simètric d'un punt respecte d'un pla: Q és el punt mitjà de P i P′. */
   'simetric-pla': () => svg(pla([[20, 115], [200, 115], [280, 65], [100, 65]], 'π', 252, 108)
-    + `<line class="recta" x1="150" y1="10" x2="150" y2="90"/><line class="discontinua" x1="150" y1="90" x2="150" y2="170"/><path class="recta" d="M150 80h8v8"/>`
-    + puntSvg(150, 25) + text(158, 29, 'P') + puntSvg(150, 90) + text(156, 106, 'Q') + puntSvg(150, 155) + text(158, 160, 'P′')
-    + fletxa(150, 25, 150, 55) + vectors(124, 50, 'n'), [0, 175]),
+    + `<line class="recta" x1="150" y1="-8" x2="150" y2="90"/><line class="discontinua" x1="150" y1="90" x2="150" y2="115"/><line class="recta" x1="150" y1="115" x2="150" y2="155"/><path class="recta" d="M150 80h8v8"/>`
+    + puntSvg(150, 40) + text(158, 45, 'P') + puntSvg(150, 90) + text(156, 106, 'Q') + puntSvg(150, 140) + text(158, 145, 'P′')
+    + fletxa(150, 40, 150, 8) + vectors(158, 20, 'n'), [-10, 160]),
   /** La projecció d'un punt sobre una recta: el punt Q de la recta més proper a P. Sense P′: no el demanen. */
   'projeccio-recta': () => svg(`<line class="recta" x1="25" y1="100" x2="275" y2="100"/>` + text(279, 104, 'r')
     + `<line class="discontinua" x1="150" y1="25" x2="150" y2="100"/><path class="recta" d="M150 90h10v10"/>`
@@ -482,31 +490,47 @@ const ESQUEMES = Object.freeze({
     + `<line class="discontinua" x1="210" y1="120" x2="280" y2="20"/><line class="discontinua" x1="120" y1="40" x2="280" y2="20"/>`
     + fletxa(50, 140, 208, 120.3) + fletxa(50, 140, 118.5, 41.5) + puntSvg(50, 140) + text(36, 152, 'A') + puntSvg(210, 120) + text(214, 136, 'B')
     + puntSvg(120, 40) + text(108, 34, 'C'), [10, 158]),
-  /** El volum d'un tetraedre: una sisena part del paral·lelepípede de costats AB, AC i AD. */
-  'tetraedre': () => svg(`<polygon class="pla" points="40,140 200,150 260,100"/>`
-    + `<line class="recta" x1="40" y1="140" x2="150" y2="25"/><line class="recta" x1="200" y1="150" x2="150" y2="25"/><line class="discontinua" x1="260" y1="100" x2="150" y2="25"/>`
-    + fletxa(40, 140, 198, 149.9) + fletxa(40, 140, 258, 100.3) + fletxa(40, 140, 148.6, 26.5)
+  /** El volum d'un tetraedre: una sisena part del paral·lelepípede de costats AB, AC i AD. L'aresta AC queda tapada; DC és del contorn. */
+  'tetraedre': () => svg(`<polygon class="pla" points="40,140 200,150 260,100" stroke="none" style="stroke:none"/>`
+    + `<line class="recta" x1="200" y1="150" x2="260" y2="100"/><line class="recta" x1="200" y1="150" x2="150" y2="25"/><line class="recta" x1="260" y1="100" x2="150" y2="25"/>`
+    + fletxa(40, 140, 198, 149.9) + fletxa(40, 140, 258, 100.3, 'vector tapat') + fletxa(40, 140, 148.6, 26.5)
     + puntSvg(40, 140) + text(26, 152, 'A') + puntSvg(200, 150) + text(204, 166, 'B') + puntSvg(260, 100) + text(266, 104, 'C') + puntSvg(150, 25) + text(158, 24, 'D'), [10, 170]),
   /** El quart vèrtex D sobre una recta: el punt genèric D_λ, i el volum imposat. */
   'quart-vertex': () => svg(`<polygon class="pla" points="40,150 200,160 260,110"/>` + `<line class="recta" x1="20" y1="30" x2="285" y2="60"/>` + text(288, 64, 'r')
-    + `<line class="discontinua" x1="40" y1="150" x2="120" y2="39"/><line class="discontinua" x1="200" y1="160" x2="120" y2="39"/><line class="discontinua" x1="260" y1="110" x2="120" y2="39"/>`
-    + puntSvg(40, 150) + text(26, 162, 'A') + puntSvg(200, 160) + text(204, 176, 'B') + puntSvg(260, 110) + text(266, 114, 'C') + puntSvg(120, 39) + text(110, 28, 'D_λ'), [15, 180]),
-  /** Les dues solucions del quart vèrtex: els tetraedres ABCD₁ (a sobre del pla ABC) i ABCD₂ (a sota), amb D₁ i D₂ sobre r. */
-  'quart-vertex-solucions': () => svg(`<polygon class="pla" points="50,120 190,135 250,95"/>` + `<line class="recta" x1="137" y1="0" x2="173" y2="235"/>` + text(124, 10, 'r')
-    + `<line class="cat-recta" x1="50" y1="120" x2="170" y2="215"/><line class="cat-recta" x1="190" y1="135" x2="170" y2="215"/><line class="discontinua" x1="250" y1="95" x2="170" y2="215"/>`
-    + `<line class="recta" x1="50" y1="120" x2="140" y2="20"/><line class="recta" x1="190" y1="135" x2="140" y2="20"/><line class="recta" x1="250" y1="95" x2="140" y2="20"/>`
-    + puntSvg(50, 120) + text(34, 128, 'A') + puntSvg(190, 135) + text(196, 148, 'B') + puntSvg(250, 95) + text(256, 100, 'C')
-    + puntSvg(140, 20) + text(148, 20, 'D_1', 'cat') + puntSvg(170, 215) + text(178, 222, 'D_2', 'cat'), [-5, 240]),
-  /** La perpendicular comuna de dues rectes que es creuen: talla r a P₀ i s a Q₀, en angle recte. */
-  'perpendicular-comuna': () => svg(`<line class="recta" x1="25" y1="135" x2="275" y2="95"/><line class="recta" x1="60" y1="20" x2="130" y2="60"/>`
-    + `<line class="discontinua" x1="130" y1="60" x2="170" y2="82.9"/><line class="recta" x1="170" y1="82.9" x2="250" y2="128.6"/>`
+    + `<line class="discontinua" x1="40" y1="150" x2="120" y2="41.3"/><line class="discontinua" x1="200" y1="160" x2="120" y2="41.3"/><line class="discontinua" x1="260" y1="110" x2="120" y2="41.3"/>`
+    + puntSvg(40, 150) + text(26, 162, 'A') + puntSvg(200, 160) + text(204, 176, 'B') + puntSvg(260, 110) + text(266, 114, 'C') + puntSvg(120, 41.3) + text(110, 30, 'D_λ'), [15, 180]),
+  /** Les dues solucions del quart vèrtex: els tetraedres ABCD₁ i ABCD₂, un a cada banda del pla ABC, amb D₁ i D₂ sobre r (que no passa per cap vèrtex). AC queda tapada. */
+  'quart-vertex-solucions': () => svg(`<polygon class="pla" points="40,115 120,138 180,95" stroke="none" style="stroke:none"/>`
+    + `<line class="recta" x1="40" y1="115" x2="120" y2="138"/><line class="recta" x1="120" y1="138" x2="180" y2="95"/><line class="discontinua" x1="40" y1="115" x2="180" y2="95"/>`
+    + `<line class="recta" x1="230.6" y1="-3" x2="288.9" y2="237"/>` + text(252, 62, 'r')
+    + `<line class="recta" x1="40" y1="115" x2="235" y2="15"/><line class="recta" x1="120" y1="138" x2="235" y2="15"/><line class="recta" x1="180" y1="95" x2="235" y2="15"/>`
+    + `<line class="cat-recta" x1="40" y1="115" x2="285" y2="221"/><line class="cat-recta" x1="120" y1="138" x2="285" y2="221"/><line class="cat-recta" x1="180" y1="95" x2="285" y2="221"/>`
+    + puntSvg(40, 115) + text(24, 124, 'A') + puntSvg(120, 138) + text(100, 129, 'B') + puntSvg(180, 95) + text(190, 101, 'C')
+    + puntSvg(235, 15) + text(205, 11, 'D_1', 'cat') + puntSvg(285, 221) + text(254, 235, 'D_2', 'cat'), [-8, 244]),
+  /** La perpendicular comuna de dues rectes que es creuen: talla r a P₀ i s a Q₀, en angle recte. r passa per darrere de s. */
+  'perpendicular-comuna': () => svg(`<line class="recta" x1="25" y1="135" x2="195" y2="107.8"/><line class="discontinua" x1="195" y1="107.8" x2="224" y2="103.2"/><line class="recta" x1="224" y1="103.2" x2="275" y2="95"/>`
+    + `<line class="recta" x1="60" y1="20" x2="250" y2="128.6"/>`
     + `<line class="cat-recta" x1="150" y1="20" x2="150" y2="160"/>` + text(279, 98, 'r') + text(254, 140, 's') + text(156, 22, 'p')
-    + puntSvg(150, 115) + text(130, 132, 'P_0') + puntSvg(150, 71.4) + text(156, 66, 'Q_0') + `<path class="recta" d="M150 105h9v9"/>`, [12, 165]),
+    + puntSvg(150, 115) + text(126, 134, 'P_0') + puntSvg(150, 71.4) + text(158, 64, 'Q_0')
+    + `<path class="recta" d="M150 105l9 -1.4v10"/><path class="recta" d="M150 81.4l8 4.6v-10"/>`, [12, 165]),
+  /** La distància entre dos plans paral·lels: la d'un punt P de π₁ a π₂, sobre la perpendicular. */
+  'distancia-plans': () => svg(pla([[20, 70], [190, 70], [270, 25], [100, 25]], 'π_1', 212, 45) + pla([[20, 150], [190, 150], [270, 105], [100, 105]], 'π_2', 212, 125, 'pla2')
+    + `<line class="discontinua" x1="140" y1="48" x2="140" y2="128"/><path class="recta" d="M140 118h8v8"/>` + puntSvg(140, 48) + text(122, 44, 'P') + puntSvg(140, 128) + text(146, 92, 'd'), [18, 155]),
+  /** Un pla σ perpendicular a dos plans: els vectors normals de π₁ i de π₂ hi són continguts. */
+  'perpendicular-dos-plans': () => svg(pla([[15, 150], [200, 150], [280.6, 85], [95.6, 85]], 'σ', 252, 140)
+    + pla([[171.5, 98], [231.6, 114], [231.6, 44], [171.5, 28]], 'π_2', 236, 58, 'pla2') + pla([[54, 146], [135.4, 90], [135.4, 20], [54, 76]], 'π_1', 110, 58, 'pla2')
+    + fletxa(88.2, 122.5, 132.7, 125) + vectors(112, 144, 'n_1') + fletxa(201.6, 106, 156.1, 128.3) + vectors(168, 142, 'n_2') + puntSvg(158, 96) + text(144, 100, 'P'), [12, 156]),
+  /** Un pla paral·lel a dues rectes que es creuen: els vectors directors de les rectes també ho són del pla. */
+  'paralel-dues-rectes': () => svg(pla([[20, 165], [200, 165], [280, 105], [100, 105]], 'π', 252, 158)
+    + `<line class="recta" x1="30" y1="60" x2="265" y2="40"/><line class="recta" x1="85" y1="95" x2="138" y2="58.1"/><line class="discontinua" x1="138" y1="58.1" x2="162" y2="41.4"/>`
+    + `<line class="recta" x1="162" y1="41.4" x2="200" y2="15"/>` + text(269, 43, 'r') + text(204, 16, 's')
+    + fletxa(185, 46.8, 235, 42.6) + vectors(206, 66, 'u') + fletxa(92, 90.1, 129, 64.4) + vectors(116, 93, 'v')
+    + puntSvg(95, 145) + text(80, 157, 'P') + fletxa(95, 145, 151, 140.2) + vectors(128, 161, 'u') + fletxa(95, 145, 141, 113) + vectors(101, 128, 'v'), [5, 170]),
   /** Dos plans que es tallen en una recta: el vector director de la recta és perpendicular als dos vectors normals. */
   'dos-plans': () => svg(pla([[15, 150], [205, 150], [285, 95], [95, 95]], 'π_1', 252, 144)
-    + pla([[55, 168], [245, 168], [245, 48], [55, 48]], 'π_2', 62, 66, 'pla2') + `<line class="recta" x1="30" y1="122" x2="268" y2="122"/>` + text(272, 126, 'r')
-    + puntSvg(150, 122) + fletxa(150, 122, 212, 122) + vectors(194, 140, 'u') + fletxa(150, 122, 150, 64) + vectors(157, 76, 'n_1')
-    + fletxa(150, 122, 110, 150) + vectors(84, 164, 'n_2'), [30, 172]),
+    + pla([[55, 180], [245, 180], [245, 48], [55, 48]], 'π_2', 62, 66, 'pla2') + `<line class="recta" x1="30" y1="122" x2="268" y2="122"/>` + text(272, 126, 'r')
+    + puntSvg(150, 122) + fletxa(150, 122, 212, 122) + vectors(194, 143, 'u') + fletxa(150, 122, 150, 64) + vectors(157, 76, 'n_1')
+    + fletxa(150, 122, 110, 150) + vectors(84, 169, 'n_2'), [40, 184]),
 });
 const esquema = nom => ESQUEMES[nom]();
 
@@ -518,7 +542,7 @@ arrel.Geometria = Object.freeze({
   texPunt, texPuntNom, texMenys, texEsquerre, texPla, texSubstitucio, texRecta, texGeneric,
   passosPlaDeterminant, passosPlaNormal, passosFormaGeneral,
   UNITATS, texIJK, passosProducteVectorial, passosReduccio2, texEq, texSistemaEq, COLOR_EQ, texEscalar, passosPuntGenericAlPla, texProporcio, texSubstitucioLineal,
-  arrelQuadrada, texArrel, texModul, modul2, pecesQuocientArrel,
+  arrelQuadrada, texArrel, texArrelGran, texModul, modul2, pecesQuocientArrel,
   esquema, ESQUEMES,
 });
 

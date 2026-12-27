@@ -13,16 +13,16 @@
         dir que f' no canvia de signe: no és ni màxim ni mínim);
      3. la segona coordenada del punt és f(x).
 
-   La pissarra té quatre files:
-     fila 0  f'(x), i després f''(x)
-     fila 1  el càlcul del moment: l'equació f'(x) = 0, f''(a), f(a)
-     fila 2  el primer candidat i, al final, què és
-     fila 3  el segon candidat, si n'hi ha
+   La pissarra s'escriu de dalt a baix i no s'esborra res (David, 27/12/2026). FILA:
+     funcio    f(x)
+     derivada  f'(x)
+     equacio   f'(x) = 0
+     treball   la resolució; els punts crítics, en lila
+     segona    f''(x)
+     punts[i]  per a cada punt crític a: signe, f''(a) = … < 0; valor, f(a) = …; resultat, «Màxim relatiu: (a, f(a))»
    Totes les línies que es veuen són certes: ho comprova proves/comprova.js.
 
-   Claus: D/d/q/r per a les derivades (fila 0), e per a l'equació,
-   H/s per a f''(a), G/g per a f(a), K… per als candidats (Kx, Kq, Kv:
-   «x = a»; Kl, Ky, Kr: el punt), S… per al signe de f''(a).
+   Claus: L, p la funció; D/d/q f'(x); e l'equació; C/r/t f''(x); H<i>/h<i> f''(a); G<i>/g<i> f(a); K…<i> el resultat.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -31,7 +31,7 @@ const M = arrel.Mates;
 const F = arrel.Formules;
 const Dd = arrel.Dades;
 const {Fraccio, texNombre, texPolinomi} = M;
-const {clau: K, rel: R} = F;
+const {clau: K, rel: R, calcula, trossosValor} = F;
 
 
 /* ── 1. DADES ──────────────────────────────────────────────────────── */
@@ -60,6 +60,10 @@ function valida(v) {
   }
   return null;
 }
+
+
+/** «Un altre exemple»: els punts crítics, enters. */
+const atzar = s => Dd.atzarExtrems(s);
 
 
 /* ── 2. ADREÇA ─────────────────────────────────────────────────────── */
@@ -95,115 +99,78 @@ const xMenys = a => (a.esZero() ? 'x' : `(x ${a.signe() < 0 ? '+' : '-'} ${texNo
 
 /* ── 4. PASSOS ─────────────────────────────────────────────────────── */
 
+const FILA = Object.freeze({funcio: 0, derivada: 1, equacio: 2, treball: 3, segona: 4,
+  punts: Object.freeze([{signe: 5, valor: 6, resultat: 7}, {signe: 8, valor: 9, resultat: 10}].map(Object.freeze))});
+const FILES = 11;
+
 function passos(v) {
   const f = Dd.termesDe(v);
   const d1 = M.derivaTermes(f);
   const d2 = M.derivaTermes(d1);
-  const g = F.guio(4);
+  const g = F.guio(FILES);
 
-  /* 1. f'(x), a la fila 0. */
+  /* 1. La funció i la derivada. */
+  g.files[FILA.funcio] = F.membreEsquerre('L', 'f', 'x') + F.polinomi('p', f);
+  g.afegeix('Escriu la funció. Un màxim o un mínim relatiu només pot ser en un punt crític, és a dir, on $f\'(x) = 0$.');
   const D1 = F.membreEsquerre('D', 'f', 'x', 1);
-  g.files[0] = D1 + F.derivadaIndicada('d', f);
-  g.afegeix('Un màxim o un mínim relatiu només pot ser en un punt crític, on $f\'(x) = 0$. Primer, calcula la derivada $f\'(x)$.');
+  g.files[FILA.derivada] = D1 + F.derivadaIndicada('d', f);
+  g.afegeix('Per trobar els punts crítics, calcula la derivada, $f\'(x)$.');
   const feta1 = F.derivadaDirecta('d', 'q', f);      // en una sola animació (David, nov. 2026)
-  g.files[0] = D1 + feta1.tex;
+  g.files[FILA.derivada] = D1 + feta1.tex;
   g.afegeix(`Deriva terme a terme. ${Dd.reglesDerivada(f)}`, {fusiona: feta1.fusiona, reanomena: feta1.reanomena, cursor: {clic: 'dQ'}});
 
-  /* 2. Els punts crítics: f'(x) = 0, a la fila 1. */
-  // Primer l'equació tal com es planteja, f'(x) = 0; després, amb l'expressió de f'(x). El «=» i el «0» (claus eq, ez) es queden.
-  // L'equació es continua veient: els càlculs baixen a la fila 2 (Formules.resolEquacio), i les solucions acaben en lila.
-  g.files[1] = F.membreEsquerre('e', 'f', 'x', 1) + K('ez', '0');
+  /* 2. Els punts crítics: primer l'equació tal com es planteja, f'(x) = 0; després, amb l'expressió de f'(x). */
+  g.files[FILA.equacio] = F.membreEsquerre('e', 'f', 'x', 1) + K('ez', '0');
   g.afegeix('Els punts crítics són les solucions de l\'equació $f\'(x) = 0$.');
-  const solucions = F.resolEquacio(g, {fila: 1, treball: 2, P: 'e', termes: d1, text: 'Substitueix $f\'(x)$ per la seva expressió.', lila: true,
-    final: sol => `${sol.length > 1 ? 'Els punts crítics són' : 'L\'únic punt crític és'} ${sol.map(s => `$x = ${texNombre(s.valor)}$`).join(' i ')}.`});
-
-  g.files[1] = '';
-  g.files[2] = '';
+  const solucions = F.resolEquacio(g, {fila: FILA.equacio, treball: FILA.treball, P: 'e', termes: d1, text: 'Substitueix $f\'(x)$ per la seva expressió.', lila: true,
+    final: sol => (sol.length > 1 ? `Els punts crítics són ${sol.map(s => `$x = ${texNombre(s.valor)}$`).join(' i ')}. Ara cal saber què és cadascun.`
+      : `L'únic punt crític és $x = ${texNombre(sol[0].valor)}$. Ara cal saber què és.`)});
   if (!solucions.length) {
-    g.files[2] = K('Kn', '\\text{No hi ha punts crítics, i per tant no hi ha extrems relatius}');
-    g.classes[2] = 'final';
+    g.files[FILA.segona] = K('Kn', '\\text{No hi ha punts crítics, i per tant no hi ha extrems relatius}');
+    g.classes[FILA.segona] = 'final';
     g.afegeix('Com que $f\'(x)$ no val mai $0$, no hi ha cap candidat: $f$ no té ni màxims ni mínims relatius.');
     return g.passos;
   }
 
-  /* 3. Els candidats baixen a les files 2 i 3. */
-  const candidat = (i, a) => K('Kx' + i, 'x') + R('Kq' + i, '=') + K('Kv' + i, texNombre(a));
-  solucions.forEach((s, i) => { g.files[2 + i] = candidat(i, s.valor); });
-  const llista = solucions.map(s => `$x = ${texNombre(s.valor)}$`).join(' i ');
-  g.afegeix(solucions.length > 1
-    ? `Hi ha dos candidats: ${llista}. Ara cal saber què és cadascun.`
-    : `Hi ha un sol candidat: ${llista}. Ara cal saber què és.`,
-  {reanomena: Object.fromEntries(solucions.map((s, i) => ['Kv' + i, s.clau]))});
-
-  /* 4. f''(x), a la fila 0. */
-  const D2 = F.membreEsquerre('D', 'f', 'x', 2);
-  g.files[0] = D2 + F.derivadaIndicada('q', d1);
+  /* 3. La segona derivada. */
+  const D2 = F.membreEsquerre('C', 'f', 'x', 2);
+  g.files[FILA.segona] = D2 + F.derivadaIndicada('r', d1);
   g.afegeix('Per decidir-ho, fes servir la segona derivada: deriva $f\'(x)$.');
-  const feta2 = F.derivadaDirecta('q', 'r', d1);
-  g.files[0] = D2 + feta2.tex;
-  g.afegeix(`Deriva terme a terme. ${Dd.reglesDerivada(d1)}`, {fusiona: feta2.fusiona, reanomena: feta2.reanomena, cursor: {clic: 'qQ'}});
+  const feta2 = F.derivadaDirecta('r', 't', d1);
+  g.files[FILA.segona] = D2 + feta2.tex;
+  g.afegeix(`Deriva terme a terme. ${Dd.reglesDerivada(d1)}`, {fusiona: feta2.fusiona, reanomena: feta2.reanomena, cursor: {clic: 'rQ'}});
 
-  /* 5. Cada candidat: el signe de f''(a) i, si és un extrem, f(a). */
+  /* 4. Cada punt crític: el signe de f''(a) i, si és un extrem, f(a). */
   const resultats = [];
   solucions.forEach((s, i) => {
-    const a = s.valor, A = texNombre(a);
+    const files = FILA.punts[i], a = s.valor, A = texNombre(a), segona = M.valorTermes(d2, a);
+    const quin = solucions.length > 1 ? (i ? 'Ara, el segon punt' : 'Comença pel primer punt') + `, $x = ${A}$. Calcula` : 'Calcula';
+    calcula(g, files.signe, F.membreEsquerre('H' + i, 'f', A, 2), 'h' + i, trossosValor('h' + i, d2, a, {
+      inici: `${quin} $f''(${A})$: substitueix la $x$ per $${A}$ a la segona derivada.`, cursor: {arrossega: s.clau, fins: `H${i}X`},
+      final: `Obtens $f''(${A}) = ${texNombre(segona)}$.` + (segona.esZero() ? ' Compte: aquí $f\'\'$ val $0$, i aquest criteri no decideix.' : '')}));
 
-    const H = F.membreEsquerre('H', 'f', A, 2);
-    g.files[1] = H + F.substituit('s', d2, a);
-    g.afegeix(`Substitueix el candidat $x = ${A}$ a $f''(x)$.`,
-      {cursor: {clic: 'Kv' + i}});
-    g.files[1] = H + F.avaluat('s', d2, a);
-    g.afegeix('Calcula cada terme.', {fusiona: F.fusionsAvaluat('s', d2), cursor: {clic: d2[0].n >= 1 ? 'sv' + d2[0].n : null}});
-    const segona = M.valorTermes(d2, a);
-    if (d2.length > 1) {
-      g.files[1] = H + F.resultat('s', segona);
-      g.afegeix(`Opera: $f''(${A}) = ${texNombre(segona)}$.`, {fusiona: F.fusionsResultat('s', d2, a), cursor: {clic: 'ss' + d2[1].n}});
-    }
-
+    const posa = (tex, text, opcions) => { g.files[files.resultat] = tex; g.classes[files.resultat] = 'final'; g.afegeix(text, opcions); };
+    const ultim = i === solucions.length - 1, conclou = () => (ultim && resultats.length > 1 ? ` Resultat: ${resultats.join(' i ')}.` : '');
     if (segona.esZero()) {
       const c = Fraccio.de(d1[0].c);                       // f'(x) = c·(x − a)², amb c = 3·a3
-      g.completa(' Aquí $f\'\'$ val $0$: aquest criteri no decideix.');
-      g.files[1] = '';
-      g.files[2 + i] = '\\text{Ni màxim ni mínim en }' + candidat(i, a);
-      g.afegeix(`Fixa't que $f'(x) = ${texNombre(c)}${xMenys(a)}^2$ no canvia de signe a banda i banda de $x = ${A}$: `
-        + `la funció ${c.signe() > 0 ? 'creix' : 'decreix'} als dos costats. Per tant, en $x = ${A}$ no hi ha ni màxim ni mínim.`);
       resultats.push(`en $x = ${A}$ no hi ha ni màxim ni mínim`);
+      posa('\\text{Ni màxim ni mínim en }' + K('Kx' + i, 'x') + R('Kq' + i, '=') + K('Kv' + i, texNombre(a)),
+        `Fixa't que $f'(x) = ${texNombre(c)}${xMenys(a)}^2$ no canvia de signe a banda i banda de $x = ${A}$: `
+        + `la funció ${c.signe() > 0 ? 'creix' : 'decreix'} als dos costats. Per tant, en $x = ${A}$ no hi ha ni màxim ni mínim.`);
       return;
     }
+    const maxim = segona.signe() < 0, tipus = maxim ? 'màxim' : 'mínim';
+    g.files[files.signe] += R('Sw' + i, maxim ? '<' : '>') + K('Sz' + i, '0');
+    g.afegeix(`Com que $f''(${A}) ${maxim ? '<' : '>'} 0$, la gràfica té forma de ${maxim ? '∩' : '∪'} en aquest punt. `
+      + `Per tant, en $x = ${A}$ hi ha un ${tipus} relatiu.`);
 
-    const maxim = segona.signe() < 0;
-    const tipus = maxim ? 'màxim' : 'mínim';
-    g.files[1] += R('Sw', maxim ? '<' : '>') + K('Sz', '0');
-    g.afegeix(`Com que $f''(${A}) ${maxim ? '<' : '>'} 0$, la gràfica té forma de ${maxim ? '∩' : '∪'} en aquest punt: `
-      + `en $x = ${A}$ hi ha un ${tipus} relatiu.`);
-
-    const G = F.membreEsquerre('G', 'f', A);
-    g.files[1] = G + F.substituit('g', f, a);
-    g.afegeix(`Ara calcula la segona coordenada del punt: substitueix $x = ${A}$ a $f(x)$.`, {cursor: {clic: 'Kv' + i}});
-    g.files[1] = G + F.avaluat('g', f, a);
-    g.afegeix('Calcula cada terme.', {fusiona: F.fusionsAvaluat('g', f), cursor: {clic: 'gv' + f[0].n}});
     const y = M.valorTermes(f, a), Y = texNombre(y);
-    if (f.length > 1) {
-      g.files[1] = G + F.resultat('g', y);
-      g.afegeix(`Opera: $f(${A}) = ${Y}$.`, {fusiona: F.fusionsResultat('g', f, a), cursor: {clic: 'gs' + f[1].n}});
-    }
-
-    const rf = F.clausResultat('g', f, a);
-    g.files[1] = '';
-    g.files[2 + i] = `\\text{${maxim ? 'Màxim' : 'Mínim'} relatiu: }`
-      + K('Kl' + i, '(') + K('Kv' + i, A) + ',\\ ' + K('Ky' + i, Y) + K('Kr' + i, ')');
-    g.afegeix(`Porta ${Dd.article(y)}$${Y}$ al punt: el ${tipus} relatiu és $(${A},\\ ${Y})$.`, {
-      reanomena: {['Ky' + i]: rf.valor},
-      fusiona: rf.signe ? {['Ky' + i]: [rf.signe]} : {},
-      cursor: {arrossega: rf.valor, fins: 'Ky' + i},
-    });
+    calcula(g, files.valor, F.membreEsquerre('G' + i, 'f', A), 'g' + i, trossosValor('g' + i, f, a, {
+      inici: `Falta la segona coordenada del punt. Calcula $f(${A})$: ara, substitueix la $x$ per $${A}$ a la funció $f(x)$.`, final: `Obtens $f(${A}) = ${Y}$.`}));
     resultats.push(`un ${tipus} relatiu a $(${A},\\ ${Y})$`);
+    posa(`\\text{${maxim ? 'Màxim' : 'Mínim'} relatiu: }` + K('Kl' + i, '(') + K('Kv' + i, A) + ',\\ ' + K('Ky' + i, Y) + K('Kr' + i, ')'),
+      `El ${tipus} relatiu és el punt $(${A},\\ ${Y})$.${conclou()}`, {cursor: {arrossega: `g${i}V`, fins: 'Ky' + i}});
   });
-
-  /* 6. El resultat. */
-  g.files[1] = '';
-  solucions.forEach((_, i) => { g.classes[2 + i] = 'final'; });
-  g.afegeix(`Resultat: ${resultats.join('; ')}.`);
   return g.passos;
 }
 
@@ -213,13 +180,15 @@ function passos(v) {
 arrel.Extrems = Object.freeze({
   titol: 'Màxims i mínims relatius',
   categoria: 'analisi',
-  files: 4,
+  files: FILES,
+  pissarraCreix: true,
+  FILA,
   perDefecte: PER_DEFECTE,
   exemples: EXEMPLES,
   titolEditor: 'Canvia la funció',
   notaEditor: `Els coeficients van de −${MAX_COEF} a ${MAX_COEF}.`,
   editor: [Dd.campsFuncio(MAX_COEF)],
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

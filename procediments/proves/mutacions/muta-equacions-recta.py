@@ -14,7 +14,7 @@ MUT=[
  (F, "{id: 'coeficient', nom: 'Un coeficient a la x', P: p3(fr(1, 2), -2, 0), u: p3(fr(1, 2), 3, 1)},", "{id: 'coeficient', nom: 'Un coeficient a la x', P: p3(1, -2, 0), u: p3(2, 3, 1)},", 'coeficient: punt 1 i vector 2'),
  (F, "const v = G.escala(p.u, 2);", "const v = G.escala(p.u, 3);", 'v = 3u escrit com 2u'),
  (F, "const u = G.resta(p.B, p.A);", "const u = G.suma(p.B, p.A);", 'vector AB com A + B'),
- (F, "const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.v, files: FILA, nomP: 'P'});", "const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.P, files: FILA, nomP: 'P'});", 'el pla amb el punt com a vector'),
+ (F, "const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.v, files: FILA, nomP: 'P', noms: ['\\\\vec{u}', '\\\\vec{v}']});", "const pla = G.passosPlaDeterminant(g, {P: p.P, v1: p.u, v2: p.P, files: FILA, nomP: 'P', noms: ['\\\\vec{u}', '\\\\vec{v}']});", 'el pla amb el punt com a vector'),
 ]
 det=0
 for f,a,b,nom in MUT:

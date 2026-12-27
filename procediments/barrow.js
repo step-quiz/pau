@@ -43,6 +43,13 @@ function valida(v) {
   return null;
 }
 
+/** «Un altre exemple»: una primitiva amb els coeficients enters, i un interval curt. */
+function atzar(s) {
+  const a = s.enter(-2, 1);
+  const v = {a3: s.tria([0, 0, 4, -4]), a2: s.tria([0, 3, -3, 6, -6]), a1: 2 * s.enter(-3, 3), a0: s.enter(-5, 5), a, b: a + s.enter(1, 3)};
+  return termesDe(v).length > 1 ? v : atzar(s);
+}
+
 function llegeixAdreca(p) {
   const v = Object.assign({}, PER_DEFECTE);
   try {
@@ -123,7 +130,7 @@ arrel.Barrow = Object.freeze({
     {etiqueta: 'b =', camps: [Dd.camp('b', '', 'límit superior b', MAX_PUNT, 'negatiu', false)]},
   ],
   FILA,
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

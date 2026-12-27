@@ -73,6 +73,7 @@ function potenciaEntera(b, e) {
      {t:'exp', a}               eᵃ
      {t:'expb', k, a}           kᵃ, amb k un node num
      {t:'ln', a}                ln(a)
+     {t:'sin', a}, {t:'cos', a} sin(a), cos(a)
      {t:'D', a}                 (a)′, derivada pendent
 */
 
@@ -90,6 +91,8 @@ function creaArbre() {
     exp: a => ({t: 'exp', id: id(), a}),
     expb: (k, a) => ({t: 'expb', id: id(), k, a}),
     ln: a => ({t: 'ln', id: id(), a}),
+    sin: a => ({t: 'sin', id: id(), a}),
+    cos: a => ({t: 'cos', id: id(), a}),
     D: a => ({t: 'D', id: id(), a}),
   };
 
@@ -105,7 +108,7 @@ function creaArbre() {
       case 'sqrt': return A.sqrt(clona(n.a));
       case 'exp': return A.exp(clona(n.a));
       case 'expb': return A.expb(clona(n.k), clona(n.a));
-      case 'ln': return A.ln(clona(n.a));
+      case 'ln': case 'sin': case 'cos': return A[n.t](clona(n.a));
       case 'D': return A.D(clona(n.a));
     }
     throw new Error(`Node desconegut: ${n.t}`);
@@ -153,7 +156,7 @@ function creaArbre() {
       }
       case 'crida': {
         if (n.nom === 'sqrt') return A.sqrt(conv(n.arg));
-        if (n.nom === 'ln') return A.ln(conv(n.arg));
+        if (['ln', 'sin', 'cos'].includes(n.nom)) return A[n.nom](conv(n.arg));
         if (n.nom === 'exp') return A.exp(conv(n.arg));
         break;
       }
@@ -239,13 +242,13 @@ const parentesiFactor = n => esSumaReal(n) || (n.t === 'num' && n.v.signe() < 0)
 function parentesiBase(n) {
   if (n.t === 'suma') return esSumaReal(n) || parentesiBase(n.termes[0].e);
   if (n.t === 'num') return n.v.signe() < 0 || !n.v.esEnter();
-  return ['mul', 'div', 'pow', 'exp', 'expb', 'ln', 'sqrt', 'D'].includes(n.t);
+  return ['mul', 'div', 'pow', 'exp', 'expb', 'ln', 'sin', 'cos', 'sqrt', 'D'].includes(n.t);
 }
 /** Un factor que comença amb parèntesi: davant seu el producte porta punt. */
 const comencaAmbParentesi = n => parentesiFactor(n) || (n.t === 'pow' && parentesiBase(n.b)) || n.t === 'D';
-/** El producte A·B s'escriu junt (2x, 3eˣ) només si A és un nombre i B res d'això: nombre, fracció o parèntesi. */
+/** El producte A·B s'escriu junt (2x, 3eˣ) només si A és un nombre i B res d'això: nombre, fracció o parèntesi. Amb un 1, sempre amb punt: 1 · ln(x). */
 function juntes(a, b) {
-  return a.t === 'num' && a.v.signe() >= 0 && b.t !== 'num' && b.t !== 'div' && b.t !== 'expb' && !(b.t === 'pow' && b.b.t === 'num') && !comencaAmbParentesi(b);
+  return a.t === 'num' && a.v.signe() >= 0 && !a.v.igual(1) && b.t !== 'num' && b.t !== 'div' && b.t !== 'expb' && !(b.t === 'pow' && b.b.t === 'num') && !comencaAmbParentesi(b);
 }
 
 /**
@@ -287,7 +290,7 @@ function dibuixa(arbre, claus = true) {
       case 'sqrt': return `\\sqrt{${r(n.a)}}`;
       case 'exp': return K(clauDe(n, 'e'), 'e') + `^{${r(n.a)}}`;
       case 'expb': return r(n.k) + `^{${r(n.a)}}`;
-      case 'ln': return K(clauDe(n, 'l'), '\\ln') + entre(n.a, n, '', 'a');
+      case 'ln': case 'sin': case 'cos': return K(clauDe(n, 'l'), '\\' + n.t) + entre(n.a, n, '', 'a');
       case 'D': {
         const m = claus ? 'tria' : '';
         return obre(n.a, n, m) + r(n.a) + tanca(n.a, n, m) + `^{${K(clauDe(n, 'p'), '\\prime', m)}}`;
@@ -408,7 +411,7 @@ function classeDe(a) {
     case 'mul': return !conteX(a.a) || !conteX(a.b) ? 'constant' : 'producte';
     case 'div': return 'quocient';
     case 'pow': return a.b.t === 'x' ? 'basica' : 'cadena';
-    case 'exp': case 'expb': case 'ln': return a.a.t === 'x' ? 'basica' : 'cadena';
+    case 'exp': case 'expb': case 'ln': case 'sin': case 'cos': return a.a.t === 'x' ? 'basica' : 'cadena';
   }
   throw new Error(`tecnica-derivacio: no sé derivar un node «${a.t}»`);
 }
@@ -421,7 +424,7 @@ function basicaDe(a) {
     case 'pow': if (a.b.t === 'x') return 'potencia'; break;
     case 'exp': return 'exp';
     case 'expb': return 'expb';
-    case 'ln': return 'ln';
+    case 'ln': case 'sin': case 'cos': return a.t;
   }
   if (esPolinomi(a)) return 'polinomi';
   throw new Error('basicaDe');
@@ -448,6 +451,8 @@ function aplica(A, d, fusions = []) {
         case 'exp': return a;
         case 'expb': return A.mul(a, A.ln(A.clona(a.k)));
         case 'ln': return A.div(A.num(1), a.a);
+        case 'sin': return A.cos(a.a);
+        case 'cos': return A.suma([[-1, A.sin(a.a)]]);
       }
       break;
     }
@@ -472,6 +477,8 @@ function aplica(A, d, fusions = []) {
         case 'exp': return A.mul(a, D(A.clona(a.a)));
         case 'expb': return A.mul(A.mul(a, A.ln(A.clona(a.k))), D(A.clona(a.a)));
         case 'ln': return A.div(D(A.clona(a.a)), a.a);
+        case 'sin': return A.mul(A.cos(a.a), D(A.clona(a.a)));
+        case 'cos': return A.suma([[-1, A.mul(A.sin(a.a), D(A.clona(a.a)))]]);
       }
     }
   }
@@ -671,6 +678,10 @@ const PROBLEMES = Object.freeze([
     {tex: '\\dfrac{\\dfrac{2x}{2x+1} - \\ln(2x+1)}{x^{2}}', text: 'Multiplica la fracció pel factor $x$.'},
     {tex: '\\dfrac{2x - (2x+1) \\cdot \\ln(2x+1)}{x^{2} \\cdot (2x+1)}',
       text: 'Redueix el numerador a denominador comú: multiplica el segon terme, a dalt i a baix, per $2x + 1$, i passa $2x + 1$ al denominador.'}]},
+  {id: 'producte-sinus', nom: 'x²·sin x', f: 'x^2*sin(x)', fi: [
+    {tex: 'x \\cdot (2\\sin(x) + x \\cdot \\cos(x))', text: 'Treu factor comú $x$.'}]},
+  {id: 'sinus-cosinus', nom: 'sin(3x) + cos x', f: 'sin(3*x)+cos(x)', fi: [
+    {tex: '3\\cos(3x) - \\sin(x)', text: 'Treu el parèntesi: sumar $-\\sin(x)$ és restar $\\sin(x)$.'}]},
 ].map(p => Object.freeze(Object.assign({}, p, {fi: Object.freeze(p.fi.map(q => Object.freeze(q)))}))));
 
 const FIXOS = Dd.problemesFixos(PROBLEMES);
@@ -694,6 +705,8 @@ const REGLES_BASIQUES = Object.freeze({
   exp: '$(e^{x})\' = e^{x}$',
   expb: '$(a^{x})\' = a^{x} \\cdot \\ln(a)$',
   ln: '$(\\ln(x))\' = \\dfrac{1}{x}$',
+  sin: '$(\\sin(x))\' = \\cos(x)$',
+  cos: '$(\\cos(x))\' = -\\sin(x)$',
 });
 
 function textRegla(classe, nodes, ordreCadena) {
@@ -721,7 +734,7 @@ function textRegla(classe, nodes, ordreCadena) {
           ? 'Deriva el polinomi directament, terme a terme: $(a \\cdot x^{n})\' = n \\cdot a \\cdot x^{n-1}$, i la derivada d\'un nombre és $0$.'
           : 'Deriva els polinomis directament, terme a terme: $(a \\cdot x^{n})\' = n \\cdot a \\cdot x^{n-1}$, i la derivada d\'un nombre és $0$.';
       }
-      const ordenades = ['polinomi', 'potencia', 'x', 'exp', 'expb', 'ln', 'const']
+      const ordenades = ['polinomi', 'potencia', 'x', 'exp', 'expb', 'ln', 'sin', 'cos', 'const']
         .filter(b => tipus.includes(b) && !(b === 'const' && tipus.includes('polinomi')));   // la del polinomi ja ho diu
       return `Aplica ${ordenades.length > 1 ? 'les derivades bàsiques' : 'la derivada bàsica'}: ${llista(ordenades.map(b => REGLES_BASIQUES[b]))}.`;
     }
@@ -734,6 +747,8 @@ function textRegla(classe, nodes, ordreCadena) {
         exp: '$(e^{u})\' = e^{u} \\cdot u\'$: la exponencial es queda igual, i es multiplica per la derivada de l\'exponent',
         expb: '$(a^{u})\' = a^{u} \\cdot \\ln(a) \\cdot u\'$: es multiplica per la derivada de l\'exponent',
         ln: '$(\\ln(u))\' = \\dfrac{u\'}{u}$: la derivada de la funció de dins, dividida per la funció de dins',
+        sin: '$(\\sin(u))\' = \\cos(u) \\cdot u\'$: es multiplica per la derivada de la funció de dins',
+        cos: '$(\\cos(u))\' = -\\sin(u) \\cdot u\'$: es multiplica per la derivada de la funció de dins',
       }[d.t];
       return nodes.length === 1
         ? `${abans}Regla de la cadena, amb la funció de dins $u = ${dins}$: ${regla}.`

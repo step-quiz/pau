@@ -168,7 +168,8 @@ function substituit(P, llista, valor) {
     let s = signe(P, t.n, i === 0, t.c.signe() < 0);
     if (t.n === 0) return s + clau(P + 'c0', texNombre(a));
     if (!esU(a)) s += clau(P + 'c' + t.n, texNombre(a)) + op(P + 'm' + t.n, '\\cdot');
-    s += clau(P + 'v' + t.n, v);
+    // Amb un exponent, KaTeX tracta «(-2)» com un parèntesi que tanca i no hi deixa espai al davant: «=(-2)³». Amb \mathord, sí.
+    s += clau(P + 'v' + t.n, t.n >= 2 && v.startsWith('(') ? `\\mathord{${v}}` : v);
     if (t.n >= 2) s += `^{${clau(P + 'e' + t.n, t.n)}}`;
     return s;
   }).join('');
@@ -223,6 +224,41 @@ function clausResultat(P, llista, valor) {
   if (termes.length > 1) return {valor: P + 'R', signe: null};
   const t = termes[0];
   return {valor: clauValor(P, t), signe: esNegatiu(t, Fraccio.de(valor)) ? P + 's' + t.n : null};
+}
+
+/** Un TeX sense claus ni espais, per saber si dos trossos d'un càlcul es veuen iguals. */
+const senseClaus = tex => tex.replace(/\\htmlData\{[^}]*\}|\\math(?:bin|rel|ord)/g, '').replace(/[{}\s]/g, '');
+/** Un nombre en una fila de la pissarra: les fraccions, de mida normal (dins d'una fórmula, KaTeX les fa petites). */
+const texGran = v => texNombre(v).replace(/\\frac/g, '\\dfrac');
+
+/** Aire a cada fila d'una taula de valors, perquè les marques i les fraccions no toquin la ratlla. */
+const PUNTAL = '\\rule[-0.55em]{0pt}{1.75em}';
+
+/**
+ * Un càlcul en una sola fila, d'esquerra a dreta i sense esborrar res, com a la pissarra de classe (David, 27/12/2026):
+ * «inici» = tros = tros = …, un pas per a cada tros. trossos: [{tex, text, opcions}]. Els «=» porten les claus P q0, P q1…
+ */
+function calcula(g, fila, inici, P, trossos) {
+  let tex = inici;
+  trossos.forEach((t, i) => {
+    tex += (i ? rel(`${P}q${i}`, '=') : '') + t.tex;
+    g.files[fila] = tex;
+    g.afegeix(t.text, t.opcions);
+  });
+}
+
+/**
+ * Els trossos (per a calcula) del valor d'un polinomi en x: la substitució (claus P a…), el valor de cada terme (P b…) i el resultat
+ * (P V, amb la marca «marca»). Un tros que es veuria igual que el del costat no hi surt. inici: el text del primer pas, i «cursor»,
+ * si el porta; final: el que s'afegeix a «Opera.» quan surt el resultat.
+ */
+function trossosValor(P, llista, x, {inici, final = '', marca = '', cursor}) {
+  const s = substituit(P + 'a', llista, x), a = avaluat(P + 'b', llista, x), r = clau(P + 'V', texGran(Mates.valorTermes(llista, x)), marca);
+  const primer = {text: inici, opcions: cursor ? {cursor} : undefined};
+  if (senseClaus(s) === senseClaus(r)) return [Object.assign({}, primer, {tex: r, text: `${inici} ${final}`.trim()})];
+  const trossos = [Object.assign({}, primer, {tex: s})];
+  if (![s, r].some(t => senseClaus(t) === senseClaus(a))) trossos.push({tex: a, text: 'Calcula cada terme.'});
+  return trossos.concat({tex: r, text: `Opera. ${final}`.trim()});
 }
 
 
@@ -369,8 +405,8 @@ const equacio = (P, llista, x = 'x') => polinomi(P, llista, x) + rel(P + 'q', '=
 
 /** «+3» o «−3», per als textos. */
 const ambSigne = v => (Fraccio.de(v).signe() < 0 ? '' : '+') + texNombre(v);
-/** Coeficient positiu d'un terme de grau n ≥ 1: no s'escriu si és 1. */
-const coeficient = (P, n, a) => (esU(a) ? '' : clau(P + 'c' + n, texNombre(a)));
+/** El coeficient d'un terme de grau n ≥ 1, al davant de tot: l'1 no s'escriu, i del −1 només el signe («−m = −2», «−x + 4»; David, 27/12/2026). */
+const coeficient = (P, n, a) => (esU(a) ? '' : clau(P + 'c' + n, a.igual(-1) ? '-' : texNombre(a)));
 const O_DISJUNCIO = '\\quad\\text{o}\\quad ';
 
 /**
@@ -387,15 +423,29 @@ const O_DISJUNCIO = '\\quad\\text{o}\\quad ';
  * Si no n'hi ha cap, el text de l'últim pas ja ho explica.
  * Amb {irracionals: true}, «A·x² + C = 0» pot tenir solucions irracionals: x = ±√k (simplificada, √12 = 2√3),
  * i els valors són Mates.Radical. Sense l'opció, el polinomi ha de tenir solucions racionals.
+ * Amb {dreta: k}, l'equació és «llista = k» (k ≠ 0, amb la clau P k): si es pot, s'aïlla la x directament, sense passar per
+ * «… = 0» (2x − 4 = −2 → 2x = 2; David, 27/12/2026); si hi ha terme en x² i terme en x, el k passa a l'altre costat (cal per a la fórmula).
  */
-function resolPolinomi(g, fila, P, llista, textInici, opcionsInici = {}, X = 'x', {irracionals = false, algebra = false, simplifica = false} = {}) {
+function resolPolinomi(g, fila, P, llista, textInici, opcionsInici = {}, X = 'x', {irracionals = false, algebra = false, simplifica = false, dreta = 0} = {}) {
   let t = normalitza(llista);
   const posa = (tex, text, opcions) => { g.files[fila] = tex; g.afegeix(text, opcions); };
   const x = n => clau(P + 'v' + n, X);
   const igual = rel(P + 'q', '=');
   const quadrat = x(2) + `^{${clau(P + 'e2', 2)}}`;
 
-  posa(equacio(P, t, X), textInici, opcionsInici);
+  // El membre de la dreta: el 0 (clau P z) o el k (clau P k).
+  const k0 = Fraccio.de(dreta), ambDreta = !k0.esZero(), dClau = P + (ambDreta ? 'k' : 'z');
+  posa(ambDreta ? polinomi(P, t, X) + igual + clau(dClau, texNombre(k0)) : equacio(P, t, X), textInici, opcionsInici);
+  if (ambDreta && t.some(u => u.n === 2) && t.some(u => u.n === 1)) {
+    const c = t.find(u => u.n === 0), nou = (c ? c.c : Fraccio.de(0)).resta(k0);
+    t = t.filter(u => u.n > 0).concat(nou.esZero() ? [] : [{n: 0, c: nou}]);
+    posa(equacio(P, t, X), `Passa el $${ambSigne(k0)}$ a l'altre costat, canviat de signe${c ? `, i opera: $${texNombre(c.c)} ${k0.signe() < 0 ? '+' : '-'} ${texNombre(k0.abs())} = ${texNombre(nou)}$` : ''}.`,
+      nou.esZero() ? {} : {fusiona: {[P + 'c0']: [dClau]}});
+    return resolPolinomi(g, fila, P, t, '', {}, X, {irracionals, algebra, simplifica});
+  }
+  /** «Passa el −4 a l'altre costat»: el text, i el valor que queda a la dreta. */
+  const passaConstant = C => [k0.resta(C), `Passa el $${ambSigne(C)}$ a l'altre costat${ambDreta
+    ? `, canviat de signe, i opera: $${texNombre(k0)} ${C.signe() < 0 ? '+' : '-'} ${texNombre(C.abs())} = ${texNombre(k0.resta(C))}$.` : ': hi arriba canviat de signe.'}`];
   const grau = t.length ? t[0].n : -1;
   if (grau < 0 || grau > 2) throw new Error('resolPolinomi: grau no admès');
   if (grau === 0) {
@@ -417,6 +467,8 @@ function resolPolinomi(g, fila, P, llista, textInici, opcionsInici = {}, X = 'x'
   const coef = n => { const u = t.find(v => v.n === n); return u ? u.c : null; };
   const [A, B, C] = [coef(2), coef(1), coef(0)];
   const zero = Fraccio.de(0);
+  /** Els símbols de l'equació de partida que se'n van en dividir pel coeficient a del terme de grau n: el valor de la dreta, el signe i el coeficient. */
+  const deEquacio = (n, a) => [dClau].concat(a.signe() < 0 ? [`${P}s${n}`] : [], esU(a.abs()) ? [] : [`${P}c${n}`]);
 
   /** Dues solucions: la x (clau xClau) es queda a la primera. */
   function separa(xClau, v1, v2, fusiona, text) {
@@ -427,35 +479,43 @@ function resolPolinomi(g, fila, P, llista, textInici, opcionsInici = {}, X = 'x'
 
   if (grau === 1) {
     const a = B;
-    if (!C) return [{valor: zero, clau: P + 'z'}];                      // ja és «x = 0»
-    posa(coeficient(P, 1, a) + x(1) + igual + clau(P + 'c0', texNombre(C.oposada())),
-      `Passa el $${ambSigne(C)}$ a l'altre costat: hi arriba canviat de signe.`, {fusiona: {[P + 'c0']: [P + 'z']}});
-    const v = C.oposada().quocient(a);
-    if (!esU(a)) {
-      posa(x(1) + igual + clau(P + 'c0', texNombre(v)), `Divideix els dos membres per $${texNombre(a)}$.`, {fusiona: {[P + 'c0']: [P + 'c1']}});
+    if (!C && !ambDreta && esU(a)) return [{valor: zero, clau: P + 'z'}];   // ja és «x = 0»
+    let r = k0, rClau = dClau;
+    if (C) {
+      const [dret, text] = passaConstant(C);
+      [r, rClau] = [dret, P + 'c0'];
+      posa(coeficient(P, 1, a) + x(1) + igual + clau(rClau, texNombre(r)), text, {fusiona: {[rClau]: [dClau]}});
     }
-    return [{valor: v, clau: P + 'c0'}];
+    if (!esU(a)) {
+      r = r.quocient(a);
+      const fonts = C ? [P + 'c1'] : deEquacio(1, a);
+      rClau = P + 'c0';
+      posa(x(1) + igual + clau(rClau, texNombre(r)), `Divideix els dos membres per $${texNombre(a)}$.`, {fusiona: {[rClau]: fonts}});
+    }
+    return [{valor: r, clau: rClau}];
   }
 
   if (!B) {                                                              // A·x² + C = 0
-    let k = zero, kClau = P + 'z';
+    let k = k0, kClau = dClau;
     if (C) {
-      posa(coeficient(P, 2, A) + quadrat + igual + clau(P + 'c0', texNombre(C.oposada())),
-        `Passa el $${ambSigne(C)}$ a l'altre costat: hi arriba canviat de signe.`, {fusiona: {[P + 'c0']: [P + 'z']}});
-      k = C.oposada();
+      const [dret, text] = passaConstant(C);
+      [k, kClau] = [dret, P + 'c0'];
+      posa(coeficient(P, 2, A) + quadrat + igual + clau(kClau, texNombre(k)), text, {fusiona: {[kClau]: [dClau]}});
+    }
+    if ((C || ambDreta) && !esU(A)) {
+      k = k.quocient(A);
+      const fonts = C ? [P + 'c2'] : deEquacio(2, A);
       kClau = P + 'c0';
-      if (!esU(A)) {
-        k = k.quocient(A);
-        posa(quadrat + igual + clau(kClau, texNombre(k)), `Divideix els dos membres per $${texNombre(A)}$.`, {fusiona: {[kClau]: [P + 'c2']}});
-      }
+      posa(quadrat + igual + clau(kClau, texNombre(k)), `Divideix els dos membres per $${texNombre(A)}$.`, {fusiona: {[kClau]: fonts}});
     }
     if (k.signe() < 0) {
       g.completa(' Un quadrat no pot ser negatiu: l\'equació no té solucions.');
       return [];
     }
     if (k.esZero()) {
-      posa(x(2) + igual + clau(kClau, '0'), `Si $${X}^2 = 0$, llavors $${X} = 0$.`);
-      return [{valor: zero, clau: kClau}];
+      // Amb una clau nova, perquè l'equació es quedi escrita a la seva fila (resolEquacio).
+      posa(x(2) + igual + clau(P + 'S1', '0'), `Si $${texPolinomi([{n: 2, c: C || ambDreta ? 1 : A}], X)} = 0$, llavors $${X} = 0$.`, {fusiona: {[P + 'S1']: [kClau]}});
+      return [{valor: zero, clau: P + 'S1'}];
     }
     const r = arrelExacta(k);
     const pm = clau(P + 'pm', '\\pm');
@@ -551,7 +611,7 @@ function textSolucions(valors, X = 'x') {
 /** Les mateixes claus amb una «Y» al davant: una còpia que es queda quieta mentre l'original baixa. */
 const copiaQuieta = tex => tex.replace(/\\htmlData\{k=/g, '\\htmlData{k=Y');
 /** Encara és l'equació «polinomi = 0» (la de partida o la dividida), no un pas de la resolució. */
-const esEquacio = (tex, P) => tex.includes(`{k=${P}z}`) && !tex.includes(`{k=${P}f}`) && !tex.includes(`{k=${P}S1}`);
+const esEquacio = (tex, P) => (tex.includes(`{k=${P}z}`) || tex.includes(`{k=${P}k}`)) && !tex.includes(`{k=${P}f}`) && !tex.includes(`{k=${P}S1}`);
 
 /**
  * Resol «termes = 0» (grau ≤ 2) com resolPolinomi, però l'equació es continua veient:
@@ -565,7 +625,7 @@ const esEquacio = (tex, P) => tex.includes(`{k=${P}z}`) && !tex.includes(`{k=${P
  *            no es marquen en lila, sinó que es tatxen en vermell.
  * Torna [{valor, clau, fila}]: la clau i la fila de cada solució a la pissarra (també les tatxades).
  */
-function resolEquacio(g, {fila, treball, P, termes, text, X = 'x', davant = '', opcions = {}, lila = false, final = null, serveix = null, irracionals = false, algebra = false, simplifica = false}) {
+function resolEquacio(g, {fila, treball, P, termes, text, X = 'x', davant = '', opcions = {}, lila = false, final = null, serveix = null, irracionals = false, algebra = false, simplifica = false, dreta = 0}) {
   let baixat = false, equacio = '';
   const files = new Proxy(g.files, {
     get(t, k) { return k === String(fila) && baixat ? t[treball] : t[k]; },
@@ -578,7 +638,7 @@ function resolEquacio(g, {fila, treball, P, termes, text, X = 'x', davant = '', 
     },
   });
   const intermediari = {files, classes: g.classes, afegeix: g.afegeix, completa: g.completa, passos: g.passos};
-  const sol = resolPolinomi(intermediari, fila, P, termes, text, opcions, X, {irracionals, algebra, simplifica})
+  const sol = resolPolinomi(intermediari, fila, P, termes, text, opcions, X, {irracionals, algebra, simplifica, dreta})
     .map(s => ({valor: s.valor, clau: s.clau, fila: baixat ? treball : fila}));
   if (lila && sol.length) {
     sol.forEach(s => (!serveix || serveix(s.valor) ? marcaSolucio : tatxaSolucio)(g, s.fila, s.clau));
@@ -704,6 +764,20 @@ function enLinies(inici, peces, {ample = AMPLE_LINIA, sagnat = '\\qquad ', final
   return linies.length > 1 ? `\\begin{array}{l} ${linies.join(` \\\\[${espai}] `)} \\end{array}` : linies[0];
 }
 
+/**
+ * Unes quantes línies, l'una sota l'altra, separades de debò: «espai» (em) entre el final d'una i el començament de la següent. L'espai
+ * de «\\\\[10pt]» es compta des d'una línia de text normal: sota d'una matriu o d'un determinant no es veia, i dos determinants seguits
+ * semblaven un de sol (David, 27/12/2026). Aquí s'hi afegeix el que baixa la matriu més alta de la línia (n files: 0,6·n − 0,25 em) o la
+ * fracció (0,69 em).
+ */
+function liniesSeparades(linies, espai = 0.55) {
+  if (linies.length < 2) return linies[0] || '';
+  const TEXT = 0.36;                                          // el que baixa una línia de text normal
+  const baixa = l => [...l.matchAll(/\\begin\{([pv]matrix|array)\}((?:(?!\\begin)[^])*?)\\end\{\1\}/g)]
+    .reduce((m, [, , cos]) => Math.max(m, 0.6 * (cos.split('\\\\').length) - 0.25), l.includes('\\dfrac') ? 0.69 : TEXT) + (l.startsWith('\\begin{array}{l}') ? 0.8 : 0);
+  return `\\begin{array}{l} ${linies.map((l, k) => l + (k < linies.length - 1 ? ` \\\\[${(baixa(l) - TEXT + espai).toFixed(2)}em] ` : '')).join('')} \\end{array}`;
+}
+
 
 /* ── 7. GUIÓ ───────────────────────────────────────────────────────── */
 
@@ -744,11 +818,12 @@ arrel.Formules = Object.freeze({
   AMPLE_LINIA, clau, marca, op, rel, marcat, membreEsquerre,
   polinomi, substituit, avaluat, fusionsAvaluat,
   resultat, fusionsResultat, clausResultat,
+  senseClaus, texGran, PUNTAL, calcula, trossosValor,
   derivadaIndicada, derivadaBaixada, derivadaFeta, derivadaDirecta,
   integralIndicada, integralRegla, integralFeta, mesC, passosIntegral,
   equacio, resolPolinomi, resolEquacio, marcaSolucio, tatxaSolucio, textSolucions, tatxa,
   filaText, frase, enunciatMarcat, lectura,
-  ampleTex, enLinies,
+  ampleTex, enLinies, liniesSeparades,
   guio,
 });
 

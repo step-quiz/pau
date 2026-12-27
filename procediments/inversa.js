@@ -4,18 +4,16 @@
    Dades: una matriu 3×3 de nombres enters amb |A| ≠ 0, triada entre els
    exemples o escrita a l'adreça:
        inversa.html?A=1,0,1;0,1,1;1,1,1
-   Passos: A⁻¹ = (1/|A|) · (Adj A)ᵗ
+   Passos: A⁻¹ = (1/|A|) · Adj(Aᵗ), en l'ordre de les pistes (David, 27/12/2026):
      1. |A| per Sarrus: si no és 0, A és invertible;
-     2. els nou adjunts A_ij = (−1)^(i+j) · M_ij: a la matriu, la fila i la
-        columna de l'element es tapen (vermell) i queda el menor (verd);
-        cada adjunt va a la seva posició de la matriu adjunta;
-     3. la transposada: les files passen a ser columnes (els nombres es
-        mouen al seu lloc nou);
-     4. dividir per |A|; i la comprovació, A · A⁻¹ = I.
+     2. la transposada: cada fila passa a ser una columna (del mateix color);
+     3. l'adjunta de la transposada: a Aᵗ, la fila i la columna de cada
+        element es tapen (vermell) i queda el menor (verd), que s'escriu,
+        amb el seu signe, al seu lloc de la matriu; al costat, el valor;
+     4. dividir-ho tot per |A|.
+   Els passos 2, 3 i 4 són de matrius.js (passosInversa). La pissarra s'escriu de dalt a baix i no s'esborra res.
    Totes les línies que es veuen són certes: ho comprova proves/comprova.js.
-   Claus: Mn, Mq, a<i><j> la matriu; D… el determinant; J… l'adjunt que es
-   calcula; Jn, C<i><j> la matriu adjunta (i després la transposada);
-   In, V<i><j> la inversa; Kq la comprovació.
+   Claus: Mn, Mq, a<i><j> la matriu; D… el determinant; la resta, les de passosInversa.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -27,7 +25,7 @@ const {Fraccio} = M;
 const {clau: K, rel: R} = F;
 
 /** Files de la pissarra. */
-const FILA = Object.freeze({matriu: 0, det: 1, adjunt: 2, adjunta: 3, inversa: 4, comprovacio: 5});
+const FILA = Object.freeze({matriu: 0, det: 1, transposada: 2, adjunta: 3, inversa: 4});
 
 const EXEMPLES = Object.freeze([
   '1,0,1;0,1,1;1,1,1',       // |A| = −1: la inversa és de nombres enters
@@ -69,85 +67,23 @@ const texNet = N => `\\begin{pmatrix} ${N.map(f => f.map(c => M.texNombre(c)).jo
 const enunciat = v => `Calcula la inversa de la matriu $A = ${texNet(matriu(v))}$ pel mètode dels adjunts.`;
 const resum = v => `A = ${Mt.texMatriuPetita(Mt.llegeixMatriu(v.A, 3, 3).A, null)}`;
 
-/** L'adjunt (i, j): el signe, el menor i el valor. */
-function adjunt(N, i, j) {
-  const fs = [0, 1, 2].filter(a => a !== i), cs = [0, 1, 2].filter(b => b !== j);
-  const B = Mt.submatriu(N, fs, cs);
-  const menor = Mt.det2N(B);
-  const signe = (i + j) % 2 ? -1 : 1;
-  return {B, menor, signe, valor: signe > 0 ? menor : menor.oposada()};
-}
-
 function passos(v) {
   const N = matriu(v);
-  const g = F.guio(6);
+  const g = F.guio(5);
   const d = Mt.det3N(N);
-  const marques = {};
-  const pintaA = () => {
-    g.files[FILA.matriu] = K('Mn', 'A') + R('Mq', '=') + Mt.texMatriu(N.map(f => f.map(c => (c.esZero() ? [] : [c]))), null,
-      {marca: (i, j) => marques[`${i}${j}`] || ''});
+  const pinta = marca => {
+    g.files[FILA.matriu] = K('Mn', 'A') + R('Mq', '=') + Mt.texMatriu(N.map(f => f.map(c => (c.esZero() ? [] : [c]))), null, {marca});
   };
-  pintaA();
-  g.afegeix('La matriu inversa és: $A^{-1} = \\dfrac{1}{|A|} \\left(\\text{Adj}(A)\\right)^t$. En primer lloc, cal saber si $A$ té inversa: la condició és que $|A| \\neq 0$.');
+  pinta(() => '');
+  g.afegeix('La matriu inversa és $A^{-1} = \\dfrac{1}{|A|} \\cdot \\text{Adj}(A^t)$. Primer, el determinant: només hi ha inversa si no és $0$.');
 
-  /* 1. El determinant. */
   g.files[FILA.det] = F.enLinies(K('Dl', '|A|') + R('Dq', '='), [K('Dp', Mt.texSarrusN(N))],
     {final: R('Dr', '=') + K('Dv', M.texNombre(d)) + ' \\neq 0'});
-  g.afegeix(`Per Sarrus, $|A| = ${M.texNombre(d)} \\neq 0$. $A$ és invertible.`);
+  g.afegeix(`Per Sarrus, $|A| = ${M.texNombre(d)}$. Com que no és $0$, la matriu $A$ té inversa.`);
 
-  /* 2. Els nou adjunts. */
-  const adj = [[null, null, null], [null, null, null], [null, null, null]];
-  const texAdj = (transposada = false) => {
-    const fila = i => [0, 1, 2].map(j => {
-      const [a, b] = transposada ? [j, i] : [i, j];        // a la transposada, a la posició (i, j) hi va l'adjunt (j, i)
-      return adj[a][b] === null ? '\\phantom{00}' : K(`C${a}${b}`, M.texNombre(adj[a][b]));
-    }).join(' & ');
-    return K('Jn', transposada ? '\\left(\\text{Adj}(A)\\right)^t' : '\\text{Adj}(A)') + R('Jq', '=')
-      + `\\begin{pmatrix} ${[0, 1, 2].map(fila).join(' \\\\ ')} \\end{pmatrix}`;
-  };
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) {
-      const a = adjunt(N, i, j);
-      for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) marques[`${x}${y}`] = x === i || y === j ? 'menys' : 'mes';
-      pintaA();
-      adj[i][j] = a.valor;
-      const signe = a.signe > 0 ? '+' : '-';
-      g.files[FILA.adjunt] = K('Jl', `A_{${i + 1}${j + 1}}`) + R('Je', '=') + K('Js', signe) + K('Jm', Mt.texVmatriuN(a.B)) + R('Jf', '=')
-        + K('Jp', `${signe}(${Mt.texDet2N(a.B)})`) + R('Jg', '=') + K('Jv', M.texNombre(a.valor));
-      g.files[FILA.adjunta] = texAdj();
-      // Curt (David): la pissarra ja mostra el menor, el signe i on va l'adjunt.
-      g.afegeix(i === 0 && j === 0
-        ? 'Per trobar l\'adjunt de cada element, has de tapar la seva fila i la seva columna (vermell); el determinant que queda (verd) és el menor que busques. '
-          + 'Encara et falta afegir-li un signe, que va alternant com en un tauler d\'escacs: $+$ si $i + j$ és parell, $-$ si és senar. Comença per $A_{11}$.'
-        : `$A_{${i + 1}${j + 1}}$.`);
-    }
-  }
-  for (const k of Object.keys(marques)) delete marques[k];
-  pintaA();
-  g.files[FILA.adjunt] = '';
-  g.afegeix('Ja tens calculada la matriu adjunta, $\\text{Adj}(A)$.');
+  Mt.passosInversa(g, {N, d, files: FILA, clauDet: 'Dv', pinta});
 
-  /* 3. La transposada. */
-  g.files[FILA.adjunta] = texAdj(true);
-  g.afegeix('A continuació, transposa-la: les files passen a ser columnes (la primera fila és ara la primera columna, i així successivament).');
-
-  /* 4. Dividir per |A|. */
-  const inv = [0, 1, 2].map(i => [0, 1, 2].map(j => adj[j][i].quocient(d)));
-  // Amb fraccions, una mica més d'espai entre files (si no, es toquen).
-  const texMatriuV = (P, f) => {
-    const files = [0, 1, 2].map(i => [0, 1, 2].map(j => K(`${P}${i}${j}`, f(i, j))).join(' & '));
-    return `\\begin{pmatrix} ${files.join(files.some(x => x.includes('\\frac')) ? ' \\\\[6pt] ' : ' \\\\ ')} \\end{pmatrix}`;
-  };
-  const u = d.igual(1);                       // si |A| = 1, la inversa és directament la transposada
-  const peces = u ? [] : [K('Iu', `\\dfrac{1}{${M.texNombre(d)}}`) + texMatriuV('W', (i, j) => M.texNombre(adj[j][i]))];
-  peces.push((u ? '' : ' = ') + texMatriuV('V', (i, j) => M.texNombre(inv[i][j])));
-  // Matrius altes: molt d'espai entre línies (i millor en una sola línia, si hi cap).
-  g.files[FILA.inversa] = F.enLinies(K('In', 'A^{-1}') + R('Iq', '=') + '\\,', peces, {espai: '14pt'});
-  g.afegeix(u ? 'Divideix per $|A| = 1$: la inversa és la mateixa transposada.'
-    : 'Multiplica la darrera matriu per $\\dfrac{1}{|A|}$, element a element.',
-  u ? {} : {cursor: {arrossega: 'Dv', fins: 'Iu'}});
-
-  /* 5. El resultat, destacat. (Sense escriure la comprovació A · A⁻¹ = I: el David no la vol a la pissarra.) */
+  /* El resultat, destacat. (Sense escriure la comprovació A · A⁻¹ = I: el David no la vol a la pissarra.) */
   g.classes[FILA.inversa] = 'final';
   g.afegeix('Aquesta és la matriu inversa, $A^{-1}$.');
   return g.passos;
@@ -156,7 +92,8 @@ function passos(v) {
 arrel.Inversa = Object.freeze({
   titol: 'Matriu inversa 3×3 (adjunts)',
   categoria: 'algebra',
-  files: 6,
+  files: 5,
+  pissarraCreix: true,
   perDefecte: PER_DEFECTE,
   exemples: EXEMPLES,
   titolEditor: 'Tria una matriu',

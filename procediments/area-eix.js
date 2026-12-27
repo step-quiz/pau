@@ -57,6 +57,14 @@ function valida(v) {
   return null;
 }
 
+/** «Un altre exemple»: els talls amb l'eix, enters, i l'interval, al voltant d'algun d'ells. */
+function atzar(s) {
+  const r = s.enter(-2, 1), k = s.tria([1, 1, -1]);
+  const arrels = s.tria([[r, r + s.enter(1, 4)], [r, r + s.enter(1, 4)], [r, r + 1, r + 3], [r, r + 2, r + 3], [r - 1, r, r + 1], [r - 2, r, r + 2]]);
+  const a = arrels[0] - s.enter(0, 1), b = arrels[arrels.length - 1] + s.enter(0, 1);
+  return Object.assign(Dd.deArrels(arrels, k), s.tria([{a, b}, {a, b}, {a: arrels[0] + 1, b}]));
+}
+
 function llegeixAdreca(p) {
   const v = Object.assign({}, PER_DEFECTE);
   try {
@@ -165,7 +173,7 @@ arrel.AreaEix = Object.freeze({
     {etiqueta: 'b =', camps: [Dd.camp('b', '', 'extrem dret b', MAX_PUNT, 'negatiu', false)]},
   ],
   FILA,
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

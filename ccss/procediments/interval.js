@@ -78,6 +78,21 @@ function valida(v) {
 }
 
 
+/** «Un altre exemple», del mateix cas: el valor antic, a prop d'un extrem de l'interval, a fora o a dins. */
+function atzar(s, v) {
+  const c = s.enter(0, 1);
+  let nous;
+  if (v.cas === 'p') {
+    const n = 100 * s.tria([1, 2, 4, 5, 8, 10]);
+    nous = {n, k: n / 20 * s.enter(6, 14), c};
+  } else if (v.cas === 's') nous = {n: s.tria([36, 49, 64, 81, 100, 144, 225, 400]), m: s.enter(15, 40), d: s.enter(5, 12), c};
+  else nous = {n: s.tria([9, 16, 25, 36, 64, 100]), m: s.tria([250, 500, 750]) + s.enter(-6, 6), d: s.enter(4, 15), c};
+  const {baix, dalt} = calcula(Object.assign({}, v, nous)), cent = v.cas === 'p' ? 100 : 1;
+  const extrem = Math.round(s.tria([baix, dalt]).valor() * cent) + s.enter(-2, 2);
+  return Object.assign(nous, v.cas === 'p' ? {rp: extrem} : {r: extrem});
+}
+
+
 /* ── 2. ADREÇA I TEXTOS ────────────────────────────────────────────── */
 
 function llegeixAdreca(a) {
@@ -313,7 +328,7 @@ arrel.Interval = Object.freeze({
     {etiqueta: '\\text{valor antic:}', camps: [camp('rp', 'percentatge antic', 0, 100, '', r => `${r} %`)], modes: ['p']},
   ],
   FILA, CONFIANCES, CASOS, calcula,
-  valida, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
+  valida, atzar, llegeixAdreca, escriuAdreca, enunciat, resum, passos,
 });
 
 })(globalThis);

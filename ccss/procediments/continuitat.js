@@ -86,6 +86,21 @@ const PROBLEMES = Object.freeze([
     saps: 'Les primeres $3$ hores costen 6 €; després, el preu és $2x$, i a partir de $10$ hores, 24 €.',
     resposta: 'No és contínua a $x = 10$. El preu hi fa un salt: 10 hores costen 20 €, però una mica més de 10 hores, 24 €.',
   },
+  /* Amb un paràmetre. Guió escrit com a dades: guio-escrit.js. */
+  {
+    id: 'parametre', nom: 'Amb un paràmetre',
+    text: 'Considera la funció $f(x) = \\begin{cases} x^{2} + m & \\text{si } x \\le 2 \\\\ 3x + 1 & \\text{si } x > 2 \\end{cases}$, on $m$ és un nombre real. [o:Per a quin valor de $m$ és contínua]?',
+    demanen: 'El valor de $m$ que fa que la gràfica no faci cap salt.',
+    guio: [
+      {f: 1, tex: '§Dins de cada tros hi ha un polinomi, que és continu. Només cal mirar $x = 2$.', text: 'Dins de cada tros, la funció és contínua per a qualsevol valor de $m$. Només has de mirar on canvia la fórmula: a $x = 2$.'},
+      {f: 2, tex: '\\lim\\limits_{x \\to 2^{-}} f(x) = 2^{2} + m = 4 + m', text: 'El límit per l\'esquerra: fes servir $x^{2} + m$, i substitueix-hi la $x$ per $2$.'},
+      {f: 3, tex: '\\lim\\limits_{x \\to 2^{+}} f(x) = 3 \\cdot 2 + 1 = 7', text: 'El límit per la dreta: fes servir $3x + 1$, i substitueix-hi la $x$ per $2$.'},
+      {f: 4, tex: 'f(2) = 2^{2} + m = 4 + m', text: 'La condició que inclou el $2$ és $x \\le 2$. Per tant, el valor de la funció surt del primer tros.'},
+      {f: 5, tex: '4 + m = 7', eq: true, text: 'La funció és contínua si tots tres valors són iguals. Iguala\'ls.'},
+      {f: 5, tex: '\\ \\Rightarrow\\ m = 3', eq: true, text: 'Resol l\'equació.'},
+    ],
+    resposta: 'La funció és contínua si m = 3. Per a qualsevol altre valor de m, fa un salt a x = 2.',
+  },
 ]);
 
 const FIXOS = Dd.problemesFixos(PROBLEMES);
@@ -136,6 +151,7 @@ const punt = ([x, y]) => `$(${texNombre(x)},\\ ${texNombre(y)})$`;
 
 function passos(v) {
   const p = FIXOS.perId(v.p);
+  if (p.guio) return arrel.GuioEscrit.passos(p, N_FILES);
   const g = F.guio(N_FILES);
   const canvis = p.trossos.slice(1).map(t => t.a), llocs = canvis.map(c => `$x = ${texNombre(c)}$`);
 

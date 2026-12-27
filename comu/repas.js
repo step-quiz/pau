@@ -256,10 +256,11 @@ const PESTANYES = [
  *   nom           nom de la web (capçalera i títol de la pestanya)
  *   categories    {clau: {nom, color, temes}}, en l'ordre de les targetes
  *   exercicis     {clau: [{id, any, conv, ref, titol}, …]}
- *   demos         {clau: [[adreça, títol], …]} (una categoria sense DEMO no té botó)
+ *   demos         {clau: [[adreça, títol, mots], …]} (una categoria sense DEMO no té botó); mots: paraules extra que només es cerquen
  *   optatius      Set d'ids; notaOptatiu: per què ho són (text per a l'alumnat)
  *   videos        {id: id del vídeo de YouTube}
- *   etiquetes     {id: {nota, mots}}: temes que el títol no diu (nota es veu als resultats; mots només es cerca)
+ *   etiquetes     {id: {nota, mots, demos}}: temes que el títol no diu (nota es veu als resultats; mots només es cerca), i les DEMO que
+ *                 ensenyen la tècnica de l'exercici (els noms de les pàgines, sense «.html», separats per espais)
  *   dades         carpeta dels PDF: <dades><id>-e.pdf, -p.pdf i -s.pdf
  *   clauFets      clau de localStorage dels exercicis fets (diferent a cada web del mateix domini)
  *   exempleCerca  text del buscador buit
@@ -284,12 +285,22 @@ function inicia(conf) {
   }
   const perId = new Map(fitxes.map(f => [f.id, f]));
 
+  /** El nom d'una pàgina DEMO, a partir de la seva adreça: «../procediments/asimptotes.html?f=…#ccss» → «asimptotes». */
+  const nomDemo = href => href.split(/[?#]/)[0].split('/').pop().replace('.html', '');
+  /** Les DEMO, amb el text on es cerquen: el títol i els mots. (El nom de la categoria, no: «anàlisi» les trobaria totes.) */
+  const demos = Object.entries(conf.demos).flatMap(([cat, llista]) => llista.map(([href, titol, mots = '']) => (
+    {cat, href, titol, any: 0, nom: nomDemo(href), text: Cerca.normalitza(`${titol} ${mots}`)})));
+  const demoPerNom = new Map(demos.map(d => [d.nom, d]));
+
   /* ── 4.1 Peces comunes ── */
+
+  /** Un text amb les paraules cercades ressaltades. */
+  const ressaltat = (text, consulta) => Cerca.ressalta(text, consulta).map(t => (t.marcat ? element('mark', {text: t.text}) : t.text));
 
   /** Una línia d'una llista d'exercicis. «consulta»: es ve del buscador (es ressalta, i es diu l'any i la categoria). */
   function liniaExercici(f, consulta = '') {
     const optatiu = conf.optatius.has(f.id), fet = fets.te(f.id);
-    const trossos = text => Cerca.ressalta(text, consulta).map(t => (t.marcat ? element('mark', {text: t.text}) : t.text));
+    const trossos = text => ressaltat(text, consulta);
     return element('li', {class: 'exercici' + (optatiu ? ' es-optatiu' : '') + (fet ? ' es-fet' : ''), cat: conf.categories[f.cat].color}, [
       element('a', {href: '#/' + f.id}, [
         element('span', {class: 'etiqueta-conv', text: consulta ? `${f.any} · ${f.conv}` : f.conv}),
@@ -305,12 +316,24 @@ function inicia(conf) {
     ]);
   }
 
+  /** Una DEMO que ha trobat el buscador. */
+  const liniaDemo = (d, consulta) => element('li', {class: 'exercici es-demo', cat: conf.categories[d.cat].color}, [
+    element('a', {href: d.href}, [
+      element('span', {class: 'etiqueta-conv', text: 'DEMO'}),
+      element('span', {class: 'info'}, [
+        element('span', {class: 'titol'}, ressaltat(d.titol, consulta)),
+        element('span', {class: 'sub', text: 'Procediment pas a pas · ' + conf.categories[d.cat].nom}),
+      ]),
+      element('span', {class: 'fletxa', 'aria-hidden': 'true', text: '→'}),
+    ]),
+  ]);
+
   const botoTorna = (href, text) => element('a', {class: 'torna', href, 'data-torna': true, text: '← ' + text});
 
   /* ── 4.2 Inici: buscador i targetes ── */
 
   const camp = element('input', {type: 'search', autocomplete: 'off', spellcheck: 'false',
-    placeholder: conf.exempleCerca, 'aria-label': 'Cerca exercicis per tema o paraula'});
+    placeholder: conf.exempleCerca, 'aria-label': 'Cerca exercicis i DEMO per tema o paraula'});
   const resultats = element('div', {'aria-live': 'polite'});
   const targetes = element('div', {class: 'targetes'});
   const altraWeb = conf.altraWeb
@@ -344,11 +367,12 @@ function inicia(conf) {
     targetes.hidden = actiu;
     if (altraWeb) altraWeb.hidden = actiu;
     if (!actiu) { resultats.replaceChildren(); return; }
-    const trobats = Cerca.cerca(fitxes, consulta);
+    const trobats = Cerca.cerca(fitxes, consulta), pasAPas = Cerca.cerca(demos, consulta);
+    const recompte = [pasAPas.length ? `${pasAPas.length} DEMO` : '', trobats.length ? plural(trobats.length, 'exercici', 'exercicis') : ''].filter(Boolean);
     resultats.replaceChildren(
-      element('p', {class: 'resum-cerca', text: trobats.length
-        ? `${plural(trobats.length, 'exercici', 'exercicis')} amb «${consulta}»` : `Cap exercici coincideix amb «${consulta}».`}),
-      element('ul', {class: 'exercicis'}, trobats.map(f => liniaExercici(f, consulta))));
+      element('p', {class: 'resum-cerca', text: recompte.length
+        ? `${recompte.join(' i ')} amb «${consulta}»` : `Cap exercici ni cap DEMO coincideix amb «${consulta}».`}),
+      element('ul', {class: 'exercicis'}, [...pasAPas.map(d => liniaDemo(d, consulta)), ...trobats.map(f => liniaExercici(f, consulta))]));
   }
   camp.addEventListener('input', pintaCerca);
   camp.addEventListener('keydown', e => { if (e.key === 'Escape') { camp.value = ''; pintaCerca(); } });
@@ -401,6 +425,7 @@ function inicia(conf) {
     const video = conf.videos[f.id];
     const deLaCerca = anterior === '#/' && cercant();
     const pestanyes = PESTANYES.filter(p => p.sufix || video);
+    const seves = (etiqueta(f.id).demos || '').split(' ').map(nom => demoPerNom.get(nom)).filter(Boolean);   // les DEMO de les seves tècniques
     const botoFet = element('button', {class: 'boto-fet', type: 'button', onclick: () => { fets.commuta(f.id); pintaFet(); }});
     const pintaFet = () => {
       botoFet.setAttribute('aria-pressed', String(fets.te(f.id)));
@@ -449,6 +474,10 @@ function inicia(conf) {
         element('p', {text: [c.nom, f.any, f.conv, f.ref.toUpperCase(), f.id].join('  ·  ')}),
         conf.optatius.has(f.id) && conf.notaOptatiu ? element('p', {class: 'avis-optatiu', text: 'Optatiu: ' + conf.notaOptatiu}) : null,
       ]),
+      seves.length ? element('nav', {class: 'demos-exercici', 'aria-label': 'DEMO de les tècniques d\'aquest exercici'}, [
+        element('span', {text: 'La tècnica, pas a pas:'}),
+        ...seves.map(d => element('a', {href: d.href, cat: conf.categories[d.cat].color}, [element('b', {text: 'DEMO'}), ' ' + d.titol])),
+      ]) : null,
       botoFet,
       llistaPestanyes,
       ...panells.values(),
